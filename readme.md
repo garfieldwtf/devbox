@@ -2,7 +2,7 @@
 
 DevBox is a lightweight, browser-based collection of developer and IT utilities. It provides 156 tools across cryptography, data conversion, web/network troubleshooting, formatting, text generation, calculations, DevOps, and local file inspection.
 
-The entire application is contained in a single `index.html` file and runs locally in the browser. No backend, build step, or package installation is required.
+The application runs in the browser with no backend, build step, or package installation. The page structure and styles are in `index.html`; tool implementations are in `app.js`.
 
 ## Features
 
@@ -11,7 +11,9 @@ The entire application is contained in a single `index.html` file and runs local
 - Favorites and recently used tools persisted in browser `localStorage`
 - Responsive sidebar for desktop and mobile layouts
 - Clipboard copy support with an automatic fallback
-- Local browser execution for data and files
+- Clearly labeled inputs, meaningful operation selectors, examples, and actionable results
+- Timezone conversion with source and destination IANA timezone selectors
+- Local browser execution for data and files (file processing is limited to 128 MiB per run)
 - Tailwind CSS loaded from a CDN
 
 ## Tool Categories
@@ -27,19 +29,13 @@ The entire application is contained in a single `index.html` file and runs local
 
 ## Getting Started
 
-Open `index.html` directly in a modern browser:
-
-```bash
-xdg-open index.html
-```
-
-Or serve the project with a local static server:
+Serve the project with a local static server:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit [http://localhost:8000](http://localhost:8000).
+Then visit [http://localhost:8000](http://localhost:8000). Serving on localhost also enables browser cryptography features that require a secure context.
 
 ## Usage
 
@@ -59,19 +55,20 @@ Use a current browser with support for:
 - `localStorage`
 - Clipboard API (the page also includes a fallback)
 
-An internet connection is needed to load Tailwind CSS from the CDN. Local tools run entirely in the browser. DNS and RDAP lookup tools send only the requested hostname, domain, or IP to public Cloudflare DNS and RDAP endpoints; avoid submitting sensitive values to network lookup tools.
+An internet connection is needed to load Tailwind CSS from the CDN. Most tools run entirely in the browser. DNS, RDAP, and certificate-transparency lookups contact public Cloudflare DNS, RDAP, and crt.sh endpoints respectively; avoid submitting sensitive values to network lookup tools.
 
 ## Project Structure
 
 ```text
 devbox/
-`-- index.html    # Page structure and styles
-`-- app.js        # Application state and tool implementations
+|-- index.html    # Page structure and styles
+|-- app.js        # Application state and tool implementations
+`-- readme.md     # Project documentation
 ```
 
 ## Development
 
-DevBox uses no build system. Edit `index.html` directly and reload the browser.
+DevBox uses no build system. Edit `index.html` for the page shell and styles or `app.js` for application behavior, then reload the browser.
 
 To add a tool:
 

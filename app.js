@@ -310,7 +310,7 @@
       // Suggested Security Tools
       { id: 'certificate-decoder', name: 'Certificate Decoder', category: 'Crypto & Security', icon: '📜', desc: 'Inspect PEM certificate text, key sizes, SAN-like strings, and encoded metadata.', kw: ['certificate', 'x509', 'pem', 'san'], render: renderSuggestedTool },
       { id: 'csr-certificate-inspector', name: 'CSR / Certificate Inspector', category: 'Crypto & Security', icon: '🪪', desc: 'Inspect PEM CSR and certificate blocks and summarize embedded fields.', kw: ['csr', 'certificate', 'pem', 'x509'], render: renderSuggestedTool },
-      { id: 'pem-der-jwk-converter', name: 'PEM / DER / JWK Converter', category: 'Crypto & Security', icon: '🔑', desc: 'Inspect and convert supported key representations and JWK JSON data locally.', kw: ['pem', 'der', 'jwk', 'key'], render: renderSuggestedTool },
+      { id: 'pem-der-jwk-converter', name: 'JWK → PEM Converter / PEM Inspector', category: 'Crypto & Security', icon: '🔑', desc: 'Export RSA/ECDSA public or private JWK keys as PEM, or inspect a PEM block locally.', kw: ['pem', 'der', 'jwk', 'key'], render: renderSuggestedTool },
       { id: 'pgp-fingerprint', name: 'PGP Key Fingerprint Inspector', category: 'Crypto & Security', icon: '🛡️', desc: 'Inspect PGP armored blocks and calculate a SHA-256 fingerprint of key text.', kw: ['pgp', 'gpg', 'fingerprint', 'key'], render: renderSuggestedTool },
       { id: 'entropy-analyzer', name: 'Entropy Analyzer', category: 'Crypto & Security', icon: '∿', desc: 'Measure Shannon entropy and character diversity for secrets or random data.', kw: ['entropy', 'random', 'secret'], render: renderSuggestedTool },
       { id: 'secret-exposure-scanner', name: 'API Key Exposure Scanner', category: 'Crypto & Security', icon: '🚨', desc: 'Detect likely API keys, private keys, bearer tokens, and credential assignments.', kw: ['secret', 'api key', 'token', 'scanner'], render: renderSuggestedTool },
@@ -683,12 +683,15 @@
         </div>
       `;
       const inp = document.getElementById('h-in');
+      const outputs = ['h-md5', 'h-sha-1', 'h-sha-256', 'h-sha-512'].map(id => document.getElementById(id));
       async function run() {
         const t = inp.value;
-        document.getElementById('h-md5').value = md5(t);
-        document.getElementById('h-sha-1').value = await shaDigest('SHA-1', t);
-        document.getElementById('h-sha-256').value = await shaDigest('SHA-256', t);
-        document.getElementById('h-sha-512').value = await shaDigest('SHA-512', t);
+        outputs[0].value = md5(t);
+        outputs[1].value = await shaDigest('SHA-1', t);
+        if (!inp.isConnected) return;
+        outputs[2].value = await shaDigest('SHA-256', t);
+        if (!inp.isConnected) return;
+        outputs[3].value = await shaDigest('SHA-512', t);
       }
       inp.addEventListener('input', run);
       run();
@@ -822,7 +825,9 @@
         const msgBytes = utf8ToBytes(document.getElementById('hm-msg').value);
         const hashName = document.getElementById('hm-alg').value;
         const cryptoKey = await window.crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: hashName }, false, ['sign']);
+        if (!out.isConnected) return;
         const sig = await window.crypto.subtle.sign('HMAC', cryptoKey, msgBytes);
+        if (!out.isConnected) return;
         out.value = bytesToHex(new Uint8Array(sig));
       }
       ['hm-key', 'hm-alg', 'hm-msg'].forEach(id => document.getElementById(id).addEventListener('input', sign));
@@ -2463,25 +2468,42 @@
     }
 
     function renderTimezoneConverter(mount) {
-      const tzs = ['UTC', 'Asia/Kuala_Lumpur', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Tokyo'];
+      const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const tzs = typeof Intl.supportedValuesOf === 'function'
+        ? [...new Set(['UTC', localZone, ...Intl.supportedValuesOf('timeZone')])].sort()
+        : ['UTC', localZone, 'Asia/Kuala_Lumpur', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Tokyo', 'Australia/Sydney'];
+      const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
           <div class="grid-2">
-            <div>${fieldLabel('UTC Date & Time')}<input id="tz-dt" type="datetime-local" value="2026-12-03T08:00" class="ui-input"></div>
-            <div>${fieldLabel('Target Timezone')}<select id="tz-z" class="ui-select">${tzs.map(z => `<option value="${z}">${z}</option>`).join('')}</select></div>
+            <div>${fieldLabel('Date & Time')}<input id="tz-dt" type="datetime-local" value="${localNow}" class="ui-input"></div>
+            <div>${fieldLabel('From Timezone')}<select id="tz-from" class="ui-select">${tzs.map(z => `<option value="${escapeHtml(z)}" ${z === localZone ? 'selected' : ''}>${escapeHtml(z)}</option>`).join('')}</select></div>
+            <div>${fieldLabel('To Timezone')}<select id="tz-to" class="ui-select">${tzs.map(z => `<option value="${escapeHtml(z)}" ${z === 'UTC' ? 'selected' : ''}>${escapeHtml(z)}</option>`).join('')}</select></div>
           </div>
-          <div id="tz-out" style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);font-family:monospace;font-size:14px;color:#10b981;"></div>
+          <div style="font-size:12px;opacity:.7;">Enter the wall-clock time in the source timezone. Results account for daylight-saving offsets.</div>
+          <div id="tz-out" role="status" aria-live="polite" style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);font-family:monospace;font-size:14px;"></div>
         </div>
       `;
       function run() {
         const raw = document.getElementById('tz-dt').value;
-        const zone = document.getElementById('tz-z').value;
-        if (!raw) return;
-        const d = new Date(raw + 'Z');
-        if (Number.isNaN(d.getTime())) return;
-        document.getElementById('tz-out').textContent = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeStyle: 'long', timeZone: zone }).format(d);
+        const source = document.getElementById('tz-from').value;
+        const target = document.getElementById('tz-to').value;
+        const out = document.getElementById('tz-out');
+        if (!raw) { out.textContent = 'Choose a date and time to convert.'; return; }
+        try {
+          const date = dateFromWallTime(raw, source);
+          const formatted = new Intl.DateTimeFormat(undefined, {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+            hour: 'numeric', minute: '2-digit', timeZone: target, timeZoneName: 'short'
+          }).format(date);
+          out.style.color = '';
+          out.textContent = `${formatted}\n${source} → ${target}`;
+        } catch (error) {
+          out.style.color = '#ef4444';
+          out.textContent = error.message;
+        }
       }
-      ['tz-dt', 'tz-z'].forEach(id => document.getElementById(id).addEventListener('input', run));
+      ['tz-dt', 'tz-from', 'tz-to'].forEach(id => document.getElementById(id).addEventListener('input', run));
       run();
     }
 
@@ -2799,8 +2821,11 @@
           true,
           ['sign', 'verify']
         );
+        if (!st.isConnected) return;
         const spki = await window.crypto.subtle.exportKey('spki', kp.publicKey);
+        if (!st.isConnected) return;
         const pkcs8 = await window.crypto.subtle.exportKey('pkcs8', kp.privateKey);
+        if (!st.isConnected) return;
         document.getElementById('rsa-pub').value = toPem(spki, 'PUBLIC KEY');
         document.getElementById('rsa-priv').value = toPem(pkcs8, 'PRIVATE KEY');
         st.textContent = `Generated ${bits}-bit key pair`;
@@ -2887,6 +2912,7 @@
         crypto.getRandomValues(saltBytes);
         const saltHex = bytesToHex(saltBytes).slice(0, 22);
         const digest = await shaDigest('SHA-256', `${cost}:${saltHex}:${pw}`);
+        if (!document.getElementById('bc-out')?.isConnected) return;
         document.getElementById('bc-out').value = `$s256$${cost}$${saltHex}$${digest.slice(0, 32)}`;
       }
       document.getElementById('bc-gen').addEventListener('click', gen);
@@ -2916,8 +2942,13 @@
         if (!window.crypto || !window.crypto.subtle) { st.textContent = 'Requires HTTPS or localhost'; return; }
         const namedCurve = document.getElementById('ec-crv').value;
         const kp = await window.crypto.subtle.generateKey({ name: 'ECDSA', namedCurve }, true, ['sign', 'verify']);
-        document.getElementById('ec-pub').value = pem(await window.crypto.subtle.exportKey('spki', kp.publicKey), 'PUBLIC KEY');
-        document.getElementById('ec-priv').value = pem(await window.crypto.subtle.exportKey('pkcs8', kp.privateKey), 'PRIVATE KEY');
+        if (!st.isConnected) return;
+        const publicKey = await window.crypto.subtle.exportKey('spki', kp.publicKey);
+        if (!st.isConnected) return;
+        const privateKey = await window.crypto.subtle.exportKey('pkcs8', kp.privateKey);
+        if (!st.isConnected) return;
+        document.getElementById('ec-pub').value = pem(publicKey, 'PUBLIC KEY');
+        document.getElementById('ec-priv').value = pem(privateKey, 'PRIVATE KEY');
         st.textContent = `Generated ${namedCurve} key pair`;
       }
       document.getElementById('ec-gen').addEventListener('click', gen);
@@ -2934,6 +2965,7 @@
       async function run() {
         const v = document.getElementById('fp-in').value;
         const s256 = await shaDigest('SHA-256', v);
+        if (!document.getElementById('fp-out')?.isConnected) return;
         const m5 = md5(v);
         const rows = [['Short ID (8 hex)', s256.slice(0, 8)], ['Fingerprint (16 hex)', s256.slice(0, 16)], ['MD5', m5], ['SHA-256', s256]];
         document.getElementById('fp-out').innerHTML = rows.map(([k, val], i) => `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;align-items:center;gap:10px;"><div style="min-width:0;"><div style="font-size:11px;opacity:0.6;">${k}</div><code id="fp-v-${i}" style="font-size:12.5px;word-break:break-all;">${escapeHtml(val)}</code></div><button onclick="copyText(document.getElementById('fp-v-${i}').textContent, 'Copied')" class="btn-sec" style="padding:4px 10px;font-size:12px;">Copy</button></div>`).join('');
@@ -3682,91 +3714,634 @@
       return bytesToHex(new Uint8Array(digest));
     }
 
+    function parseDelimited(text, delimiter = ',') {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+          else if (char === '"') quoted = false;
+          else cell += char;
+        } else if (char === '"' && cell === '') quoted = true;
+        else if (char === delimiter) { row.push(cell); cell = ''; }
+        else if (char === '\n' || char === '\r') {
+          if (char === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell); rows.push(row); row = []; cell = '';
+        } else cell += char;
+      }
+      if (quoted) throw new Error('CSV contains an unclosed quoted field.');
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows.filter(r => r.some(value => value !== ''));
+    }
+
+    function serializeCsv(rows) {
+      return rows.map(row => row.map(value => {
+        const text = String(value ?? '');
+        return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      }).join(',')).join('\n');
+    }
+
+    function validateJsonSchema(value, schema, path = '$') {
+      const errors = [];
+      const type = Array.isArray(value) ? 'array' : value === null ? 'null' : Number.isInteger(value) ? 'integer' : typeof value;
+      const expected = schema.type;
+      if (expected && !(expected === type || expected === 'number' && type === 'integer' || Array.isArray(expected) && expected.includes(type))) {
+        errors.push(`${path}: expected ${Array.isArray(expected) ? expected.join(' or ') : expected}, got ${type}`);
+        return errors;
+      }
+
+      function readDerNode(bytes, offset = 0) {
+        if (offset >= bytes.length) throw new Error('Malformed DER: unexpected end of data.');
+        const start = offset;
+        const tag = bytes[offset++];
+        let length = bytes[offset++];
+        if (length & 0x80) {
+          const count = length & 0x7f;
+          if (!count || count > 4 || offset + count > bytes.length) throw new Error('Malformed DER length.');
+          length = 0;
+          for (let i = 0; i < count; i++) length = length * 256 + bytes[offset++];
+        }
+        const contentStart = offset;
+        const end = contentStart + length;
+        if (end > bytes.length) throw new Error('Malformed DER: value exceeds input length.');
+        return { tag, start, contentStart, end, length, bytes };
+      }
+
+      function derChildren(node) {
+        const children = [];
+        let offset = node.contentStart;
+        while (offset < node.end) {
+          const child = readDerNode(node.bytes, offset);
+          children.push(child);
+          offset = child.end;
+        }
+        return children;
+      }
+
+      function derText(node) {
+        return new TextDecoder(node.tag === 0x0c ? 'utf-8' : 'utf-8', { fatal: false }).decode(node.bytes.slice(node.contentStart, node.end));
+      }
+
+      function derOid(node) {
+        const data = node.bytes.slice(node.contentStart, node.end);
+        if (!data.length) return '';
+        const first = Math.min(2, Math.floor(data[0] / 40));
+        const ids = [first, data[0] - first * 40];
+        let value = 0;
+        for (let i = 1; i < data.length; i++) {
+          value = value * 128 + (data[i] & 0x7f);
+          if (!(data[i] & 0x80)) { ids.push(value); value = 0; }
+        }
+        return ids.join('.');
+      }
+
+      function derTime(node) {
+        const raw = derText(node);
+        if (node.tag === 0x17) {
+          const match = raw.match(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?Z$/);
+          if (!match) return raw;
+          const year = Number(match[1]) >= 50 ? 1900 + Number(match[1]) : 2000 + Number(match[1]);
+          return new Date(Date.UTC(year, Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6] || 0))).toISOString();
+        }
+        const match = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?Z$/);
+        return match ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6] || 0))).toISOString() : raw;
+      }
+
+      function derDistinguishedName(node) {
+        const labels = {
+          '2.5.4.3':'CN','2.5.4.6':'C','2.5.4.7':'L','2.5.4.8':'ST',
+          '2.5.4.10':'O','2.5.4.11':'OU','1.2.840.113549.1.9.1':'emailAddress'
+        };
+        return derChildren(node).flatMap(set => derChildren(set).map(pair => {
+          const [oid, value] = derChildren(pair);
+          return oid && value ? `${labels[derOid(oid)] || derOid(oid)}=${derText(value)}` : '';
+        })).filter(Boolean).join(', ');
+      }
+
+      function parsePemCertificate(pem) {
+        const block = pem.match(/-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/);
+        if (!block) throw new Error('Could not find a complete BEGIN/END CERTIFICATE PEM block.');
+        const der = base64ToBytes(block[1].replace(/\s/g, ''));
+        const root = readDerNode(der);
+        if (root.tag !== 0x30) throw new Error('Certificate DER is not a sequence.');
+        const certificate = derChildren(root);
+        const tbs = derChildren(certificate[0]);
+        let index = tbs[0]?.tag === 0xa0 ? 1 : 0;
+        const serial = tbs[index++];
+        const signature = tbs[index++];
+        const issuer = tbs[index++];
+        const validity = derChildren(tbs[index++]);
+        const subject = tbs[index++];
+        const publicKeyInfo = derChildren(tbs[index++]);
+        const publicKeyAlgorithm = derChildren(publicKeyInfo[0])[0];
+        const extensions = tbs.find(node => node.tag === 0xa3);
+        const sans = [];
+        if (extensions) {
+          for (const extension of derChildren(extensions)[0] ? derChildren(derChildren(extensions)[0]) : []) {
+            const parts = derChildren(extension);
+            if (parts[0] && derOid(parts[0]) === '2.5.29.17') {
+              const octets = parts.find(part => part.tag === 0x04);
+              if (!octets) continue;
+              const namesNode = readDerNode(der.slice(octets.contentStart, octets.end));
+              for (const name of derChildren(namesNode)) if (name.tag === 0x82) sans.push(derText(name));
+            }
+          }
+        }
+        return {
+          der, serial: bytesToHex(der.slice(serial.contentStart, serial.end)),
+          issuer: derDistinguishedName(issuer), subject: derDistinguishedName(subject),
+          notBefore: derTime(validity[0]), notAfter: derTime(validity[1]),
+          publicKeyAlgorithm: publicKeyAlgorithm ? derOid(publicKeyAlgorithm) : 'unknown',
+          sans, signatureAlgorithm: derOid(derChildren(certificate[1])[0])
+        };
+      }
+
+      async function formatCertificateDetails(certificate) {
+        const fingerprint = bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', certificate.der)));
+        return `Subject: ${certificate.subject}\nIssuer: ${certificate.issuer}\nValid from: ${certificate.notBefore}\nValid until: ${certificate.notAfter}\nSerial: ${certificate.serial}\nPublic key algorithm OID: ${certificate.publicKeyAlgorithm}\nSignature algorithm OID: ${certificate.signatureAlgorithm}\nSubject alternative names: ${certificate.sans.join(', ') || '(none found)'}\nSHA-256 fingerprint: ${fingerprint}`;
+      }
+
+      function parseOpenPgpPackets(bytes) {
+        const packets = [];
+        let offset = 0;
+        while (offset < bytes.length) {
+          const header = bytes[offset++];
+          if (!(header & 0x80)) throw new Error('Invalid OpenPGP packet header.');
+          const tag = header & 0x40 ? header & 0x3f : (header >> 2) & 0x0f;
+          const readLength = () => {
+            if (offset >= bytes.length) throw new Error('Truncated OpenPGP packet.');
+            const first = bytes[offset++];
+            if (first < 192) return first;
+            if (first < 224) return ((first - 192) << 8) + bytes[offset++] + 192;
+            if (first === 255) {
+              const length = bytes[offset] * 0x1000000 + (bytes[offset+1] << 16) + (bytes[offset+2] << 8) + bytes[offset+3];
+              offset += 4;
+              return length;
+            }
+            return 1 << (first & 0x1f);
+          };
+          if (header & 0x40) {
+            let length = readLength();
+            const chunks = [];
+            while (true) {
+              if (offset + length > bytes.length) throw new Error('Truncated OpenPGP packet body.');
+              chunks.push(bytes.slice(offset, offset + length));
+              offset += length;
+              if (offset >= bytes.length || bytes[offset] < 224 || bytes[offset] > 254) break;
+              length = readLength();
+            }
+            const body = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+            let cursor = 0;
+            for (const chunk of chunks) { body.set(chunk, cursor); cursor += chunk.length; }
+            packets.push({ tag, body });
+          } else {
+            const lengthType = header & 3;
+            const length = lengthType === 0 ? bytes[offset++] :
+              lengthType === 1 ? ((bytes[offset++] << 8) | bytes[offset++]) :
+              lengthType === 2 ? (bytes[offset++] * 0x1000000 + (bytes[offset++] << 16) + (bytes[offset++] << 8) + bytes[offset++]) :
+              bytes.length - offset;
+            if (offset + length > bytes.length) throw new Error('Truncated OpenPGP packet body.');
+            packets.push({ tag, body: bytes.slice(offset, offset + length) });
+            offset += length;
+          }
+        }
+        return packets;
+      }
+
+      function pemEncode(label, bytes) {
+        const base64 = bytesToBase64(new Uint8Array(bytes));
+        const wrapped = base64.match(/.{1,64}/g)?.join('\n') || '';
+        return `-----BEGIN ${label}-----\n${wrapped}\n-----END ${label}-----`;
+      }
+      if (Object.hasOwn(schema, 'const') && JSON.stringify(value) !== JSON.stringify(schema.const)) errors.push(`${path}: must equal ${JSON.stringify(schema.const)}`);
+      if (Array.isArray(schema.enum) && !schema.enum.some(item => JSON.stringify(item) === JSON.stringify(value))) errors.push(`${path}: value is not in enum`);
+      if (typeof value === 'string') {
+        if (schema.minLength !== undefined && value.length < schema.minLength) errors.push(`${path}: shorter than minLength ${schema.minLength}`);
+        if (schema.maxLength !== undefined && value.length > schema.maxLength) errors.push(`${path}: longer than maxLength ${schema.maxLength}`);
+        if (schema.pattern && !(new RegExp(schema.pattern)).test(value)) errors.push(`${path}: does not match pattern ${schema.pattern}`);
+      }
+      if (typeof value === 'number') {
+        if (schema.minimum !== undefined && value < schema.minimum) errors.push(`${path}: below minimum ${schema.minimum}`);
+        if (schema.maximum !== undefined && value > schema.maximum) errors.push(`${path}: above maximum ${schema.maximum}`);
+      }
+      if (Array.isArray(value)) {
+        if (schema.minItems !== undefined && value.length < schema.minItems) errors.push(`${path}: fewer than minItems ${schema.minItems}`);
+        if (schema.maxItems !== undefined && value.length > schema.maxItems) errors.push(`${path}: more than maxItems ${schema.maxItems}`);
+        if (schema.items) value.forEach((item, index) => errors.push(...validateJsonSchema(item, schema.items, `${path}[${index}]`)));
+      }
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        for (const key of schema.required || []) if (!Object.hasOwn(value, key)) errors.push(`${path}.${key}: required property is missing`);
+        for (const [key, propertySchema] of Object.entries(schema.properties || {})) {
+          if (Object.hasOwn(value, key)) errors.push(...validateJsonSchema(value[key], propertySchema, `${path}.${key}`));
+        }
+        if (schema.additionalProperties === false) {
+          for (const key of Object.keys(value)) if (!Object.hasOwn(schema.properties || {}, key)) errors.push(`${path}.${key}: additional property is not allowed`);
+        }
+      }
+      return errors;
+    }
+
+    function dateFromWallTime(value, zone) {
+      const parts = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+      if (!parts) throw new Error('Enter a valid date and time.');
+      const [year, month, day, hour, minute] = parts.slice(1).map(Number);
+      const wallTime = Date.UTC(year, month - 1, day, hour, minute);
+      const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+      });
+      let timestamp = wallTime;
+      for (let i = 0; i < 4; i++) {
+        const fields = Object.fromEntries(formatter.formatToParts(new Date(timestamp)).map(part => [part.type, part.value]));
+        const represented = Date.UTC(
+          Number(fields.year), Number(fields.month) - 1, Number(fields.day),
+          Number(fields.hour) % 24, Number(fields.minute), Number(fields.second)
+        );
+        timestamp += wallTime - represented;
+      }
+      const actual = Object.fromEntries(formatter.formatToParts(new Date(timestamp)).map(part => [part.type, part.value]));
+      if (Number(actual.year) !== year || Number(actual.month) !== month || Number(actual.day) !== day ||
+          Number(actual.hour) % 24 !== hour || Number(actual.minute) !== minute) {
+        throw new Error('That local time does not exist in this timezone because the clock moves forward.');
+      }
+      return new Date(timestamp);
+    }
+
+    function parseIpv6(value) {
+      let address = value.toLowerCase();
+      if (address.includes('.')) {
+        const lastColon = address.lastIndexOf(':');
+        const ipv4 = address.slice(lastColon + 1).split('.').map(Number);
+        if (ipv4.length !== 4 || ipv4.some(part => !Number.isInteger(part) || part < 0 || part > 255)) throw new Error('Invalid embedded IPv4 address.');
+        address = `${address.slice(0, lastColon)}:${((ipv4[0] << 8) | ipv4[1]).toString(16)}:${((ipv4[2] << 8) | ipv4[3]).toString(16)}`;
+      }
+      if ((address.match(/::/g) || []).length > 1) throw new Error('IPv6 may contain only one :: compression marker.');
+      const halves = address.split('::');
+      const left = halves[0] ? halves[0].split(':') : [];
+      const right = halves[1] ? halves[1].split(':') : [];
+      const missing = 8 - left.length - right.length;
+      if ((halves.length === 1 && missing !== 0) || (halves.length === 2 && missing < 1)) throw new Error('Invalid IPv6 address length.');
+      const groups = [...left, ...Array(missing).fill('0'), ...right];
+      if (groups.length !== 8 || groups.some(group => !/^[0-9a-f]{1,4}$/.test(group))) throw new Error('Invalid IPv6 hextet.');
+      return groups.reduce((result, group) => (result << 16n) | BigInt(`0x${group}`), 0n);
+    }
+
+    function formatIpv6(value) {
+      const groups = Array.from({ length: 8 }, (_, index) => Number((value >> BigInt((7 - index) * 16)) & 0xffffn).toString(16));
+      let bestStart = -1, bestLength = 1;
+      for (let i = 0; i < groups.length;) {
+        if (groups[i] !== '0') { i++; continue; }
+        let end = i;
+        while (end < groups.length && groups[end] === '0') end++;
+        if (end - i > bestLength) { bestStart = i; bestLength = end - i; }
+        i = end;
+      }
+      if (bestStart < 0) return groups.join(':');
+      const left = groups.slice(0, bestStart).join(':');
+      const right = groups.slice(bestStart + bestLength).join(':');
+      return `${left}::${right}`;
+    }
+
     function renderSuggestedTool(mount) {
       const tool = TOOLS.find(t => t.id === state.activeToolId);
       const id = tool?.id || '';
       const fileTools = ['image-metadata-viewer', 'image-resizer-converter', 'image-palette-inspector',
         'pdf-inspector', 'file-signature-inspector', 'archive-inspector', 'batch-checksum-calculator'];
       const needsFile = fileTools.includes(id);
-      const dnsTools = id === 'dns-record-lookup';
-      const rdapTools = id === 'whois-lookup';
+      const multipleFiles = id === 'batch-checksum-calculator';
+      const generatorTools = ['secure-random-tool', 'lorem-data-generator', 'test-data-generator', 'devops-cheatsheet'];
+      const modeOptions = {
+        'cron-explainer': [['custom','Custom schedule'],['@daily','Every day'],['@hourly','Every hour'],['*/15 * * * *','Every 15 minutes'],['0 9 * * 1-5','Weekdays at 09:00']],
+        'json-schema-tool': [['infer','Generate schema'],['validate','Validate instance']],
+        'yaml-toml-validator': [['yaml','Check YAML syntax'],['toml','Check TOML syntax']],
+        'sql-orm-builder': [['prisma','Prisma'],['drizzle','Drizzle'],['sequelize','Sequelize']],
+        'code-highlighter': [['shell','Shell'],['sql','SQL'],['json','JSON'],['html','HTML'],['yaml','YAML'],['docker','Dockerfile']],
+        'regex-builder': [['email','Email'],['url','URL'],['ipv4','IPv4'],['date','ISO date'],['hex','Hexadecimal']],
+        'env-converter': [['json','JSON'],['dotenv','.env'],['shell','Shell exports'],['yaml','YAML'],['docker','Docker ENV']],
+        'string-escape-tool': [['json','JSON'],['javascript','JavaScript'],['python','Python'],['shell','POSIX shell']],
+        'pem-der-jwk-converter': [['jwk-to-pem','JWK → PEM'],['inspect-pem','Inspect PEM']],
+        'secure-random-tool': [['hex','Hexadecimal'],['bytes','Decimal bytes'],['base64','Base64']],
+        'dns-record-lookup': [['A','A'],['AAAA','AAAA'],['CNAME','CNAME'],['MX','MX'],['TXT','TXT'],['NS','NS'],['SOA','SOA']],
+        'ssl-certificate-checker': [['transparency','Search certificate transparency'],['inspect','Inspect pasted certificate']],
+        'cidr-range-calculator': [['ipv4','IPv4'],['ipv6','IPv6']],
+        'ip-range-converter': [['ipv4','IPv4']],
+        'cookie-builder-decoder': [['parse-cookie','Parse Cookie header'],['parse-set-cookie','Parse Set-Cookie header'],['build-set-cookie','Build Set-Cookie header']],
+        'markdown-table-generator': [['csv','CSV'],['tsv','TSV'],['pipe','Pipe-separated']],
+        'lorem-data-generator': [['json','JSON'],['csv','CSV'],['xml','XML']],
+        'csv-column-transformer': [['rename','Rename a column'],['reorder','Reorder columns'],['filter','Filter rows'],['deduplicate','Remove duplicate rows']],
+        'whitespace-diff': [['exact','Exact comparison'],['ignore-whitespace','Ignore whitespace'],['ignore-line-endings','Ignore line endings']],
+        'naming-convention-converter': [['camel','camelCase'],['pascal','PascalCase'],['snake','snake_case'],['kebab','kebab-case'],['constant','CONSTANT_CASE']],
+        'unix-permission-visualizer': [['octal-to-symbolic','Octal → symbolic'],['symbolic-to-octal','Symbolic → octal'],['umask','Calculate from umask']],
+        'data-size-calculator': [['B','Bytes'],['KB','Kilobytes (1000)'],['KiB','Kibibytes (1024)'],['MB','Megabytes (1000²)'],['MiB','Mebibytes (1024²)'],['GB','Gigabytes (1000³)'],['GiB','Gibibytes (1024³)']],
+        'byte-unit-converter': [['B','Bytes'],['KB','Kilobytes (1000)'],['KiB','Kibibytes (1024)'],['MB','Megabytes (1000²)'],['MiB','Mebibytes (1024²)'],['GB','Gigabytes (1000³)'],['GiB','Gibibytes (1024³)']],
+        'test-data-generator': [['json','JSON'],['csv','CSV']],
+        'timezone-meeting-planner': [],
+        'log-timestamp-normalizer': [['iso','Epoch to ISO 8601'],['epoch-ms','ISO to epoch milliseconds'],['epoch-sec','ISO to epoch seconds']],
+        'dockerfile-linter': [['basic','Common issues'],['best-practices','Best-practice checks']],
+        'docker-compose-validator': [['basic','Compose structure']],
+        'kubernetes-yaml-linter': [['basic','Manifest structure']],
+        'systemd-unit-parser': [['parse','Parse unit file']],
+        'nginx-apache-parser': [['nginx','Nginx'],['apache','Apache']],
+        'terraform-variable-formatter': [['hcl','Generate HCL variable'],['json','Convert JSON variables']],
+        'image-resizer-converter': [['image/png','PNG'],['image/jpeg','JPEG'],['image/webp','WebP']],
+        'svg-optimizer': [['minify','Minify'],['pretty','Format']]
+      };
+      const samples = {
+        'cron-explainer': '*/5 * * * *',
+        'json-schema-tool': '{"name":"Ada","active":true,"roles":["admin"]}',
+        'json-jwt-diff': '',
+        'yaml-toml-validator': 'name: devbox\nversion: 1',
+        'sql-orm-builder': '',
+        'code-highlighter': 'echo "Hello, DevBox!"',
+        'regex-builder': 'Contact dev@example.com, visit https://example.com, or use 192.168.1.1 on 2024-01-31 (0xCAFE).',
+        'unicode-inspector': 'Text with a zero-width space: ​',
+        'env-converter': 'PORT=3000\nAPP_NAME=DevBox',
+        'string-escape-tool': 'Hello "world"\nNext line',
+        'certificate-decoder': '',
+        'csr-certificate-inspector': '',
+        'pem-der-jwk-converter': '',
+        'pgp-fingerprint': '',
+        'ssl-certificate-checker': 'example.com',
+        'entropy-analyzer': 'correct horse battery staple',
+        'secret-exposure-scanner': 'API_KEY=example-not-a-real-secret',
+        'hash-format-identifier': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        'cidr-range-calculator': '192.168.10.25/24',
+        'ip-range-converter': '192.168.10.25/24',
+        'http-header-analyzer': 'HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\nX-Content-Type-Options: nosniff',
+        'cookie-builder-decoder': 'session=abc123; theme=dark',
+        'webhook-formatter': '{"event":"build.completed","id":123,"success":true}',
+        'redirect-url-analyzer': 'https://example.com/path?utm_source=newsletter&next=https%3A%2F%2Fexample.org',
+        'markdown-table-generator': 'name,role\nAda,admin\nGrace,engineer',
+        'csv-column-transformer': 'name,role,active\nAda,Admin,true\nLin,User,true',
+        'whitespace-diff': '',
+        'similar-text-finder': 'color\ncolour\ncolor\ncolour',
+        'word-readability-analyzer': 'DevBox is a collection of useful developer tools. These tools run locally in your browser.',
+        'template-placeholder-generator': 'Hello {{name}}, build {{count}} is ready.',
+        'iso8601-inspector': new Date().toISOString(),
+        'date-duration-calculator': `${new Date().toISOString().slice(0,10)}\n${new Date(Date.now()+7*86400000).toISOString().slice(0,10)}`,
+        'leap-year-calculator': '2028',
+        'unix-permission-visualizer': '755',
+        'data-size-calculator': '1048576',
+        'byte-unit-converter': '1048576',
+        'log-timestamp-normalizer': '1700000000000',
+        'naming-convention-converter': 'user_profile_id',
+        'terraform-variable-formatter': 'variable "region" {\n  type = string\n  default = "us-central1"\n}',
+        'dockerfile-linter': 'FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nUSER node\nCMD ["node", "server.js"]',
+        'docker-compose-validator': 'services:\n  web:\n    image: nginx:alpine\n    ports:\n      - "8080:80"',
+        'kubernetes-yaml-linter': 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: web\nspec:\n  containers:\n    - name: web\n      image: nginx:1.27',
+        'systemd-unit-parser': '[Unit]\nDescription=Example service\n\n[Service]\nExecStart=/usr/bin/example\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target',
+        'nginx-apache-parser': 'server {\n  listen 80;\n  server_name example.com;\n  location / {\n    return 301 https://example.com$request_uri;\n  }\n}',
+        'shell-command-escape': 'file name with spaces.txt',
+        'svg-optimizer': '<svg xmlns="http://www.w3.org/2000/svg">\n  <rect width="10" height="10" />\n</svg>'
+      };
+      const inputLabels = {
+        'cron-explainer':'Cron expression','json-schema-tool':'JSON instance','yaml-toml-validator':'YAML or TOML document',
+        'code-highlighter':'Code to highlight','regex-builder':'Text to test against the pattern','unicode-inspector':'Text to inspect',
+        'env-converter':'Environment variables or JSON object','string-escape-tool':'Text to escape or unescape',
+        'certificate-decoder':'X.509 certificate in PEM format','csr-certificate-inspector':'Certificate signing request in PEM format',
+        'pem-der-jwk-converter':'JWK JSON or PEM key','pgp-fingerprint':'Armored PGP public key',
+        'entropy-analyzer':'Text to analyze','secret-exposure-scanner':'Text or configuration to scan',
+        'hash-format-identifier':'Hash string','dns-record-lookup':'Hostname','whois-lookup':'Domain or IP address',
+        'ssl-certificate-checker':'Hostname or pasted PEM certificate','cidr-range-calculator':'CIDR block',
+        'ip-range-converter':'IPv4 CIDR block','http-header-analyzer':'HTTP response and headers',
+        'cookie-builder-decoder':'Cookie or Set-Cookie header','webhook-formatter':'Webhook JSON payload',
+        'redirect-url-analyzer':'URL to inspect','markdown-table-generator':'Table data',
+        'csv-column-transformer':'CSV data','similar-text-finder':'One item per line',
+        'word-readability-analyzer':'Text to analyze','template-placeholder-generator':'Template',
+        'iso8601-inspector':'ISO 8601 date/time','date-duration-calculator':'Start and end dates (one per line)',
+        'leap-year-calculator':'Year','unix-permission-visualizer':'Permission mode or umask',
+        'data-size-calculator':'Amount in selected unit','byte-unit-converter':'Amount in selected unit',
+        'log-timestamp-normalizer':'Log text or timestamp','dockerfile-linter':'Dockerfile',
+        'docker-compose-validator':'Docker Compose YAML','kubernetes-yaml-linter':'Kubernetes manifest YAML',
+        'systemd-unit-parser':'Systemd unit file','nginx-apache-parser':'Server configuration',
+        'terraform-variable-formatter':'JSON variable declarations or HCL',
+        'shell-command-escape':'Command arguments','svg-optimizer':'SVG markup'
+      };
+
+      const zoneList = typeof Intl.supportedValuesOf === 'function'
+        ? [...new Set(['UTC', Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', ...Intl.supportedValuesOf('timeZone')])].sort()
+        : ['UTC', Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', 'America/Los_Angeles', 'America/New_York', 'Europe/London', 'Europe/Berlin', 'Asia/Kuala_Lumpur', 'Asia/Tokyo', 'Australia/Sydney'];
+      const zonesMarkup = (selectedZone) => zoneList.map(zone =>
+        `<option value="${escapeHtml(zone)}" ${zone === selectedZone ? 'selected' : ''}>${escapeHtml(zone)}</option>`).join('');
+      const currentLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      let form = '';
+
+      if (needsFile) {
+        form += `<div>${fieldLabel(multipleFiles ? 'Local Files' : 'Local File')}<input id="suggested-file" type="file" ${multipleFiles ? 'multiple' : ''} class="ui-input"></div>`;
+        if (id === 'image-resizer-converter') {
+          form += `<div class="grid-3">
+            <div>${fieldLabel('Width (px)')}<input id="suggested-width" type="number" min="1" value="800" class="ui-input"></div>
+            <div>${fieldLabel('Height (px)')}<input id="suggested-height" type="number" min="1" value="600" class="ui-input"></div>
+            <div>${fieldLabel('Output Format')}<select id="suggested-mode" class="ui-select">${modeOptions[id].map(([value,label]) => `<option value="${value}">${label}</option>`).join('')}</select></div>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;"><input id="suggested-preserve" type="checkbox" checked> Preserve aspect ratio</label>`;
+        }
+      } else if (generatorTools.includes(id)) {
+        if (modeOptions[id]?.length) form += `<div>${fieldLabel('Output Format')}<select id="suggested-mode" class="ui-select">${modeOptions[id].map(([value,label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('')}</select></div>`;
+        if (id === 'secure-random-tool') form += `<div>${fieldLabel('Random bytes')}<input id="suggested-count" type="number" min="1" max="65536" value="32" class="ui-input"></div>`;
+        if (id === 'lorem-data-generator' || id === 'test-data-generator') form += `<div>${fieldLabel('Number of records')}<input id="suggested-count" type="number" min="1" max="100" value="5" class="ui-input"></div>`;
+      } else if (id === 'json-jwt-diff') {
+        form += `<div class="grid-2">
+          <div>${fieldLabel('First JSON or JWT')}<textarea id="suggested-a" rows="8" class="ui-textarea">{"name":"DevBox"}</textarea></div>
+          <div>${fieldLabel('Second JSON or JWT')}<textarea id="suggested-b" rows="8" class="ui-textarea">{"name":"DevBox","version":1}</textarea></div>
+        </div>`;
+      } else if (id === 'whitespace-diff') {
+        form += `<div class="grid-2">
+          <div>${fieldLabel('Original text')}<textarea id="suggested-a" rows="8" class="ui-textarea">first line
+second line</textarea></div>
+          <div>${fieldLabel('Changed text')}<textarea id="suggested-b" rows="8" class="ui-textarea">first line
+second line </textarea></div>
+        </div>`;
+      } else if (id === 'timezone-meeting-planner') {
+        form += `<div class="grid-3">
+          <div>${fieldLabel('Date & Time')}<input id="suggested-input" type="datetime-local" value="${currentLocal}" class="ui-input"></div>
+          <div>${fieldLabel('From Timezone')}<select id="suggested-from-zone" class="ui-select">${zonesMarkup(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')}</select></div>
+          <div>${fieldLabel('Compare With')}<select id="suggested-extra" class="ui-select" multiple size="5">${zoneList.filter(z => ['UTC','America/New_York','Europe/London','Asia/Tokyo','Asia/Kuala_Lumpur'].includes(z)).map(z => `<option value="${escapeHtml(z)}" selected>${escapeHtml(z)}</option>`).join('')}</select></div>
+        </div>`;
+      } else if (id === 'csv-column-transformer') {
+        form += `<div>${fieldLabel('CSV data')}<textarea id="suggested-input" rows="9" class="ui-textarea">${escapeHtml(samples[id])}</textarea></div>
+          <div class="grid-2">
+            <div>${fieldLabel('Operation')}<select id="suggested-mode" class="ui-select">${modeOptions[id].map(([value,label]) => `<option value="${value}">${label}</option>`).join('')}</select></div>
+            <div id="csv-operation-option">${fieldLabel('Operation value')}<input id="suggested-extra" type="text" value="name:full_name" class="ui-input"></div>
+          </div>`;
+      } else if (id === 'sql-orm-builder') {
+        form += `<div class="grid-2">
+          <div>${fieldLabel('ORM library')}<select id="suggested-mode" class="ui-select">${modeOptions[id].map(([value,label]) => `<option value="${value}">${label}</option>`).join('')}</select></div>
+          <div>${fieldLabel('Table / Model')}<input id="suggested-input" type="text" value="users" class="ui-input"></div>
+          <div>${fieldLabel('Columns (comma-separated)')}<input id="suggested-columns" type="text" value="id, name, email" class="ui-input"></div>
+          <div>${fieldLabel('Where condition (optional)')}<input id="suggested-where" type="text" value="active = true" class="ui-input"></div>
+          <div>${fieldLabel('Limit')}<input id="suggested-limit" type="number" min="1" max="10000" value="20" class="ui-input"></div>
+        </div>`;
+      } else if (id === 'cors-header-tester') {
+        form += `<div class="grid-2">
+          <div>${fieldLabel('Request Origin')}<input id="suggested-input" type="url" value="https://app.example.com" class="ui-input"></div>
+          <div>${fieldLabel('Request Method')}<select id="suggested-extra" class="ui-select"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>OPTIONS</option></select></div>
+          <div style="grid-column:1/-1;">${fieldLabel('Response Headers')}<textarea id="suggested-headers" rows="5" class="ui-textarea">Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST
+Access-Control-Allow-Headers: Content-Type</textarea></div>
+        </div>`;
+      } else if (id === 'template-placeholder-generator') {
+        form += `<div class="grid-2">
+          <div>${fieldLabel('Template')}<textarea id="suggested-input" rows="8" class="ui-textarea">${escapeHtml(samples[id])}</textarea></div>
+          <div>${fieldLabel('JSON values')}<textarea id="suggested-extra" rows="8" class="ui-textarea">{"name":"Ada","count":"42"}</textarea></div>
+        </div>`;
+      } else if (id === 'cookie-builder-decoder') {
+        form += `<div>${fieldLabel(inputLabels[id])}<textarea id="suggested-input" rows="5" class="ui-textarea">${escapeHtml(samples[id])}</textarea></div>
+          <div class="grid-2">
+            <div>${fieldLabel('Action')}<select id="suggested-mode" class="ui-select">${modeOptions[id].map(([value,label]) => `<option value="${value}">${label}</option>`).join('')}</select></div>
+            <div id="cookie-extra">${fieldLabel('Cookie attributes')}<input id="suggested-extra" type="text" value="Path=/; HttpOnly; Secure; SameSite=Lax" class="ui-input"></div>
+          </div>`;
+      } else {
+        if (id === 'dns-record-lookup' || id === 'whois-lookup') {
+          form += `<div>${fieldLabel(inputLabels[id])}<input id="suggested-input" type="text" value="example.com" class="ui-input"></div>`;
+        } else if (!generatorTools.includes(id)) {
+          const inputLabel = inputLabels[id] || 'Input';
+          const defaultValue = samples[id] || '';
+          const isSingleLine = ['cron-explainer','hash-format-identifier','whois-lookup','redirect-url-analyzer','leap-year-calculator','data-size-calculator','byte-unit-converter','shell-command-escape','iso8601-inspector'].includes(id);
+          const placeholder = {
+            'certificate-decoder':'-----BEGIN CERTIFICATE-----',
+            'csr-certificate-inspector':'-----BEGIN CERTIFICATE REQUEST-----',
+            'pem-der-jwk-converter':'Paste a JWK JSON key or a PEM key block',
+            'pgp-fingerprint':'-----BEGIN PGP PUBLIC KEY BLOCK-----',
+            'ssl-certificate-checker':'example.com or paste a PEM certificate',
+            'dns-record-lookup':'example.com',
+            'whois-lookup':'example.com'
+          }[id] || '';
+          form += `<div>${fieldLabel(inputLabel)}${isSingleLine
+            ? `<input id="suggested-input" type="text" value="${escapeHtml(defaultValue)}" placeholder="${escapeHtml(placeholder)}" class="ui-input">`
+            : `<textarea id="suggested-input" rows="8" class="ui-textarea" spellcheck="false" placeholder="${escapeHtml(placeholder)}">${escapeHtml(defaultValue)}</textarea>`}</div>`;
+        }
+        if (modeOptions[id]?.length) {
+          form += `<div>${fieldLabel('Format / action')}<select id="suggested-mode" class="ui-select">${modeOptions[id].map(([value,label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('')}</select></div>`;
+        }
+        if (id === 'json-schema-tool') {
+          form += `<div id="schema-input" hidden>${fieldLabel('JSON Schema')}<textarea id="suggested-extra" rows="8" class="ui-textarea">{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}</textarea></div>`;
+        }
+        if (id === 'string-escape-tool') {
+          form += `<div>${fieldLabel('Action')}<select id="suggested-action" class="ui-select"><option value="escape">Escape</option><option value="unescape">Unescape</option></select></div>`;
+        }
+        if (id === 'ssl-certificate-checker') {
+          form += `<div style="font-size:12px;opacity:.72;">A static browser page cannot inspect a remote TLS handshake. Use the certificate transparency search for public certificate records, or paste a PEM certificate for local inspection.</div>`;
+        }
+        if (id === 'secure-random-tool') {
+          form += `<div>${fieldLabel('Random bytes')}<input id="suggested-count" type="number" min="1" max="65536" value="32" class="ui-input"></div>`;
+        }
+      }
 
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
-          ${needsFile ? `<div>${fieldLabel('Local File')}<input id="suggested-file" type="file" class="ui-input"></div>` : ''}
-          ${dnsTools ? `<div class="grid-2">
-              <div>${fieldLabel('Hostname')}<input id="suggested-input" type="text" value="example.com" class="ui-input"></div>
-              <div>${fieldLabel('Record Type')}<select id="suggested-mode" class="ui-select">
-                ${['A','AAAA','CNAME','MX','TXT','NS','SOA'].map(v => `<option>${v}</option>`).join('')}
-              </select></div>
-            </div>` :
-            rdapTools ? `<div>${fieldLabel('Domain or IP')}<input id="suggested-input" type="text" value="example.com" class="ui-input"></div>` :
-            id === 'json-jwt-diff' ? `<div class="grid-2">
-                <div>${fieldLabel('First JSON / JWT')}<textarea id="suggested-a" rows="8" class="ui-textarea">{\"name\":\"DevBox\"}</textarea></div>
-                <div>${fieldLabel('Second JSON / JWT')}<textarea id="suggested-b" rows="8" class="ui-textarea">{\"name\":\"DevBox\",\"version\":1}</textarea></div>
-              </div>` :
-            id === 'cors-header-tester' ? `<div class="grid-2">
-                <div>${fieldLabel('Origin')}<input id="suggested-input" type="text" value="https://app.example.com" class="ui-input"></div>
-                <div>${fieldLabel('CORS Headers')}<textarea id="suggested-extra" rows="5" class="ui-textarea">Access-Control-Allow-Origin: *&#10;Access-Control-Allow-Methods: GET, POST&#10;Access-Control-Allow-Headers: Content-Type</textarea></div>
-              </div>` :
-            id === 'template-placeholder-generator' ? `<div class="grid-2">
-                <div>${fieldLabel('Template')}<textarea id="suggested-input" rows="8" class="ui-textarea">Hello {{name}}, build {{count}} is ready.</textarea></div>
-                <div>${fieldLabel('JSON Values')}<textarea id="suggested-extra" rows="8" class="ui-textarea">{\"name\":\"Ada\",\"count\":\"42\"}</textarea></div>
-              </div>` :
-            id === 'timezone-meeting-planner' ? `<div class="grid-2">
-                <div>${fieldLabel('Local Date/Time')}<input id="suggested-input" type="text" value="${new Date().toISOString().slice(0,16).replace('T',' ')}" class="ui-input"></div>
-                <div>${fieldLabel('IANA Timezone')}<input id="suggested-extra" type="text" value="UTC" class="ui-input"></div>
-              </div>` :
-            id === 'csv-column-transformer' ? `<div class="grid-2">
-                <div>${fieldLabel('CSV')}<textarea id="suggested-input" rows="8" class="ui-textarea">name,role,active&#10;Ada,Admin,true&#10;Lin,User,true</textarea></div>
-                <div>${fieldLabel('Operation')}<select id="suggested-mode" class="ui-select">
-                  <option>rename=name:full_name</option><option>reorder=role,name,active</option><option>filter=active:true</option><option>deduplicate</option>
-                </select></div>
-              </div>` :
-            `<div>${fieldLabel('Input')}
-              ${id.endsWith('inspector') || ['yaml-toml-validator','dockerfile-linter','docker-compose-validator','kubernetes-yaml-linter','nginx-apache-parser','terraform-variable-formatter','systemd-unit-parser','http-header-analyzer','cookie-builder-decoder','webhook-formatter','ssl-certificate-checker','certificate-decoder','csr-certificate-inspector','pem-der-jwk-converter','pgp-fingerprint','secret-exposure-scanner','svg-optimizer','pdf-inspector'].includes(id)
-                ? `<textarea id="suggested-input" rows="9" class="ui-textarea" spellcheck="false"></textarea>`
-                : `<textarea id="suggested-input" rows="8" class="ui-textarea" spellcheck="false"></textarea>`}
-            </div>`}
-          ${['json-schema-tool','json-jwt-diff','regex-builder','env-converter','string-escape-tool','entropy-analyzer','hash-format-identifier','secure-random-tool','cidr-range-calculator','ip-range-converter','markdown-table-generator','lorem-data-generator','naming-convention-converter','iso8601-inspector','date-duration-calculator','leap-year-calculator','unix-permission-visualizer','data-size-calculator','test-data-generator','shell-command-escape','log-timestamp-normalizer','similar-text-finder','word-readability-analyzer','whitespace-diff','redirect-url-analyzer','cron-explainer','yaml-toml-validator','sql-orm-builder','code-highlighter','unicode-inspector','certificate-decoder','csr-certificate-inspector','pem-der-jwk-converter','pgp-fingerprint','secret-exposure-scanner','http-header-analyzer','cookie-builder-decoder','webhook-formatter','webhook-formatter','ssl-certificate-checker','dockerfile-linter','docker-compose-validator','kubernetes-yaml-linter','systemd-unit-parser','devops-cheatsheet','nginx-apache-parser','terraform-variable-formatter','svg-optimizer'].includes(id) ? `<div>${fieldLabel('Options')}<select id="suggested-mode" class="ui-select"></select></div>` : ''}
+          ${form}
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="suggested-run" class="btn-pri">Run</button>
+            <button id="suggested-run" class="btn-pri">${generatorTools.includes(id) ? 'Generate' : 'Run'}</button>
             <button id="suggested-copy" class="btn-sec">Copy Output</button>
             <button id="suggested-clear" class="btn-sec">Clear</button>
           </div>
-          <div id="suggested-out" style="min-height:80px;padding:14px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;overflow:auto;"></div>
+          <div id="suggested-out" role="status" aria-live="polite" style="min-height:80px;padding:14px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;overflow:auto;"></div>
         </div>
       `;
 
       const mode = document.getElementById('suggested-mode');
       if (mode) {
-        const options = ({
-          'json-schema-tool': ['validate','infer'],
-          'string-escape-tool': ['json','javascript','python','shell'],
-          'env-converter': ['json','dotenv','shell','yaml','docker'],
-          'secure-random-tool': ['hex','bytes','base64'],
-          'hash-format-identifier': ['identify'],
-          'cidr-range-calculator': ['ipv4','ipv6'],
-          'markdown-table-generator': ['csv','tsv','pipe'],
-          'lorem-data-generator': ['json','csv','xml'],
-          'naming-convention-converter': ['camel','pascal','snake','kebab','constant'],
-          'unix-permission-visualizer': ['octal-to-symbolic','symbolic-to-octal'],
-          'log-timestamp-normalizer': ['iso','epoch-ms','epoch-sec'],
-          'yaml-toml-validator': ['basic','yaml','toml'],
-          'sql-orm-builder': ['prisma','drizzle','sequelize'],
-          'code-highlighter': ['shell','sql','json','html','yaml','docker'],
-          'regex-builder': ['email','url','ipv4','date','hex'],
-          'cron-explainer': ['@daily','@hourly','*/15 * * * *','0 9 * * 1-5'],
-          'whitespace-diff': ['ignore-whitespace','exact','ignore-line-endings'],
-          'redirect-url-analyzer': ['analyze'],
-          'certificate-decoder': ['pem-summary','inspect-lines'],
-          'ssl-certificate-checker': ['pem-inspection','hostname-check'],
-          'dockerfile-linter': ['basic','best-practices'],
-          'kubernetes-yaml-linter': ['basic','manifest'],
-          'nginx-apache-parser': ['nginx','apache'],
-          'terraform-variable-formatter': ['hcl','json']
-        }[id] || ['default']);
-        mode.innerHTML = options.map(v => `<option>${escapeHtml(v)}</option>`).join('');
+        let previousModeValue = mode.value;
+        const modeExamples = {
+          'yaml-toml-validator': {
+            yaml: 'name: devbox\nversion: 1',
+            toml: 'name = "devbox"\nversion = 1'
+          },
+          'code-highlighter': {
+            shell: 'echo "Hello, DevBox!"',
+            sql: 'SELECT id, name FROM users WHERE active = true;',
+            json: '{\n  "name": "DevBox",\n  "active": true\n}',
+            html: '<main class="app">\n  <h1>Hello, DevBox!</h1>\n</main>',
+            yaml: 'service:\n  name: devbox\n  replicas: 2',
+            docker: 'FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nCMD ["node", "server.js"]'
+          },
+          'unix-permission-visualizer': {
+            'octal-to-symbolic': '755',
+            'symbolic-to-octal': 'rwxr-xr-x',
+            umask: '022'
+          },
+          'log-timestamp-normalizer': {
+            iso: '1700000000000',
+            'epoch-ms': '2023-11-14T22:13:20Z',
+            'epoch-sec': '2023-11-14T22:13:20Z'
+          },
+          'terraform-variable-formatter': {
+            hcl: 'variable "region" {\n  type = string\n  default = "us-central1"\n}',
+            json: '{"region":"us-central1","replicas":2}'
+          },
+          'markdown-table-generator': {
+            csv: 'name,role\nAda,admin\nGrace,engineer',
+            tsv: 'name\trole\nAda\tadmin\nGrace\tengineer',
+            pipe: 'name|role\nAda|admin\nGrace|engineer'
+          },
+          'nginx-apache-parser': {
+            nginx: 'server {\n  listen 80;\n  server_name example.com;\n  location / {\n    return 301 https://example.com$request_uri;\n  }\n}',
+            apache: '<VirtualHost *:80>\n  ServerName example.com\n  Redirect permanent / https://example.com/\n</VirtualHost>'
+          }
+        };
+        mode.addEventListener('change', () => {
+          const priorModeValue = previousModeValue;
+          const inputField = document.getElementById('suggested-input');
+          const examples = modeExamples[id];
+          if (inputField && examples && inputField.value === examples[priorModeValue]) {
+            inputField.value = examples[mode.value] || '';
+          }
+          const schema = document.getElementById('schema-input');
+          if (schema) schema.hidden = mode.value !== 'validate';
+          const operation = document.getElementById('csv-operation-option');
+          if (operation) {
+            operation.hidden = mode.value === 'deduplicate';
+            const value = document.getElementById('suggested-extra');
+            const label = operation.querySelector('label');
+            if (value) value.value = ({ rename:'name:full_name', reorder:'role,name,active', filter:'active:true' })[mode.value] || '';
+            if (label) label.textContent = mode.value === 'rename' ? 'Existing:new column name' : mode.value === 'reorder' ? 'Desired column order' : 'Filter column:value';
+          }
+          const cookieExtra = document.getElementById('cookie-extra');
+          if (cookieExtra) cookieExtra.hidden = mode.value !== 'build-set-cookie';
+          if (id === 'cookie-builder-decoder') {
+            const cookieExamples = {
+              'parse-cookie': 'session=abc123; theme=dark',
+              'parse-set-cookie': 'session=abc123; Path=/; HttpOnly; Secure; SameSite=Lax',
+              'build-set-cookie': 'session=abc123'
+            };
+            const previousCookieExample = cookieExamples[priorModeValue];
+            if (inputField && previousCookieExample && inputField.value === previousCookieExample) {
+              inputField.value = cookieExamples[mode.value];
+            }
+          }
+          previousModeValue = mode.value;
+        });
+        mode.dispatchEvent(new Event('change'));
+      }
+      const action = document.getElementById('suggested-action');
+      if (action) {
+        let previousAction = action.value;
+        const escapeSample = samples[id];
+        const escapedSample = JSON.stringify(escapeSample);
+        action.addEventListener('change', () => {
+          const inputField = document.getElementById('suggested-input');
+          if (inputField && inputField.value === (previousAction === 'escape' ? escapeSample : escapedSample)) {
+            inputField.value = action.value === 'escape' ? escapeSample : escapedSample;
+          }
+          previousAction = action.value;
+        });
+        const unescapeOption = action.querySelector('option[value="unescape"]');
+        const updateActionOptions = () => {
+          const shellMode = document.getElementById('suggested-mode')?.value === 'shell';
+          if (unescapeOption) unescapeOption.disabled = shellMode;
+          if (shellMode && action.value === 'unescape') {
+            const inputField = document.getElementById('suggested-input');
+            if (inputField?.value === escapedSample) inputField.value = escapeSample;
+            action.value = 'escape';
+            previousAction = 'escape';
+          }
+        };
+        document.getElementById('suggested-mode')?.addEventListener('change', updateActionOptions);
+        updateActionOptions();
       }
 
       const out = document.getElementById('suggested-out');
@@ -3777,20 +4352,77 @@
       async function run() {
         const text = input();
         let result = '';
+        out.style.color = '';
         try {
           switch (id) {
             case 'cron-explainer': {
-              const sample = selected();
-              const fields = sample.startsWith('@') ? sample : text.trim() || sample;
-              const names = { '@daily':'Every day at midnight','@hourly':'Every hour','*/15 * * * *':'Every 15 minutes','0 9 * * 1-5':'At 09:00 Monday through Friday' };
-              result = names[fields] || `${fields.split(/\\s+/).length === 5 ? 'Fields: minute, hour, day-of-month, month, day-of-week' : 'Enter a 5-field cron expression.'}`;
+              const expression = selected() === 'custom' ? text.trim() : selected();
+              const presets = {
+                '@daily': 'Runs every day at 00:00.',
+                '@hourly': 'Runs at the start of every hour.',
+                '*/15 * * * *': 'Runs every 15 minutes.',
+                '0 9 * * 1-5': 'Runs at 09:00 Monday through Friday.'
+              };
+              if (presets[expression]) {
+                result = `${expression}\n${presets[expression]}`;
+                break;
+              }
+              const fields = expression.split(/\s+/);
+              if (fields.length !== 5) throw new Error('Use a five-field cron expression: minute hour day-of-month month day-of-week.');
+              const specs = [
+                { label: 'Minute', min: 0, max: 59 },
+                { label: 'Hour', min: 0, max: 23 },
+                { label: 'Day of month', min: 1, max: 31 },
+                { label: 'Month', min: 1, max: 12 },
+                { label: 'Day of week', min: 0, max: 7 }
+              ];
+              const allowed = fields.map((field, index) => {
+                const { min, max } = specs[index];
+                const values = new Set();
+                for (const segment of field.split(',')) {
+                  const [rangePart, stepPart] = segment.split('/');
+                  const step = stepPart === undefined ? 1 : Number(stepPart);
+                  if (!Number.isInteger(step) || step < 1) throw new Error(`Invalid step in ${specs[index].label.toLowerCase()}.`);
+                  let from = min, to = max;
+                  if (rangePart !== '*') {
+                    const range = rangePart.split('-').map(Number);
+                    if (range.some(n => !Number.isInteger(n)) || range.length > 2) throw new Error(`Invalid ${specs[index].label.toLowerCase()} field.`);
+                    from = range[0]; to = range.length === 1 ? range[0] : range[1];
+                  }
+                  if (from < min || to > max || from > to) throw new Error(`${specs[index].label} must be ${min}–${max}.`);
+                  for (let n = from; n <= to; n += step) values.add(index === 4 && n === 7 ? 0 : n);
+                }
+                return values;
+              });
+              const describe = fields.map((field, index) => `${specs[index].label}: ${field}`).join('\n');
+              const dayOfMonthWildcard = fields[2] === '*';
+              const dayOfWeekWildcard = fields[4] === '*';
+              const matches = date => {
+                const parts = [date.getMinutes(), date.getHours(), date.getDate(), date.getMonth() + 1, date.getDay()];
+                const regular = [0,1,3].every(i => allowed[i].has(parts[i]));
+                const dom = allowed[2].has(parts[2]);
+                const dow = allowed[4].has(parts[4]);
+                return regular && (dayOfMonthWildcard || dayOfWeekWildcard ? dom && dow : dom || dow);
+              };
+              const next = [];
+              const cursor = new Date();
+              cursor.setSeconds(0, 0);
+              cursor.setMinutes(cursor.getMinutes() + 1);
+              const limit = cursor.getTime() + 366 * 86400000;
+              while (cursor.getTime() <= limit && next.length < 5) {
+                if (matches(cursor)) next.push(cursor.toLocaleString());
+                cursor.setMinutes(cursor.getMinutes() + 1);
+              }
+              result = `${expression}\n\n${describe}\n\nNext runs (browser local time):\n${next.join('\n') || 'No occurrence found within the next year.'}`;
               break;
             }
             case 'json-schema-tool': {
               const value = JSON.parse(text || '{}');
-              result = selected() === 'validate'
-                ? 'Valid JSON. For full constraint validation, paste a schema and instance using a dedicated JSON Schema implementation.'
-                : JSON.stringify(inferJsonSchema(value), null, 2);
+              if (selected() === 'validate') {
+                const schema = JSON.parse(extra());
+                const errors = validateJsonSchema(value, schema);
+                result = errors.length ? `Invalid:\n${errors.map(error => `• ${error}`).join('\n')}` : 'Valid: instance matches the supported JSON Schema constraints.';
+              } else result = JSON.stringify(inferJsonSchema(value), null, 2);
               break;
             }
             case 'json-jwt-diff': {
@@ -3804,49 +4436,201 @@
               result = differences.length ? differences.join('\n') : 'No differences';
               break;
             }
-            case 'yaml-toml-validator':
-            case 'docker-compose-validator':
-            case 'kubernetes-yaml-linter':
-            case 'dockerfile-linter':
-            case 'nginx-apache-parser':
-            case 'terraform-variable-formatter':
-            case 'systemd-unit-parser': {
-              const warnings = [];
-              if (!text.trim()) warnings.push('Input is empty.');
-              if (text.includes('\\t')) warnings.push('Tabs found; spaces are safer for indentation-sensitive formats.');
-              if (text.includes('{{') && text.includes('}}')) warnings.push('Template expressions found and left unchanged.');
-              if (id === 'kubernetes-yaml-linter') {
-                if (!/apiVersion:\\s*/.test(text)) warnings.push('Missing apiVersion');
-                if (!/kind:\\s*/.test(text)) warnings.push('Missing kind');
-                if (!/metadata:\\s*/.test(text)) warnings.push('Missing metadata');
+            case 'yaml-toml-validator': {
+              const errors = [];
+              if (!text.trim()) throw new Error('Paste a YAML or TOML document first.');
+              if (selected() === 'toml') {
+                let section = '';
+                text.split(/\r?\n/).forEach((raw, index) => {
+                  const line = raw.trim();
+                  if (!line || line.startsWith('#')) return;
+                  if (/^\[[^[\]]+\]$/.test(line)) { section = line; return; }
+                  if (!/^[\w.-]+\s*=/.test(line)) errors.push(`Line ${index + 1}: expected key = value${section ? ` inside ${section}` : ''}.`);
+                  else if (line.endsWith('=')) errors.push(`Line ${index + 1}: missing value.`);
+                });
+              } else {
+                let previousIndent = 0;
+                text.split(/\r?\n/).forEach((raw, index) => {
+                  if (!raw.trim() || raw.trimStart().startsWith('#') || raw.trim() === '---' || raw.trim() === '...') return;
+                  if (raw.includes('\t')) errors.push(`Line ${index + 1}: tabs are not allowed for YAML indentation.`);
+                  const indent = raw.length - raw.trimStart().length;
+                  if (indent % 2 !== 0) errors.push(`Line ${index + 1}: indentation should use pairs of spaces.`);
+                  if (indent > previousIndent + 2) errors.push(`Line ${index + 1}: indentation jumps more than one level.`);
+                  previousIndent = indent;
+                  const line = raw.trim();
+                  if (!/^(?:-\s|[?]|[|>])/.test(line) && !/^[^:#][^:]*:\s*(?:.*)?$/.test(line) && !/^[{}[\],&*!|>]/.test(line)) {
+                    errors.push(`Line ${index + 1}: expected a YAML key/value or list item.`);
+                  }
+                  if (/(^|:\s*)['"][^'"]*$/.test(line)) errors.push(`Line ${index + 1}: unclosed quoted value.`);
+                });
               }
-              if (id === 'dockerfile-linter' && !/^\\s*(FROM|ARG)\\b/m.test(text)) warnings.push('Missing FROM or ARG instruction.');
-              result = warnings.length ? warnings.join('\n') : 'Basic local structure check passed.';
+              result = errors.length
+                ? `Possible syntax issues:\n${errors.join('\n')}\n\nThis lightweight checker covers common YAML/TOML syntax, not every specification feature.`
+                : `Basic ${selected().toUpperCase()} syntax checks passed.\n\nNote: advanced tags, anchors, multiline scalar semantics, and TOML edge cases are not fully parsed.`;
+              break;
+            }
+            case 'docker-compose-validator': {
+              if (!text.trim()) throw new Error('Paste a Compose YAML document first.');
+              const problems = [];
+              if (!/^\s*services\s*:/m.test(text)) problems.push('Missing top-level services: section.');
+              if (/^\s*version\s*:/m.test(text)) problems.push('The top-level version field is deprecated in current Compose.');
+              if (/\t/.test(text)) problems.push('Tabs found; YAML indentation should use spaces.');
+              const serviceLines = [...text.matchAll(/^\s{2}([A-Za-z0-9_.-]+):\s*$/gm)].map(match => match[1]);
+              if (/^\s*services\s*:/m.test(text) && serviceLines.length === 0) problems.push('No service definitions found below services:.');
+              if (/\bdepends_on:\s*\n\s+-/.test(text)) problems.push('List-form depends_on does not express health/readiness conditions.');
+              result = problems.length ? problems.map(problem => `• ${problem}`).join('\n') : `Compose structure looks plausible.\nServices detected: ${serviceLines.join(', ') || '(none)'}\n\nThis is a structural check, not the Docker Compose schema validator.`;
+              break;
+            }
+            case 'kubernetes-yaml-linter': {
+              if (!text.trim()) throw new Error('Paste a Kubernetes YAML manifest first.');
+              const problems = [];
+              for (const key of ['apiVersion', 'kind', 'metadata']) if (!new RegExp(`^${key}:\\s*\\S`, 'm').test(text)) problems.push(`Missing or empty ${key}.`);
+              const kind = (text.match(/^kind:\s*(.+)$/m) || [])[1]?.trim();
+              if (kind && ['Deployment','StatefulSet','DaemonSet','Job','CronJob'].includes(kind) && !/^spec:\s*$/m.test(text)) problems.push(`${kind} manifest is missing spec:.`);
+              if (/\t/.test(text)) problems.push('Tabs found; YAML indentation should use spaces.');
+              result = problems.length ? problems.map(problem => `• ${problem}`).join('\n') : `Required manifest fields found (${kind || 'resource'}).\n\nThis is a structural check, not full Kubernetes API schema validation.`;
+              break;
+            }
+            case 'dockerfile-linter': {
+              if (!text.trim()) throw new Error('Paste a Dockerfile first.');
+              const problems = [];
+              const instructions = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+              if (!instructions.some(line => /^FROM\s+/i.test(line))) problems.push('No FROM instruction found.');
+              if (/^FROM\s+\S+:latest\b/im.test(text)) problems.push('Avoid the floating :latest tag for reproducible builds.');
+              if (/^ADD\s+/im.test(text)) problems.push('Prefer COPY unless ADD archive extraction or URL behavior is needed.');
+              if (/^RUN\s+.*\bapt-get\s+install\b/im.test(text) && !/^RUN\s+.*apt-get\s+install.*--no-install-recommends/im.test(text)) problems.push('Consider --no-install-recommends with apt-get install.');
+              if (!/^USER\s+/im.test(text)) problems.push('No USER instruction: the container may run as root.');
+              if (!/^HEALTHCHECK\s+/im.test(text)) problems.push('No HEALTHCHECK instruction found (optional for some workloads).');
+              const valid = new Set(['FROM','RUN','CMD','LABEL','EXPOSE','ENV','ADD','COPY','ENTRYPOINT','VOLUME','USER','WORKDIR','ARG','ONBUILD','STOPSIGNAL','HEALTHCHECK','SHELL']);
+              for (const [index, line] of instructions.entries()) {
+                const instruction = line.split(/\s/, 1)[0].toUpperCase();
+                if (!valid.has(instruction)) problems.push(`Line ${index + 1}: unknown instruction ${instruction}.`);
+              }
+              result = problems.length ? problems.map(problem => `• ${problem}`).join('\n') : 'No common Dockerfile issues detected.';
+              break;
+            }
+            case 'systemd-unit-parser': {
+              if (!text.trim()) throw new Error('Paste a systemd unit file first.');
+              const sections = [];
+              const directives = [];
+              const problems = [];
+              let current = '';
+              text.split(/\r?\n/).forEach((raw, index) => {
+                const line = raw.trim();
+                if (!line || line.startsWith('#') || line.startsWith(';')) return;
+                const section = line.match(/^\[([^\]]+)\]$/);
+                if (section) { current = section[1]; sections.push(current); return; }
+                if (!current) problems.push(`Line ${index + 1}: directive appears before any section.`);
+                else if (!/^[\w.-]+\s*=/.test(line)) problems.push(`Line ${index + 1}: expected a key=value directive.`);
+                else directives.push(`${current}.${line.slice(0, line.indexOf('=')).trim()}`);
+              });
+              if (!sections.length) problems.push('No [Unit], [Service], or [Install] section found.');
+              result = `${problems.length ? `${problems.join('\n')}\n\n` : ''}Sections: ${[...new Set(sections)].join(', ') || '(none)'}\nDirectives parsed: ${directives.length}\n${directives.slice(0, 30).join('\n')}`;
+              break;
+            }
+            case 'nginx-apache-parser': {
+              if (!text.trim()) throw new Error('Paste a server configuration first.');
+              const problems = [];
+              if (selected() === 'nginx') {
+                const braces = (text.match(/{/g) || []).length - (text.match(/}/g) || []).length;
+                if (braces !== 0) problems.push(`Unbalanced braces (${braces > 0 ? 'missing }' : 'extra }'}).`);
+                if (!/^\s*server\s*\{/m.test(text)) problems.push('No server { } block detected.');
+                const locations = [...text.matchAll(/^\s*location\s+([^\s{]+)/gm)].map(m => m[1]);
+                const redirects = [...text.matchAll(/^\s*return\s+(?:301|302|307|308)\s+([^;]+);/gm)].map(m => m[1]);
+                result = `${problems.length ? `${problems.join('\n')}\n\n` : ''}Nginx server blocks: ${(text.match(/^\s*server\s*\{/gm) || []).length}\nLocations: ${locations.join(', ') || '(none)'}\nRedirect targets: ${redirects.join(', ') || '(none)'}\n\nRun nginx -t for authoritative validation.`;
+              } else {
+                const blocks = [...text.matchAll(/<VirtualHost\b([^>]*)>/gi)].map(m => m[1].trim());
+                if ((text.match(/<VirtualHost\b/gi) || []).length !== (text.match(/<\/VirtualHost>/gi) || []).length) problems.push('VirtualHost opening and closing tags do not match.');
+                const redirects = [...text.matchAll(/^\s*Redirect(?:Match)?\s+\S+\s+(\S+)/gim)].map(m => m[1]);
+                result = `${problems.length ? `${problems.join('\n')}\n\n` : ''}VirtualHost blocks: ${blocks.join(', ') || '(none)'}\nRedirect targets: ${redirects.join(', ') || '(none)'}\n\nRun apachectl configtest for authoritative validation.`;
+              }
+              break;
+            }
+            case 'terraform-variable-formatter': {
+              if (!text.trim()) throw new Error('Paste variable declarations or a JSON variables object.');
+              if (selected() === 'json') {
+                const values = JSON.parse(text);
+                if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error('JSON input must be an object of variables.');
+                result = Object.entries(values).map(([name,value]) => `variable "${name}" {\n  type    = ${Array.isArray(value) ? 'list(any)' : value === null ? 'any' : typeof value === 'object' ? 'map(any)' : typeof value}\n  default = ${JSON.stringify(value)}\n}`).join('\n\n');
+              } else {
+                const names = [...text.matchAll(/variable\s+"([^"]+)"\s*\{/g)].map(match => match[1]);
+                const braces = (text.match(/\{/g) || []).length - (text.match(/\}/g) || []).length;
+                result = `${braces === 0 ? 'Balanced braces.' : `Unbalanced braces (${braces > 0 ? 'missing }' : 'extra }'}).`}\nVariables found: ${names.join(', ') || '(none)'}\n\nFor HCL syntax validation, use terraform validate in the project directory.`;
+              }
               break;
             }
             case 'sql-orm-builder': {
-              const modeName = selected();
-              result = `Suggested ${modeName} shape:\\n\\n` + text.trim().replace(/^(select|update|insert|delete)\\b/i, m => m.toUpperCase()) +
-                `\\n\\nManual review required for joins, bindings, and schema names.`;
+              const model = text.trim();
+              if (!/^[A-Za-z_$][\w$]*$/.test(model)) throw new Error('Use a valid model/table identifier such as users.');
+              const columns = (document.getElementById('suggested-columns').value || '*').split(',').map(v => v.trim()).filter(Boolean);
+              if (columns.some(column => !/^[A-Za-z_$][\w$]*$/.test(column))) throw new Error('Columns must be simple identifiers separated by commas.');
+              const limit = Number(document.getElementById('suggested-limit').value);
+              if (!Number.isInteger(limit) || limit < 1 || limit > 10000) throw new Error('Limit must be between 1 and 10,000.');
+              const whereText = document.getElementById('suggested-where').value.trim();
+              let condition = null;
+              if (whereText) {
+                const match = whereText.match(/^([A-Za-z_$][\w$]*)\s*(=|!=|>=|<=|>|<)\s*(.+)$/);
+                if (!match) throw new Error('Use a simple condition such as status = active.');
+                const [, key, operator, raw] = match;
+                const value = /^(true|false|null)$/i.test(raw) ? JSON.parse(raw.toLowerCase())
+                  : /^-?\d+(?:\.\d+)?$/.test(raw) ? Number(raw)
+                  : raw.replace(/^['"]|['"]$/g, '');
+                condition = { key, operator, value };
+              }
+              const select = columns.includes('*') ? '*' : columns.map(c => `${c}: true`).join(', ');
+              const whereValue = condition
+                ? `${condition.key}: ${condition.operator === '=' ? JSON.stringify(condition.value) : `{ ${({ '!=':'not', '>':'gt', '>=':'gte', '<':'lt', '<=':'lte' })[condition.operator]}: ${JSON.stringify(condition.value)} }`}`
+                : '';
+              if (selected() === 'prisma') {
+                result = `const rows = await prisma.${model}.findMany({\n  ${columns.includes('*') ? '' : `select: { ${select} },\n  `}${condition ? `where: { ${whereValue} },\n  ` : ''}take: ${limit},\n});`;
+              } else if (selected() === 'drizzle') {
+                result = `const rows = await db.select(${columns.includes('*') ? '' : `{ ${columns.map(c => `${c}: ${model}.${c}`).join(', ')} }`}).from(${model})` +
+                  (condition ? `\n  .where(${({ '=':`eq(${model}.${condition.key}, ${JSON.stringify(condition.value)})`, '!=':`ne(${model}.${condition.key}, ${JSON.stringify(condition.value)})`, '>':`gt(${model}.${condition.key}, ${JSON.stringify(condition.value)})`, '>=':`gte(${model}.${condition.key}, ${JSON.stringify(condition.value)})`, '<':`lt(${model}.${condition.key}, ${JSON.stringify(condition.value)})`, '<=':`lte(${model}.${condition.key}, ${JSON.stringify(condition.value)})` })[condition.operator]})` : '') +
+                  `\n  .limit(${limit});`;
+              } else {
+                result = `const rows = await ${model[0].toUpperCase()+model.slice(1)}.findAll({\n  ${columns.includes('*') ? '' : `attributes: ${JSON.stringify(columns)},\n  `}${condition ? `where: { ${condition.key}: ${condition.operator === '=' ? JSON.stringify(condition.value) : `{ [Op.${({ '!=':'ne', '>':'gt', '>=':'gte', '<':'lt', '<=':'lte' })[condition.operator]}]: ${JSON.stringify(condition.value)} }`} },\n  ` : ''}limit: ${limit},\n});`;
+              }
               break;
             }
             case 'code-highlighter': {
-              result = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-              out.innerHTML = `<code>${result}</code>`;
+              const language = selected();
+              const keywords = {
+                shell: new Set(['if','then','else','elif','fi','for','while','do','done','case','esac','in','function','export','local','readonly','return','exit']),
+                sql: new Set(['select','from','where','insert','into','update','delete','create','table','join','on','as','and','or','order','by','limit','group','having','null','true','false']),
+                json: new Set(['true','false','null']),
+                html: new Set([]),
+                yaml: new Set(['true','false','null','yes','no']),
+                docker: new Set(['from','run','copy','add','cmd','entrypoint','env','arg','workdir','user','expose','volume','healthcheck','shell','label'])
+              }[language] || new Set();
+              const tokenPattern = /(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|--[^\n]*|\/\/[^\n]*|#[^\n]*|<\/?[A-Za-z][\w:-]*|^[ \t]*[A-Za-z_][\w-]*(?=\s*:)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|return|if|else|for|while|class|new|true|false|null|undefined|FROM|WHERE|SELECT|INSERT|UPDATE|DELETE|CREATE|ARG|RUN|COPY|ENV|INTO|JOIN|ON|AS|AND|OR|ORDER|BY|LIMIT|GROUP|HAVING|THEN|FI|DO|DONE|EXPORT|WORKDIR|USER|CMD|ENTRYPOINT|EXPOSE)\b|\b\d+(?:\.\d+)?\b)/gim;
+              const rendered = text.split(tokenPattern).map(token => {
+                if (!token) return '';
+                const escaped = escapeHtml(token);
+                let color = '';
+                if ((language === 'sql' && (/^(--|\/\*)/.test(token))) ||
+                    (['shell','yaml','docker'].includes(language) && token.trimStart().startsWith('#')) ||
+                    (language === 'html' && token.startsWith('<!--'))) color = '#94a3b8';
+                else if (language === 'html' && /^<\/?[A-Za-z]/.test(token)) color = '#60a5fa';
+                else if (language === 'yaml' && /^[ \t]*[A-Za-z_][\w-]*$/.test(token)) color = '#60a5fa';
+                else if (/^(["'`])/.test(token)) color = '#fbbf24';
+                else if (/^\d/.test(token)) color = '#c084fc';
+                else if (keywords.has(token.toLowerCase())) color = '#60a5fa';
+                return color ? `<span style="color:${color}">${escaped}</span>` : escaped;
+              }).join('');
+              out.innerHTML = `<div style="font-size:11px;opacity:.65;margin-bottom:8px;">${escapeHtml(language.toUpperCase())} · local syntax coloring</div><pre style="margin:0;white-space:pre-wrap;"><code>${rendered}</code></pre>`;
               return;
             }
             case 'regex-builder': {
               const patterns = {
                 email: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}',
-                url: 'https?:\\\\/\\\\/[^\\s]+',
-                ipv4: '\\\\b(?:\\\\d{1,3}\\.){3}\\\\d{1,3}\\b',
-                date: '\\\\b\\\\d{4}-\\\\d{2}-\\\\d{2}\\b',
-                hex: '\\\\b(?:0x)?[0-9A-Fa-f]+\\b'
+                url: 'https?://[^\\s]+',
+                ipv4: '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b',
+                date: '\\b\\d{4}-\\d{2}-\\d{2}\\b',
+                hex: '\\b(?:0x)?[0-9A-Fa-f]+\\b'
               };
               const pattern = patterns[selected()];
-              let matches = [];
-              try { matches = [...text.matchAll(new RegExp(pattern,'g'))].map(v => v[0]); } catch {}
-              result = `Pattern:\\n${pattern}\\n\\nMatches:\\n${matches.join('\\n') || '(none)'}`;
+              const matches = [...text.matchAll(new RegExp(pattern, 'g'))].map(match => `${match[0]} (index ${match.index})`);
+              result = `Pattern:\n/${pattern}/g\n\nMatches (${matches.length}):\n${matches.join('\n') || '(none)'}`;
               break;
             }
             case 'unicode-inspector': {
@@ -3854,58 +4638,133 @@
               for (let i = 0; i < text.length;) {
                 const cp = text.codePointAt(i);
                 const char = String.fromCodePoint(cp);
-                if (/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/u.test(char)) chars.push(`U+${cp.toString(16).toUpperCase().padStart(4,'0')} control/invisible`);
+                const suspicious = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f-\u1160\u17b4-\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0]/u.test(char);
+                if (suspicious || cp > 0x7e) {
+                  const label = cp === 0x20 ? 'SPACE' : cp === 0x09 ? 'TAB' : cp === 0x0a ? 'LINE FEED' : cp === 0x0d ? 'CARRIAGE RETURN' : char;
+                  chars.push(`U+${cp.toString(16).toUpperCase().padStart(4,'0')}  ${label}  ${suspicious ? '[invisible/control; review carefully]' : '[non-ASCII]'}`);
+                }
                 i += char.length;
               }
-              result = chars.length ? chars.join('\\n') : 'No common control or invisible characters found.';
+              result = chars.length ? `Suspicious or non-ASCII code points (${chars.length}):\n${chars.join('\n')}` : 'No non-ASCII, control, or common invisible characters found.';
               break;
             }
             case 'env-converter': {
-              const entries = text.split(/\\r?\\n/).filter(Boolean).map(line => {
-                const separator = line.indexOf('=');
-                return separator < 0 ? [line.trim(), ''] : [line.slice(0,separator).trim(), line.slice(separator+1).trim().replace(/^['\"]|['\"]$/g,'')];
-              });
-              const obj = Object.fromEntries(entries);
-              if (text.trim().startsWith('{')) Object.assign(obj, JSON.parse(text));
+              const obj = {};
+              if (text.trim().startsWith('{')) {
+                const parsed = JSON.parse(text);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Provide a JSON object or KEY=value lines.');
+                Object.assign(obj, parsed);
+              } else {
+                text.split(/\r?\n/).forEach((raw, index) => {
+                  const line = raw.trim();
+                  if (!line || line.startsWith('#') || line.startsWith('export ')) {
+                    if (line.startsWith('export ')) {
+                      const assignment = line.slice(7);
+                      const equals = assignment.indexOf('=');
+                      if (equals > 0) obj[assignment.slice(0, equals).trim()] = assignment.slice(equals + 1).trim().replace(/^(['"])(.*)\1$/, '$2');
+                    }
+                    return;
+                  }
+                  const match = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+                  if (!match) throw new Error(`Line ${index + 1}: expected KEY=value.`);
+                  obj[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
+                });
+              }
+              for (const key of Object.keys(obj)) if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) throw new Error(`Invalid environment variable name: ${key}`);
               const modeName = selected();
               result = modeName === 'json' ? JSON.stringify(obj, null, 2)
-                : modeName === 'shell' ? Object.entries(obj).map(([k,v]) => `export ${k}=${JSON.stringify(v)}`).join('\\n')
-                : modeName === 'yaml' ? Object.entries(obj).map(([k,v]) => `${k}: ${JSON.stringify(v)}`).join('\\n')
-                : modeName === 'docker' ? Object.entries(obj).map(([k,v]) => `ENV ${k}=${v}`).join('\\n')
-                : Object.entries(obj).map(([k,v]) => `${k}=${v}`).join('\\n');
+                : modeName === 'shell' ? Object.entries(obj).map(([k,v]) => `export ${k}=${JSON.stringify(String(v))}`).join('\n')
+                : modeName === 'yaml' ? Object.entries(obj).map(([k,v]) => `${k}: ${JSON.stringify(v)}`).join('\n')
+                : modeName === 'docker' ? Object.entries(obj).map(([k,v]) => `ENV ${k}=${String(v).replace(/[\r\n]/g, '')}`).join('\n')
+                : Object.entries(obj).map(([k,v]) => `${k}=${String(v).replace(/\n/g, '\\n')}`).join('\n');
               break;
             }
             case 'string-escape-tool': {
               const modeName = selected();
-              const shouldEscape = text.includes('\\\\');
-              if (modeName === 'json') result = shouldEscape ? JSON.stringify(text) : JSON.stringify(text);
-              else if (modeName === 'javascript') result = JSON.stringify(text).replace(/^\"|\"$/g, '');
-              else if (modeName === 'python') result = '"' + text.replace(/\\\\/g,'\\\\\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n') + '"';
-              else result = text.replace(/([\\\\ $!\"'`])/g, '\\\\$1');
+              const action = document.getElementById('suggested-action').value;
+              if (action === 'unescape') {
+                if (modeName === 'json' || modeName === 'javascript') result = JSON.parse(text);
+                else if (modeName === 'python') {
+                  const quoted = text.trim().replace(/^[rRuUbBfF]*(['"])/, '"').replace(/(['"])$/, '"');
+                  result = JSON.parse(quoted.replace(/\\'/g, "'"));
+                } else throw new Error('Shell unescaping is intentionally not supported because shell parsing can execute substitutions.');
+              } else if (modeName === 'json' || modeName === 'javascript') result = JSON.stringify(text);
+              else if (modeName === 'python') result = JSON.stringify(text).replace(/\\u([0-9a-f]{4})/gi, '\\u$1');
+              else result = "'" + text.replace(/'/g, "'\"'\"'") + "'";
               break;
             }
             case 'certificate-decoder':
-            case 'csr-certificate-inspector':
-            case 'pem-der-jwk-converter':
+              if (!text.trim()) throw new Error('Paste a PEM X.509 certificate first.');
+              result = await formatCertificateDetails(parsePemCertificate(text));
+              break;
+            case 'csr-certificate-inspector': {
+              const block = text.match(/-----BEGIN CERTIFICATE REQUEST-----([\s\S]*?)-----END CERTIFICATE REQUEST-----/);
+              if (!block) throw new Error('Paste a complete CERTIFICATE REQUEST PEM block.');
+              const der = base64ToBytes(block[1].replace(/\s/g, ''));
+              const root = derChildren(readDerNode(der));
+              const requestInfo = derChildren(root[0]);
+              if (!requestInfo[1] || !requestInfo[2]) throw new Error('Malformed PKCS#10 request.');
+              const subject = derDistinguishedName(requestInfo[1]);
+              const publicKeyInfo = derChildren(requestInfo[2]);
+              const publicKeyOid = derChildren(publicKeyInfo[0])[0];
+              const fingerprint = bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', der)));
+              result = `Subject: ${subject}\nPublic key algorithm OID: ${publicKeyOid ? derOid(publicKeyOid) : 'unknown'}\nRequest signature present: ${Boolean(root[2])}\nRequest SHA-256 fingerprint: ${fingerprint}\n\nCSR does not prove that a certificate has been issued or trusted.`;
+              break;
+            }
+            case 'pem-der-jwk-converter': {
+              if (selected() === 'jwk-to-pem') {
+                let jwk;
+                try { jwk = JSON.parse(text); } catch { throw new Error('Paste a valid RSA or EC JWK JSON object.'); }
+                if (!jwk || typeof jwk !== 'object' || !['RSA','EC'].includes(jwk.kty)) throw new Error('Only RSA and EC JWK keys can be exported to PEM. Symmetric keys cannot be represented as public-key PEM.');
+                const material = jwk.kty === 'RSA'
+                  ? Object.fromEntries(['kty','n','e','d','p','q','dp','dq','qi'].filter(key=>jwk[key] !== undefined).map(key=>[key,jwk[key]]))
+                  : Object.fromEntries(['kty','crv','x','y','d'].filter(key=>jwk[key] !== undefined).map(key=>[key,jwk[key]]));
+                const isPrivate = Boolean(material.d);
+                const algorithm = jwk.kty === 'RSA'
+                  ? { name: 'RSA-OAEP', hash: 'SHA-256' }
+                  : { name: 'ECDSA', namedCurve: jwk.crv };
+                const key = await crypto.subtle.importKey('jwk', material, algorithm, true, [isPrivate ? (jwk.kty === 'RSA' ? 'decrypt' : 'sign') : (jwk.kty === 'RSA' ? 'encrypt' : 'verify')]);
+                const format = isPrivate ? 'pkcs8' : 'spki';
+                const pemLabel = isPrivate ? 'PRIVATE KEY' : 'PUBLIC KEY';
+                result = pemEncode(pemLabel, await crypto.subtle.exportKey(format, key));
+              } else {
+                const pem = text.match(/-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/);
+                if (!pem) throw new Error('Paste a complete PEM block to inspect.');
+                const der = base64ToBytes(pem[2].replace(/\s/g, ''));
+                const fingerprint = bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', der)));
+                if (pem[1] === 'CERTIFICATE') result = await formatCertificateDetails(parsePemCertificate(text));
+                else result = `PEM type: ${pem[1]}\nDER length: ${der.length.toLocaleString()} bytes\nSHA-256 fingerprint: ${fingerprint}\n\nTo export a key, provide a JWK and select JWK → PEM.`;
+              }
+              break;
+            }
             case 'pgp-fingerprint': {
-              const pemLike = text.trim();
-              if (!pemLike) throw new Error('Paste a PEM/JWK/key block first.');
-              const lines = pemLike.split(/\\r?\\n/).filter(Boolean);
-              if (id === 'pgp-fingerprint') result = `SHA-256 fingerprint:\\n${bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', utf8ToBytes(pemLike))))}\\n\\nArmored PGP block detected: ${pemLike.includes('BEGIN PGP')}`;
-              else if (id === 'pem-der-jwk-converter') {
-                try {
-                  const jwk = JSON.parse(pemLike);
-                  result = JSON.stringify(jwk, null, 2);
-                } catch {
-                  result = `PEM data:\\nLines: ${lines.length}\\nBase64-like lines: ${lines.filter(l => /^[A-Za-z0-9+/=_-]+$/.test(l)).length}\\n\\nFull cryptographic DER/JWK conversion requires a key-format library.`;
-                }
-              } else result = `Detected lines: ${lines.length}\\nBEGIN markers: ${(pemLike.match(/-----BEGIN/g)||[]).length}\\nEND markers: ${(pemLike.match(/-----END/g)||[]).length}\\n\\n${pemLike.includes('SAN') ? 'SAN text found.' : 'Common names/SANs are encoded inside the certificate and require an X.509 parser.'}`;
+              const block = text.match(/-----BEGIN PGP PUBLIC KEY BLOCK-----([\s\S]*?)-----END PGP PUBLIC KEY BLOCK-----/);
+              if (!block) throw new Error('Paste a complete armored PGP PUBLIC KEY BLOCK.');
+              const body = block[1].replace(/^[ \t]*[A-Za-z-]+:.*(?:\r?\n|$)/gm,'').replace(/^=[A-Za-z0-9+/]{4}\s*$/gm,'').replace(/\s/g,'');
+              const packets = parseOpenPgpPackets(base64ToBytes(body));
+              const keyPacket = packets.find(packet => packet.tag === 6);
+              if (!keyPacket) throw new Error('No primary public-key packet found in this armor block.');
+              const version = keyPacket.body[0];
+              let fingerprintInput;
+              let hashAlgorithm;
+              if (version === 4 && keyPacket.body.length <= 65535) {
+                fingerprintInput = new Uint8Array([0x99, keyPacket.body.length >> 8, keyPacket.body.length & 255, ...keyPacket.body]);
+                hashAlgorithm = 'SHA-1';
+              } else if (version === 5 || version === 6) {
+                const prefix = version === 5 ? 0x9a : 0x9b;
+                const length = keyPacket.body.length;
+                fingerprintInput = new Uint8Array([prefix, length >>> 24, length >>> 16, length >>> 8, length, ...keyPacket.body]);
+                hashAlgorithm = 'SHA-256';
+              } else throw new Error(`Unsupported OpenPGP key version ${version}.`);
+              const fingerprint = new Uint8Array(await crypto.subtle.digest(hashAlgorithm, fingerprintInput));
+              const fingerprintHex = bytesToHex(fingerprint).toUpperCase();
+              result = `OpenPGP version: ${version}\nFingerprint (${hashAlgorithm}): ${fingerprintHex.match(/.{1,4}/g).join(' ')}\nKey ID: ${fingerprintHex.slice(-16)}\nPublic-key packet bytes: ${keyPacket.body.length}`;
               break;
             }
             case 'entropy-analyzer': {
               const entropy = shannonEntropy(text);
               const pool = new Set(text).size;
-              result = `Length: ${text.length}\\nUnique characters: ${pool}\\nShannon entropy: ${entropy.toFixed(4)} bits/character\\nEstimated combinations: 2^${Math.floor(entropy * text.length)}`;
+              result = `Length: ${text.length}\nUnique characters: ${pool}\nShannon entropy: ${entropy.toFixed(4)} bits/character\nEstimated combinations for this exact length: 2^${(entropy * text.length).toFixed(1)}\n\nThis is a rough statistical estimate, not a password-strength guarantee.`;
               break;
             }
             case 'secret-exposure-scanner': {
@@ -3916,7 +4775,7 @@
                 /(api[_-]?key|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9/+=_.-]{8,}/i
               ];
               const hits = patterns.map(p => p instanceof Array ? p : [p,'Credential assignment']).filter(([pattern]) => pattern.test(text)).map(([,label]) => label);
-              result = hits.length ? `Potential exposures:\\n${[...new Set(hits)].join('\\n')}` : 'No common credential patterns found.';
+              result = hits.length ? `Potential exposures:\n${[...new Set(hits)].join('\n')}` : 'No common credential patterns found.';
               break;
             }
             case 'hash-format-identifier': {
@@ -3927,11 +4786,13 @@
               else if (/^[a-f0-9]{64}$/i.test(text)) kind = 'SHA-256';
               else if (/^\$6\$/.test(text)) kind = 'SHA-512 crypt';
               else if (/^[a-f0-9]{128}$/i.test(text)) kind = 'SHA-512';
-              result = `Likely format: ${kind}\\nLength: ${text.length}`;
+              result = `Likely format: ${kind}\nLength: ${text.length}`;
               break;
             }
             case 'secure-random-tool': {
-              const bytes = crypto.getRandomValues(new Uint8Array(32));
+              const count = Number(document.getElementById('suggested-count').value);
+              if (!Number.isInteger(count) || count < 1 || count > 65536) throw new Error('Choose between 1 and 65,536 random bytes.');
+              const bytes = crypto.getRandomValues(new Uint8Array(count));
               const modeName = selected();
               result = modeName === 'hex' ? bytesToHex(bytes)
                 : modeName === 'base64' ? bytesToBase64(bytes)
@@ -3955,9 +4816,22 @@
               break;
             }
             case 'ssl-certificate-checker': {
-              result = text.trim().includes('BEGIN CERTIFICATE')
-                ? `PEM certificate detected.\\nLines: ${text.split(/\\r?\\n/).length}\\nBrowser tools cannot establish arbitrary TLS connections from a static page.`
-                : 'Enter a PEM certificate to inspect it, or use an external TLS endpoint checker with an explicit hostname.';
+              if (selected() === 'transparency') {
+                const host = text.trim().replace(/^https?:\/\//i, '').split(/[/?#]/)[0];
+                if (!/^(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i.test(host)) throw new Error('Enter a valid hostname, such as example.com.');
+                const response = await fetch(`https://crt.sh/?output=json&q=${encodeURIComponent(host)}`);
+                if (!response.ok) throw new Error(`Certificate transparency search failed (${response.status}).`);
+                const certificates = await response.json();
+                result = certificates.length
+                  ? `Public certificate records for ${host} (latest ${Math.min(certificates.length, 20)}):\n` +
+                    certificates.slice(0, 20).map(cert => `${cert.not_before} – ${cert.not_after}\n${cert.common_name || cert.name_value}\nIssuer: ${cert.issuer_name}`).join('\n\n')
+                  : `No public certificate records returned for ${host}.`;
+              } else if (text.includes('BEGIN CERTIFICATE')) {
+                const certificate = parsePemCertificate(text);
+                result = formatCertificateDetails(certificate);
+              } else {
+                throw new Error('Paste a PEM certificate or choose “Search certificate transparency” and enter a hostname. A static page cannot inspect a live TLS handshake.');
+              }
               break;
             }
             case 'cidr-range-calculator':
@@ -3966,148 +4840,242 @@
               const match = cidr.match(/^(.*)\/(\d+)$/);
               if (!match) throw new Error('Enter a CIDR block such as 192.168.1.0/24.');
               const prefix = Number(match[2]);
-              if (cidr.includes(':')) result = `IPv6 CIDR: ${match[1]}/${prefix}\\nAddress count: 2^${128-prefix}`;
-              else {
+              const isIpv6 = match[1].includes(':');
+              if (selected() !== 'default' && (selected() === 'ipv6') !== isIpv6) throw new Error(`Selected ${selected().toUpperCase()}, but the address is ${isIpv6 ? 'IPv6' : 'IPv4'}.`);
+              if (isIpv6) {
+                if (!Number.isInteger(prefix) || prefix < 0 || prefix > 128) throw new Error('IPv6 prefix must be between 0 and 128.');
+                const address = parseIpv6(match[1]);
+                const hostBits = BigInt(128 - prefix);
+                const hostMask = hostBits === 128n ? (1n << 128n) - 1n : (1n << hostBits) - 1n;
+                const network = address & (((1n << 128n) - 1n) ^ hostMask);
+                const last = network | hostMask;
+                result = `Network: ${formatIpv6(network)}/${prefix}\nFirst address: ${formatIpv6(network)}\nLast address: ${formatIpv6(last)}\nAddress count: 2^${128-prefix}`;
+              } else {
+                if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) throw new Error('IPv4 prefix must be between 0 and 32.');
                 const parts = match[1].split('.').map(Number);
-                if (parts.length !== 4 || parts.some(v => v < 0 || v > 255)) throw new Error('Invalid IPv4 address.');
+                if (parts.length !== 4 || parts.some(v => !Number.isInteger(v) || v < 0 || v > 255) || !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(match[1])) throw new Error('Invalid IPv4 address.');
                 const ip = parts.reduce((n,v) => (n << 8) + v, 0) >>> 0;
                 const mask = prefix === 0 ? 0 : (0xffffffff << (32-prefix)) >>> 0;
                 const network = (ip & mask) >>> 0;
                 const broadcast = (network | (~mask >>> 0)) >>> 0;
                 const intToIp = n => [24,16,8,0].map(s => (n >>> s) & 255).join('.');
-                result = `Network: ${intToIp(network)}\\nBroadcast: ${intToIp(broadcast)}\\nPrefix: /${prefix}\\nMask: ${intToIp(mask >>> 0)}\\nAddress count: ${2 ** (32-prefix)}`;
+                const total = 2 ** (32 - prefix);
+                const first = total > 2 ? network + 1 : network;
+                const last = total > 2 ? broadcast - 1 : broadcast;
+                result = `Network: ${intToIp(network)}/${prefix}\nMask: ${intToIp(mask >>> 0)}\nBroadcast: ${intToIp(broadcast)}\nUsable host range: ${intToIp(first)} – ${intToIp(last)}\nAddress count: ${total}\nUsable hosts: ${total > 2 ? total - 2 : total}`;
               }
               break;
             }
             case 'http-header-analyzer': {
-              const headers = text.split(/\\r?\\n/).map(l => l.trim()).filter(l => l && l.includes(':'));
-              const security = headers.filter(([x]) => false);
-              result = headers.length ? headers.map(line => {
-                const [name, ...rest] = line.split(':');
-                return `${name.trim()}: ${rest.join(':').trim()}`;
-              }).join('\\n') : 'No parseable headers found.';
+              const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+              const status = lines.find(line => /^HTTP\/\d(?:\.\d)?\s+\d{3}/i.test(line)) || '';
+              const headers = new Map();
+              for (const line of lines) {
+                const separator = line.indexOf(':');
+                if (separator <= 0) continue;
+                const key = line.slice(0, separator).trim().toLowerCase();
+                const value = line.slice(separator + 1).trim();
+                headers.set(key, [...(headers.get(key) || []), value]);
+              }
+              if (!headers.size) throw new Error('Paste an HTTP status line and one or more Name: value headers.');
+              const securityHeaders = ['strict-transport-security','content-security-policy','x-content-type-options','x-frame-options','referrer-policy','permissions-policy'];
+              const security = securityHeaders.map(name => `${headers.has(name) ? '✓' : '⚠'} ${name}${headers.has(name) ? `: ${headers.get(name).join(', ')}` : ': not present'}`);
+              const summary = [
+                status || 'Status line: not provided',
+                `Content-Type: ${headers.get('content-type')?.join(', ') || '(not set)'}`,
+                `Cache-Control: ${headers.get('cache-control')?.join(', ') || '(not set)'}`,
+                `Content-Length: ${headers.get('content-length')?.join(', ') || '(not set)'}`,
+                ...security,
+                '\nParsed headers:',
+                ...[...headers].map(([key, values]) => `${key}: ${values.join(', ')}`)
+              ];
+              result = summary.join('\n');
               break;
             }
             case 'cookie-builder-decoder': {
-              const lines = text.split(/;\\s*/).filter(Boolean);
-              result = lines.map(line => {
-                const i = line.indexOf('=');
-                return i < 0 ? line : `${line.slice(0,i).trim()} = ${decodeURIComponent(line.slice(i+1).trim())}`;
-              }).join('\\n');
+              if (selected() === 'build-set-cookie') {
+                const match = text.trim().match(/^([!#$%&'*+.^_`|~0-9A-Za-z-]+)=([^;\r\n]*)$/);
+                if (!match) throw new Error('Enter a cookie as name=value before adding attributes.');
+                result = `${match[1]}=${encodeURIComponent(match[2])}${extra().trim() ? `; ${extra().trim().replace(/^[; ]+/, '')}` : ''}`;
+              } else {
+                const setCookie = selected() === 'parse-set-cookie';
+                const segments = text.trim().split(/;\s*/);
+                const first = segments.shift() || '';
+                const separator = first.indexOf('=');
+                if (separator < 1) throw new Error('Header must start with name=value.');
+                const name = first.slice(0, separator).trim();
+                let value;
+                try { value = decodeURIComponent(first.slice(separator + 1).trim()); }
+                catch { value = first.slice(separator + 1).trim(); }
+                const attributes = segments.map(segment => {
+                  const at = segment.indexOf('=');
+                  return at < 0 ? `${segment.trim()}: enabled` : `${segment.slice(0, at).trim()}: ${segment.slice(at + 1).trim()}`;
+                });
+                result = `Cookie name: ${name}\nValue: ${value}${setCookie ? `\nSet-Cookie attributes:\n${attributes.join('\n') || '(none)'}` : `\nCookie pairs parsed: ${1 + segments.length}`}`;
+              }
               break;
             }
             case 'webhook-formatter': {
               try { result = JSON.stringify(JSON.parse(text), null, 2); }
-              catch { result = 'The payload is not valid JSON. Raw payload:\\n' + text; }
+              catch { throw new Error('Payload is not valid JSON.'); }
               break;
             }
             case 'cors-header-tester': {
               const origin = text.trim();
-              const allowOrigin = (extra().match(/Access-Control-Allow-Origin:\\s*(.+)/i)||[])[1]?.trim();
-              result = allowOrigin === '*'
-                ? `Allowed by wildcard for ${origin}`
-                : allowOrigin === origin
-                  ? `Allowed for exact origin ${origin}`
-                  : 'No exact origin match or wildcard found.';
+              let parsedOrigin;
+              try { parsedOrigin = new URL(origin); } catch { throw new Error('Enter a valid request origin URL.'); }
+              const headers = new Map(document.getElementById('suggested-headers').value.split(/\r?\n/).map(line => {
+                const index = line.indexOf(':');
+                return index > 0 ? [line.slice(0,index).trim().toLowerCase(), line.slice(index+1).trim()] : ['', ''];
+              }).filter(([key]) => key));
+              const allowOrigin = headers.get('access-control-allow-origin');
+              const methods = (headers.get('access-control-allow-methods') || '').split(',').map(value => value.trim().toUpperCase());
+              const method = extra().toUpperCase();
+              const originAllowed = allowOrigin === '*' || allowOrigin === origin || allowOrigin === `${parsedOrigin.origin}/`;
+              const methodAllowed = method === 'OPTIONS' || !methods.length || methods.includes(method);
+              result = `Origin: ${originAllowed ? 'allowed' : 'not allowed'}${allowOrigin ? ` (Access-Control-Allow-Origin: ${allowOrigin})` : ' (header missing)'}\nMethod ${method}: ${methodAllowed ? 'allowed' : 'not listed in Access-Control-Allow-Methods'}\nCredentials: ${headers.get('access-control-allow-credentials') === 'true' ? 'enabled' : 'not enabled'}\n\nNote: this evaluates pasted response headers; it does not send a CORS preflight request.`;
               break;
             }
             case 'redirect-url-analyzer': {
-              try {
-                const url = new URL(text);
-                result = `Protocol: ${url.protocol}\\nHost: ${url.hostname}\\nPort: ${url.port || '(default)'}\\nPath: ${url.pathname}\\nQuery parameters: ${url.searchParams.size}\\nCredentials: ${url.username || url.password ? 'present' : 'none'}\\nFragment: ${url.hash || '(none)'}`;
-              } catch { throw new Error('Enter a valid absolute URL.'); }
+              const inspect = value => {
+                const url = new URL(value);
+                const findings = [];
+                if (url.protocol !== 'https:') findings.push('Not HTTPS');
+                if (url.username || url.password) findings.push('Contains embedded credentials');
+                if (url.hostname.includes('@') || !url.hostname.includes('.')) findings.push('Unusual hostname');
+                for (const key of ['next','url','redirect','return','return_to','continue','target']) {
+                  const target = url.searchParams.get(key);
+                  if (target) {
+                    try {
+                      const destination = new URL(target, url);
+                      if (destination.origin !== url.origin) findings.push(`${key} redirects to a different origin: ${destination.origin}`);
+                    } catch { findings.push(`${key} contains an invalid destination`); }
+                  }
+                }
+                const trackers = [...url.searchParams.keys()].filter(key => /^utm_|^(fbclid|gclid|msclkid)$/i.test(key));
+                if (trackers.length) findings.push(`Tracking parameters: ${trackers.join(', ')}`);
+                return `${url.href}\nHost: ${url.hostname}\nParameters: ${url.searchParams.size}\nFindings: ${findings.length ? findings.join('; ') : 'No common warning indicators found.'}`;
+              };
+              try { result = text.split(/\r?\n/).filter(Boolean).map(inspect).join('\n\n'); }
+              catch { throw new Error('Enter one or more absolute URLs, one per line.'); }
               break;
             }
             case 'markdown-table-generator': {
-              const delimiter = selected() === 'tsv' ? '\\t' : selected() === 'pipe' ? '|' : ',';
-              const rows = text.trim().split(/\\r?\\n/).filter(Boolean).map(r => r.split(delimiter).map(v => v.trim()));
+              const delimiter = selected() === 'tsv' ? '\t' : selected() === 'pipe' ? '|' : ',';
+              const rows = parseDelimited(text, delimiter).map(row => row.map(value => value.trim()));
               if (!rows.length) throw new Error('Paste table values first.');
-              result = `| ${rows[0].join(' | ')} |\\n| ${rows[0].map(()=>'---').join(' | ')} |` +
-                rows.slice(1).map(row => `\\n| ${row.join(' | ')} |`).join('');
+              const width = Math.max(...rows.map(row => row.length));
+              const normalized = rows.map(row => Array.from({ length: width }, (_, index) => (row[index] || '').replace(/\|/g, '\\|')));
+              result = `| ${normalized[0].join(' | ')} |\n| ${normalized[0].map(()=>'---').join(' | ')} |` +
+                normalized.slice(1).map(row => `\n| ${row.join(' | ')} |`).join('');
               break;
             }
             case 'lorem-data-generator': {
-              const count = 5;
-              const records = Array.from({length:count},(_,i)=>({id:i+1,name:['Ada','Grace','Lin','Sam','Mina'][i],role:['Admin','User','Guest','Editor','Viewer'][i]}));
-              if (selected() === 'csv') result = 'id,name,role\\n' + records.map(r=>`${r.id},${r.name},${r.role}`).join('\\n');
-              else if (selected() === 'xml') result = '<records>\\n' + records.map(r=>`  <record><id>${r.id}</id><name>${r.name}</name><role>${r.role}</role></record>`).join('\\n') + '\\n</records>';
+              const count = Math.max(1, Math.min(100, Number(document.getElementById('suggested-count').value) || 5));
+              const firstNames = ['Ada','Grace','Lin','Sam','Mina','Alan','Katherine','Jordan'];
+              const lastNames = ['Lovelace','Hopper','Chen','Rivera','Park','Turing','Johnson','Lee'];
+              const roles = ['Admin','User','Guest','Editor','Viewer'];
+              const records = Array.from({length:count},(_,i)=>({id:i+1,name:`${firstNames[i%firstNames.length]} ${lastNames[(i*3)%lastNames.length]}`,role:roles[i%roles.length],active:i%4!==0,email:`user${i+1}@example.test`}));
+              if (selected() === 'csv') result = serializeCsv([Object.keys(records[0]), ...records.map(record=>Object.values(record))]);
+              else if (selected() === 'xml') result = `<records>\n` + records.map(r=>`  <record>${Object.entries(r).map(([k,v])=>`<${k}>${escapeHtml(String(v))}</${k}>`).join('')}</record>`).join('\n') + '\n</records>';
               else result = JSON.stringify(records,null,2);
               break;
             }
             case 'csv-column-transformer': {
-              const [headerLine,...lines] = text.trim().split(/\\r?\\n/);
-              let headers = headerLine.split(',').map(v=>v.trim());
-              let rows = lines.filter(Boolean).map(line=>line.split(',').map(v=>v.trim()));
+              const table = parseDelimited(text);
+              if (table.length < 2) throw new Error('Paste a CSV header and at least one data row.');
+              let [headers, ...rows] = table;
               const operation = selected();
-              if (operation.startsWith('rename=')) {
-                const [from,to] = operation.slice(7).split(':');
+              const option = document.getElementById('suggested-extra')?.value.trim() || '';
+              if (operation === 'rename') {
+                const [from,to] = option.split(':').map(value => value.trim());
+                if (!from || !to || !headers.includes(from)) throw new Error('Enter an existing:new column name, such as name:full_name.');
                 headers = headers.map(v => v === from ? to : v);
-              } else if (operation.startsWith('reorder=')) {
-                const order = operation.slice(8).split(',').map(v=>v.trim()).filter(v=>headers.includes(v));
+              } else if (operation === 'reorder') {
+                const order = option.split(',').map(v=>v.trim()).filter(Boolean);
+                if (!order.length || order.some(column => !headers.includes(column)) || new Set(order).size !== order.length) throw new Error('List existing column names in the desired order, separated by commas.');
                 const indexes = order.map(v=>headers.indexOf(v));
                 headers = order; rows = rows.map(row=>indexes.map(i=>row[i]));
-              } else if (operation.startsWith('filter=')) {
-                const [header,value] = operation.slice(7).split(':');
+              } else if (operation === 'filter') {
+                const separator = option.indexOf(':');
+                if (separator <= 0) throw new Error('Enter a filter as column:value, for example active:true.');
+                const header = option.slice(0, separator).trim(), value = option.slice(separator + 1).trim();
                 const index = headers.indexOf(header);
-                rows = index >= 0 ? rows.filter(row=>row[index] === value) : rows;
+                if (index < 0) throw new Error(`CSV has no column named ${header}.`);
+                rows = rows.filter(row=>row[index] === value);
               } else if (operation === 'deduplicate') rows = [...new Map(rows.map(row=>[JSON.stringify(row),row])).values()];
-              result = [headers.join(','), ...rows.map(r=>r.join(','))].join('\\n');
+              result = serializeCsv([headers,...rows]);
               break;
             }
             case 'whitespace-diff':
             case 'similar-text-finder': {
               if (id === 'whitespace-diff') {
-                const parts = text.split(/\\n-{3,}\\n/);
-                if (parts.length !== 2) throw new Error('Put two texts separated by a line containing ---.');
-                let [a,b] = parts;
-                if (selected() === 'ignore-whitespace') { a=a.replace(/\\s+/g,' '); b=b.replace(/\\s+/g,' '); }
-                if (selected() === 'ignore-line-endings') { a=a.replace(/\\r/g,''); b=b.replace(/\\r/g,''); }
-                result = a === b ? 'No differences after applying selected normalization.' : `Texts differ.\\nFirst length: ${a.length}\\nSecond length: ${b.length}`;
+                let a = document.getElementById('suggested-a').value;
+                let b = document.getElementById('suggested-b').value;
+                if (selected() === 'ignore-whitespace') { a = a.replace(/\s+/g, ''); b = b.replace(/\s+/g, ''); }
+                if (selected() === 'ignore-line-endings') { a = a.replace(/\r\n?/g, '\n'); b = b.replace(/\r\n?/g, '\n'); }
+                const left = a.split('\n'), right = b.split('\n');
+                const differences = [];
+                for (let i = 0; i < Math.max(left.length, right.length); i++) {
+                  if (left[i] !== right[i]) differences.push(`Line ${i + 1}: ${left[i] === undefined ? '(missing)' : JSON.stringify(left[i])} → ${right[i] === undefined ? '(missing)' : JSON.stringify(right[i])}`);
+                }
+                result = differences.length ? differences.join('\n') : 'No differences after applying the selected comparison.';
               } else {
-                const lines = text.split(/\\r?\\n/).filter(Boolean);
+                const lines = text.split(/\r?\n/).filter(Boolean);
                 const duplicates = lines.filter((v,i)=>lines.indexOf(v)!==i);
-                result = `Duplicate lines:\\n${[...new Set(duplicates)].join('\\n') || '(none)'}`;
+                const unique = [...new Set(lines)];
+                const similar = [];
+                for (let i = 0; i < unique.length; i++) for (let j = i + 1; j < unique.length; j++) {
+                  const longest = Math.max(unique[i].length, unique[j].length);
+                  if (!longest) continue;
+                  const score = 1 - levenshtein(unique[i].toLowerCase(), unique[j].toLowerCase()) / longest;
+                  if (score >= 0.6 && unique[i].toLowerCase() !== unique[j].toLowerCase()) similar.push(`${(score * 100).toFixed(0)}% similar: ${unique[i]} ↔ ${unique[j]}`);
+                }
+                result = `Duplicate lines:\n${[...new Set(duplicates)].join('\n') || '(none)'}\n\nSimilar pairs (≥60%):\n${similar.join('\n') || '(none)'}`;
               }
               break;
             }
             case 'naming-convention-converter': {
-              const words = text.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[^A-Za-z0-9]+/g,' ').trim().split(/\\s+/).filter(Boolean);
+              const words = text.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[^A-Za-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
               const lower = words.map(w=>w.toLowerCase());
               const pascal = lower.map(w=>w[0]?.toUpperCase()+w.slice(1)).join('');
               const maps = { camel: pascal ? pascal[0].toLowerCase()+pascal.slice(1) : '', pascal, snake: lower.join('_'), kebab: lower.join('-'), constant: lower.join('_').toUpperCase() };
-              result = maps[selected()] ?? Object.entries(maps).map(([k,v])=>`${k}: ${v}`).join('\\n');
+              result = maps[selected()] ?? Object.entries(maps).map(([k,v])=>`${k}: ${v}`).join('\n');
               break;
             }
             case 'word-readability-analyzer': {
-              const words = text.match(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*'?[A-Za-z0-9]*?/g)||[];
+              const words = text.match(/\b[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*\b/gu) || [];
               const sentences = text.split(/[.!?]+/).filter(s=>s.trim());
               const freq = {};
               words.forEach(w=>{ const k=w.toLowerCase(); freq[k]=(freq[k]||0)+1; });
               const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,20);
               const avg = sentences.length ? words.length/sentences.length : 0;
-              result = `Words: ${words.length}\\nSentences: ${sentences.length}\\nAverage words/sentence: ${avg.toFixed(2)}\\n\\nTop words:\\n${sorted.map(([w,c])=>`${w}: ${c}`).join('\\n')}`;
+              const syllables = word => Math.max(1, (word.toLowerCase().match(/[aeiouy]+/g) || []).length - (word.toLowerCase().endsWith('e') ? 1 : 0));
+              const avgSyllables = words.length ? words.reduce((sum, word) => sum + syllables(word), 0) / words.length : 0;
+              const flesch = avg && words.length ? 206.835 - 1.015 * avg - 84.6 * avgSyllables : null;
+              result = `Words: ${words.length}\nSentences: ${sentences.length}\nAverage words/sentence: ${avg.toFixed(2)}\nApproximate Flesch Reading Ease: ${flesch === null ? 'n/a' : flesch.toFixed(1)} (English estimate)\n\nMost frequent words:\n${sorted.map(([w,c])=>`${w}: ${c}`).join('\n') || '(none)'}`;
               break;
             }
             case 'template-placeholder-generator': {
               const values = JSON.parse(extra());
-              result = text.replace(/{{\\s*([\\w.-]+)\\s*}}/g, (_,key) => key.split('.').reduce((v,k)=>v?.[k],'') ?? values[key] ?? '');
+              result = text.replace(/{{\s*([\w.-]+)\s*}}/g, (_,key) => key.split('.').reduce((v,k)=>v?.[k],'') ?? values[key] ?? '');
               break;
             }
             case 'iso8601-inspector': {
               const date = new Date(text);
               if (Number.isNaN(date.getTime())) throw new Error('Enter a valid ISO 8601 date.');
-              result = `ISO: ${date.toISOString()}\\nUTC: ${date.toUTCString()}\\nUnix seconds: ${Math.floor(date.getTime()/1000)}\\nUnix ms: ${date.getTime()}\\nLocal: ${date.toString()}`;
+              result = `ISO: ${date.toISOString()}\nUTC: ${date.toUTCString()}\nUnix seconds: ${Math.floor(date.getTime()/1000)}\nUnix ms: ${date.getTime()}\nLocal: ${date.toString()}`;
               break;
             }
             case 'date-duration-calculator': {
-              const parts = text.split(/\\r?\\n|to|,/i).map(v=>v.trim()).filter(Boolean);
+              const parts = text.split(/\r?\n|to|,/i).map(v=>v.trim()).filter(Boolean);
               if (parts.length !== 2) throw new Error('Enter two dates on separate lines, separated by \"to\", or by comma.');
               const a = new Date(parts[0]), b = new Date(parts[1]);
               if (Number.isNaN(a) || Number.isNaN(b)) throw new Error('Invalid date.');
               const ms = Math.abs(b-a);
               let business = 0;
               for (let d=new Date(Math.min(a,b)); d<=new Date(Math.max(a,b)); d.setDate(d.getDate()+1)) if (d.getDay()>0 && d.getDay()<6) business++;
-              result = `Elapsed milliseconds: ${ms}\\nElapsed days: ${(ms/86400000).toFixed(2)}\\nInclusive approximate weekdays: ${business}`;
+              result = `Elapsed milliseconds: ${ms}\nElapsed days: ${(ms/86400000).toFixed(2)}\nInclusive approximate weekdays: ${business}`;
               break;
             }
             case 'leap-year-calculator': {
@@ -4120,13 +5088,24 @@
             case 'unix-permission-visualizer': {
               if (selected() === 'symbolic-to-octal') {
                 const clean = text.trim().replace(/^[dl-]/,'');
-                if (!/^[r-][w-][x-]$/.test(clean)) throw new Error('Enter 3 symbolic characters such as rwx or r-x.');
+                if (!/^[r-][w-][x-][r-][w-][x-][r-][w-][x-]$/.test(clean)) throw new Error('Enter nine symbolic characters such as rwxr-xr-x.');
                 const parse = c => (c.includes('r')?4:0)+(c.includes('w')?2:0)+(c.includes('x')?1:0);
                 const chunks = text.trim().slice(-9).match(/.{3}/g)||[];
-                result = chunks.length === 3 ? `${chunks.map(parse).join('')}` : 'Enter rwxr-xr-x or 755.';
+                result = `${chunks.map(parse).join('')}`;
+              } else if (selected() === 'umask') {
+                const raw = text.trim();
+                if (!/^[0-7]{3,4}$/.test(raw)) throw new Error('Enter a three- or four-digit octal umask, such as 022.');
+                const mask = parseInt(raw, 8);
+                const fileMode = 0o666 & ~mask;
+                const directoryMode = 0o777 & ~mask;
+                const symbolic = value => [6,3,0].map(shift => {
+                  const digit = (value >> shift) & 7;
+                  return `${digit&4?'r':'-'}${digit&2?'w':'-'}${digit&1?'x':'-'}`;
+                }).join('');
+                result = `Umask: ${raw}\nNew file permissions: ${fileMode.toString(8).padStart(3,'0')} (${symbolic(fileMode)})\nNew directory permissions: ${directoryMode.toString(8).padStart(3,'0')} (${symbolic(directoryMode)})`;
               } else {
                 const octal = parseInt(text.trim(),8);
-                if (!Number.isInteger(octal) || octal>777) throw new Error('Enter a number from 000 to 777.');
+                if (!/^[0-7]{3,4}$/.test(text.trim()) || !Number.isInteger(octal) || octal>777) throw new Error('Enter a permission mode from 000 to 777.');
                 const chars = n => `${n&4?'r':'-'}${n&2?'w':'-'}${n&1?'x':'-'}`;
                 result = `${chars(octal>>6)}${chars((octal>>3)&7)}${chars(octal&7)}`;
               }
@@ -4135,38 +5114,66 @@
             case 'data-size-calculator':
             case 'byte-unit-converter': {
               const value = Number(text);
-              if (!Number.isFinite(value)) throw new Error('Enter a numeric size.');
-              result = `Decimal: ${(value/1000).toFixed(6)} kB\\nBinary: ${(value/1024).toFixed(6)} KiB\\nMB decimal: ${(value/1000**2).toFixed(6)}\\nMiB binary: ${(value/1024**2).toFixed(6)}`;
+              if (!Number.isFinite(value) || value < 0) throw new Error('Enter a non-negative numeric size.');
+              const scales = { B:1, KB:1000, KiB:1024, MB:1000**2, MiB:1024**2, GB:1000**3, GiB:1024**3 };
+              const bytes = value * (scales[selected()] || 1);
+              result = `${value} ${selected()} = ${bytes.toLocaleString()} bytes\n\nDecimal units:\n${(bytes/1000).toFixed(6)} kB\n${(bytes/1000**2).toFixed(6)} MB\n${(bytes/1000**3).toFixed(9)} GB\n\nBinary units:\n${(bytes/1024).toFixed(6)} KiB\n${(bytes/1024**2).toFixed(6)} MiB\n${(bytes/1024**3).toFixed(9)} GiB`;
               break;
             }
             case 'test-data-generator': {
-              const names = ['Ada Lovelace','Grace Hopper','Lin Chen','Sam Rivera','Mina Park'];
-              result = JSON.stringify(names.map((name,i)=>({id:i+1,name,email:name.toLowerCase().replace(/ /g,'.')+'@example.com',phone:`+1-555-${String(i+100).padStart(3,'0')}-${String(i+1000).padStart(4,'0')}`})),null,2);
+              const count = Math.max(1, Math.min(100, Number(document.getElementById('suggested-count').value) || 5));
+              const first = ['Ada','Grace','Lin','Sam','Mina','Alan','Katherine','Jordan'];
+              const last = ['Lovelace','Hopper','Chen','Rivera','Park','Turing','Johnson','Lee'];
+              const records = Array.from({ length: count }, (_, index) => {
+                const bytes = crypto.getRandomValues(new Uint8Array(2));
+                const suffix = (bytes[0] * 256 + bytes[1]).toString(16).padStart(4, '0');
+                const name = `${first[bytes[0] % first.length]} ${last[bytes[1] % last.length]}`;
+                return { id: index + 1, name, email: `${name.toLowerCase().replace(/ /g,'.')}.${suffix}@example.test`, phone: `+1-555-${String(bytes[0] % 1000).padStart(3,'0')}-${String(bytes[1] % 10000).padStart(4,'0')}` };
+              });
+              result = selected() === 'csv' ? serializeCsv([Object.keys(records[0]), ...records.map(record=>Object.values(record))]) : JSON.stringify(records, null, 2);
               break;
             }
             case 'timezone-meeting-planner': {
-              const date = new Date(text.replace(' ','T')+'Z');
-              if (Number.isNaN(date.getTime())) throw new Error('Enter a valid date/time.');
-              const zones = [extra()||'UTC','America/New_York','Europe/London','Asia/Tokyo','Australia/Sydney'];
-              result = zones.map(zone => { try { return `${zone}: ${date.toLocaleString('en-US',{timeZone:zone,hour12:false})}`; } catch { return `${zone}: invalid IANA timezone`; } }).join('\\n');
+              const date = dateFromWallTime(text, document.getElementById('suggested-from-zone').value);
+              const zones = [...document.getElementById('suggested-extra').selectedOptions].map(option => option.value);
+              if (!zones.length) throw new Error('Select at least one comparison timezone.');
+              result = zones.map(zone => `${zone}: ${new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:zone,timeZoneName:'short'}).format(date)}`).join('\n');
               break;
             }
             case 'log-timestamp-normalizer':
-              if (selected() === 'epoch-ms') result = text.replace(/\\d{13}/g, ts => new Date(Number(ts)).toISOString());
-              else if (selected() === 'epoch-sec') result = text.replace(/\\d{10}/g, ts => new Date(Number(ts)*1000).toISOString());
-              else result = text.replace(/\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?/g, ts => new Date(ts).toISOString());
+              if (selected() === 'iso') result = text.replace(/\b\d{10,13}\b/g, raw => {
+                const date = new Date(Number(raw) * (raw.length === 10 ? 1000 : 1));
+                if (Number.isNaN(date.getTime())) throw new Error(`Invalid epoch timestamp: ${raw}`);
+                return date.toISOString();
+              });
+              else result = text.replace(/\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b/g, raw => {
+                const date = new Date(raw);
+                if (Number.isNaN(date.getTime())) throw new Error(`Invalid timestamp: ${raw}`);
+                return String(selected() === 'epoch-ms' ? date.getTime() : Math.floor(date.getTime() / 1000));
+              });
               break;
             case 'devops-cheatsheet':
-              result = 'Systemd: systemctl status NAME | systemctl restart NAME | journalctl -u NAME -f\\nCron: crontab -e | crontab -l\\nAnsible: ansible all -m ping | ansible-playbook playbook.yml';
+              result = 'Systemd: systemctl status NAME | systemctl restart NAME | journalctl -u NAME -f\nCron: crontab -e | crontab -l\nAnsible: ansible all -m ping | ansible-playbook playbook.yml';
               break;
             case 'shell-command-escape':
-              result = text.split(/\s+/).filter(Boolean).map(arg => {
+              result = text.split(/\r?\n/).filter(Boolean).map(arg => {
                 const escaped = arg.replace(/'/g, "'\"'\"'");
                 return "'" + escaped + "'";
               }).join(' ');
               break;
             case 'svg-optimizer': {
-              result = text.replace(/<!--.*?-->/gs,'').replace(/>\\s+</g,'><').replace(/<\\?xml[^>]*\\?>/gi,'').trim();
+              if (!/^\s*<svg(?:\s|>)/i.test(text)) throw new Error('Input must be an SVG document beginning with <svg>.');
+              if (selected() === 'minify') result = text.replace(/<!--.*?-->/gs,'').replace(/>\s+</g,'><').replace(/<\?xml[^>]*\?>/gi,'').trim();
+              else {
+                const tokens = text.replace(/>\s*</g, '>\n<').trim().split('\n');
+                let depth = 0;
+                result = tokens.map(token => {
+                  if (/^<\//.test(token)) depth = Math.max(0, depth - 1);
+                  const line = `${'  '.repeat(depth)}${token.trim()}`;
+                  if (/^<[^!?/][^>]*[^/]?>$/.test(token) && !/<\/[^>]+>$/.test(token)) depth++;
+                  return line;
+                }).join('\n');
+              }
               break;
             }
             case 'image-metadata-viewer':
@@ -4176,56 +5183,140 @@
             case 'file-signature-inspector':
             case 'archive-inspector':
             case 'batch-checksum-calculator': {
-              const file = document.getElementById('suggested-file')?.files[0];
-              if (!file) throw new Error('Choose a local file first.');
+              const files = [...(document.getElementById('suggested-file')?.files || [])];
+              if (!files.length) throw new Error('Choose a local file first.');
+              if (files.length > 50) throw new Error('Choose no more than 50 files at once.');
+              if (files.reduce((total,file)=>total+file.size,0) > 128*1024*1024) throw new Error('Selected files exceed the 128 MiB processing limit.');
               if (id === 'batch-checksum-calculator') {
-                const sha256 = await shaFile(file,'SHA-256');
-                const sha512 = await shaFile(file,'SHA-512');
-                result = `SHA-256 ${sha256}\\nSHA-512 ${sha512}\\nSize ${file.size} bytes`;
+                const rows = [];
+                for (const file of files) {
+                  const sha256 = await shaFile(file, 'SHA-256');
+                  rows.push(`${file.name}\n  Size: ${file.size.toLocaleString()} bytes\n  SHA-256: ${sha256}`);
+                }
+                result = rows.join('\n\n');
               } else if (id === 'file-signature-inspector') {
+                const file = files[0];
                 const bytes = new Uint8Array(await file.slice(0,32).arrayBuffer());
-                result = `Name: ${file.name}\\nMIME: ${file.type||'(unknown)'}\\nSize: ${file.size} bytes\\nMagic bytes: ${Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join(' ')}`;
-              } else if (id === 'archive-inspector') {
-                const bytes = new Uint8Array(await file.slice(0,16).arrayBuffer());
                 const hex = Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
-                const kind = hex.startsWith('504b0304')?'ZIP':hex.startsWith('1f8b')?'GZIP':hex.startsWith('7573746172')?'TAR':'Unknown';
-                result = `Type: ${kind}\\nName: ${file.name}\\nSize: ${file.size} bytes\\nSignature: ${hex}`;
+                const signatures = [
+                  [/^89504e470d0a1a0a/i,'PNG image'],[/^ffd8ff/i,'JPEG image'],[/^47494638/i,'GIF image'],
+                  [/^52494646....57454250/i,'WebP image'],[/^25504446/i,'PDF document'],[/^504b0304/i,'ZIP archive'],
+                  [/^1f8b/i,'GZIP archive'],[/^7f454c46/i,'ELF executable'],[/^4d5a/i,'Windows executable'],
+                  [/^53514c69746520666f726d6174203300/i,'SQLite database'],[/^494433/i,'MP3 audio (ID3)']
+                ];
+                const detected = signatures.find(([pattern])=>pattern.test(hex))?.[1] || 'Unknown signature';
+                result = `Name: ${file.name}\nDetected: ${detected}\nBrowser MIME: ${file.type||'(unknown)'}\nSize: ${file.size.toLocaleString()} bytes\nFirst ${bytes.length} bytes (hex): ${Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join(' ')}`;
+              } else if (id === 'archive-inspector') {
+                const file = files[0];
+                const buffer = await file.arrayBuffer();
+                const bytes = new Uint8Array(buffer);
+                const view = new DataView(buffer);
+                const names = [];
+                let eocd = -1;
+                for (let i = Math.max(0, bytes.length - 65557); i <= bytes.length - 22; i++) {
+                  if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+                }
+                if (eocd >= 0) {
+                  const entries = view.getUint16(eocd + 10, true);
+                  let offset = view.getUint32(eocd + 16, true);
+                  for (let i = 0; i < entries && offset + 46 <= bytes.length; i++) {
+                    if (view.getUint32(offset, true) !== 0x02014b50) break;
+                    const compressedSize = view.getUint32(offset + 20, true);
+                    const uncompressedSize = view.getUint32(offset + 24, true);
+                    const nameLength = view.getUint16(offset + 28, true);
+                    const extraLength = view.getUint16(offset + 30, true);
+                    const commentLength = view.getUint16(offset + 32, true);
+                    const name = new TextDecoder().decode(bytes.slice(offset + 46, offset + 46 + nameLength));
+                    names.push(`${name} (${uncompressedSize.toLocaleString()} bytes${compressedSize !== uncompressedSize ? `, compressed ${compressedSize.toLocaleString()}` : ''})`);
+                    offset += 46 + nameLength + extraLength + commentLength;
+                  }
+                  result = `ZIP archive: ${file.name}\nEntries: ${entries}\n\n${names.slice(0,200).join('\n') || 'No readable central-directory entries.'}${entries > 200 ? '\n(Showing first 200 entries.)' : ''}`;
+                } else if (file.name.toLowerCase().endsWith('.tar') || file.name.toLowerCase().endsWith('.tgz')) {
+                  let offset = 0;
+                  while (offset + 512 <= bytes.length) {
+                    const header = bytes.slice(offset, offset + 512);
+                    if (header.every(value=>value===0)) break;
+                    const name = new TextDecoder().decode(header.slice(0,100)).replace(/\0.*$/,'');
+                    const sizeText = new TextDecoder().decode(header.slice(124,136)).replace(/\0.*$/,'').trim();
+                    const size = parseInt(sizeText || '0',8) || 0;
+                    names.push(`${name} (${size.toLocaleString()} bytes)`);
+                    offset += 512 + Math.ceil(size / 512) * 512;
+                  }
+                  result = `TAR archive: ${file.name}\nEntries found: ${names.length}\n\n${names.slice(0,200).join('\n') || 'No readable TAR entries.'}`;
+                } else {
+                  throw new Error('Could not find a ZIP central directory or TAR header. Gzip-compressed TAR is not expanded in-browser.');
+                }
               } else if (id === 'pdf-inspector') {
-                const head = await file.slice(0,1024).text();
-                result = `Name: ${file.name}\\nSize: ${file.size} bytes\\nMIME: ${file.type||'application/pdf'}\\nPDF header: ${/^%PDF-/.test(head)?head.slice(0,8):'(missing)'}`;
+                const file = files[0];
+                const head = await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).text();
+                if (!head.startsWith('%PDF-')) throw new Error('The selected file does not start with a PDF header.');
+                const metadata = ['Title','Author','Subject','Creator','Producer','CreationDate','ModDate'].map(key => {
+                  const match = head.match(new RegExp(`/${key}\\s*\\(([^)]*)\\)`));
+                  return match ? `${key}: ${match[1].replace(/\\([()\\])/g,'$1')}` : null;
+                }).filter(Boolean);
+                const pages = (head.match(/\/Type\s*\/Page\b/g) || []).length;
+                const textFragments = [...head.matchAll(/\(((?:\\.|[^\\)]){2,})\)\s*Tj/g)].slice(0,20).map(match => match[1].replace(/\\([()\\])/g,'$1'));
+                result = `Name: ${file.name}\nSize: ${file.size.toLocaleString()} bytes\nVersion: ${head.slice(0,8)}\nPage objects found in first 2 MiB: ${pages || 'not reliably detectable'}\n\nMetadata:\n${metadata.join('\n') || 'No uncompressed Info metadata found in scanned bytes.'}\n\nVisible text snippets (uncompressed only):\n${textFragments.join('\n') || 'No uncompressed text snippets found.'}\n\nCompressed PDF objects require a full PDF parser.`;
               } else {
+                const file = files[0];
                 const bitmap = await createImageBitmap(file);
                 if (id === 'image-resizer-converter') {
+                  const requestedWidth = Number(document.getElementById('suggested-width').value);
+                  const requestedHeight = Number(document.getElementById('suggested-height').value);
+                  if (!Number.isInteger(requestedWidth) || !Number.isInteger(requestedHeight) || requestedWidth < 1 || requestedHeight < 1 || requestedWidth > 10000 || requestedHeight > 10000) throw new Error('Width and height must be between 1 and 10,000 pixels.');
+                  let width = requestedWidth, height = requestedHeight;
+                  if (document.getElementById('suggested-preserve').checked) {
+                    const scale = Math.min(requestedWidth / bitmap.width, requestedHeight / bitmap.height);
+                    width = Math.max(1, Math.round(bitmap.width * scale));
+                    height = Math.max(1, Math.round(bitmap.height * scale));
+                  }
                   const canvas = document.createElement('canvas');
-                  canvas.width = Math.round(bitmap.width/2);
-                  canvas.height = Math.round(bitmap.height/2);
-                  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
-                  const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+                  canvas.width = width;
+                  canvas.height = height;
+                  const context = canvas.getContext('2d');
+                  if (!context) throw new Error('Canvas is unavailable in this browser.');
+                  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+                  const mime = selected();
+                  const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not encode the resized image.')), mime, 0.92));
+                  if (!out.isConnected) { bitmap.close(); return; }
                   const url = URL.createObjectURL(blob);
-                  result = `Resized preview: ${canvas.width} × ${canvas.height}\\n<a href="${url}" download="${escapeHtml(file.name)}-resized.png" style="color:#34d399;">Download PNG</a>`;
-                  out.innerHTML = result.replace(/\\n/g,'<br>');
+                  const extension = mime === 'image/jpeg' ? 'jpg' : mime.slice(6);
+                  out.textContent = `Resized to ${canvas.width} × ${canvas.height} pixels (${mime}). `;
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = `${file.name.replace(/\.[^.]+$/, '')}-resized.${extension}`;
+                  link.textContent = 'Download resized image';
+                  link.style.cssText = 'display:inline-block;margin-top:10px;color:#34d399;';
+                  out.append(document.createElement('br'), link);
+                  bitmap.close();
                   return;
                 }
                 if (id === 'image-palette-inspector') {
                   const canvas = document.createElement('canvas');
                   canvas.width = 64; canvas.height = 64;
-                  const ctx = canvas.getContext('2d'); ctx.drawImage(bitmap,0,0,64,64);
+                  const ctx = canvas.getContext('2d');
+                  if (!ctx) throw new Error('Canvas is unavailable in this browser.');
+                  ctx.drawImage(bitmap,0,0,64,64);
                   const data = ctx.getImageData(0,0,64,64).data;
                   const colors = new Map();
-                  for (let i=0;i<data.length;i+=16) {
+                  for (let i=0;i<data.length;i+=4) {
+                    if (data[i+3] < 128) continue;
                     const hex = '#' + [data[i],data[i+1],data[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');
                     colors.set(hex,(colors.get(hex)||0)+1);
                   }
-                  result = [...colors.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([c,n])=>`${c} (${n})`).join('\\n');
-                } else result = `Name: ${file.name}\\nMIME: ${file.type||'(unknown)'}\\nSize: ${file.size} bytes\\nDimensions: ${bitmap.width} × ${bitmap.height}`;
+                  result = [...colors.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([c,n])=>`${c} (${n} pixels)`).join('\n');
+                } else result = `Name: ${file.name}\nMIME: ${file.type||'(unknown)'}\nSize: ${file.size.toLocaleString()} bytes\nDimensions: ${bitmap.width} × ${bitmap.height}`;
+                bitmap.close();
               }
               break;
             }
             default:
-              result = text ? `Input processed locally:\\n${text}` : `Ready. Paste input and press Run.`;
+              throw new Error('This tool does not have an implementation yet. Please report the tool name so it can be added.');
           }
+          if (!out.isConnected) return;
           out.textContent = result;
         } catch (err) {
+          if (!out.isConnected) return;
           out.textContent = `Error: ${err.message}`;
           out.style.color = '#ef4444';
         }
