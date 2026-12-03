@@ -17,7 +17,7 @@ The application runs in the browser with no backend, build step, or package inst
 - Docker `run` to Compose conversion for common runtime, networking, storage, health-check, and resource options
 - SemVer 2.0 prerelease/build comparison, searchable TCP/UDP port reference, and configurable Lorem Ipsum output
 - Searchable HTTP status directory covering informational, success, redirect, client-error, and server-error codes
-- Bits-and-bytes conversion across decimal SI and binary IEC units, plus mass, area, volume, speed, time, and pressure converters
+- Bits-and-bytes conversion across decimal SI and binary IEC units (opens with the common 1 GiB = 1,024 MiB conversion), plus mass, area, volume, speed, time, and pressure converters
 - Consolidated overlapping workflows for Base64/Base64URL, JSON CSV/TSV, cron schedules, CIDR calculations, permissions/umask, markup formatting/minification, and text analysis
 - Interactive IPv4/IPv6 CIDR prefix selection with masks, host ranges, broadcast handling, and exact address counts
 - CSV/TSV quoted-field and multiline round-trips with table downloads; whitespace-aware line diffs; Unix setuid, setgid, sticky-bit, and umask calculations

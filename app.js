@@ -212,7 +212,7 @@
       { id: 'case-converter', name: 'Case & Naming Convention Converter', category: 'Converters', icon: 'Aa', desc: 'Convert identifiers to camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, or Title Case.', kw: ['naming', 'camel', 'snake', 'kebab', 'pascal', 'case'], render: renderCaseConverter },
       { id: 'epoch-converter', name: 'Unix Timestamp Converter', category: 'Converters', icon: '⏱️', desc: 'Convert Unix timestamps (seconds or ms) to ISO, UTC, and local dates.', kw: ['epoch', 'unix', 'timestamp', 'date'], render: renderEpochConverter },
       { id: 'roman-numeral', name: 'Roman Numeral Converter', category: 'Converters', icon: '🏛️', desc: 'Convert integers (1–3999) to Roman numerals and Roman numerals back to decimal.', kw: ['roman', 'numeral', 'number'], render: renderRomanNumeral },
-      { id: 'byte-unit-converter', name: 'Bits & Bytes Converter', category: 'Converters', icon: '💾', desc: 'Convert bits and bytes across decimal SI and binary IEC units with clear source and target selectors.', kw: ['bits', 'bytes', 'kb', 'mb', 'gb', 'kib', 'mib', 'storage', 'memory'], render: renderByteUnitConverter },
+      { id: 'byte-unit-converter', name: 'Bits & Bytes Converter', category: 'Converters', icon: '💾', desc: 'Convert bits and bytes across decimal SI and binary IEC units; opens with 1 GiB = 1,024 MiB.', kw: ['bits', 'bytes', 'kb', 'mb', 'gb', 'kib', 'mib', 'storage', 'memory'], render: renderByteUnitConverter },
       { id: 'css-unit-converter', name: 'CSS PX / REM / EM Converter', category: 'Converters', icon: '📏', desc: 'Convert pixel dimensions to rem and em based on a configurable root font size.', kw: ['css', 'px', 'rem', 'em', 'font'], render: renderCssUnitConverter },
       { id: 'ascii-converter', name: 'ASCII & Unicode Code Points', category: 'Converters', icon: '🔣', desc: 'Inspect characters, decimal/hex ASCII codes, and U+ Unicode code points.', kw: ['ascii', 'unicode', 'codepoint', 'char'], render: renderAsciiConverter },
       { id: 'base32-converter', name: 'Base32 Encoder / Decoder', category: 'Converters', icon: '32', desc: 'Encode and decode UTF-8 strings using RFC 4648 Base32.', kw: ['base32', 'encode', 'decode', 'rfc4648'], render: renderBase32Converter },
@@ -1409,7 +1409,7 @@
           <div id="bu-result" role="status" aria-live="polite" style="font-size:18px;font-weight:700;"></div>
           <div id="bu-error" role="alert" style="color:#ef4444;font-size:13px;"></div>
           <div><div style="font-size:12px;font-weight:700;opacity:0.7;margin-bottom:8px;">Equivalent values</div><div id="bu-out" class="grid-3"></div></div>
-          <div style="font-size:12px;opacity:0.65;">SI prefixes use powers of 1000 (kB, MB); IEC prefixes use powers of 1024 (KiB, MiB). One byte equals exactly 8 bits.</div>
+          <div style="font-size:12px;opacity:0.65;">GB to MB uses SI decimal units (1 GB = 1,000 MB). For the common 1024-based conversion, use GiB to MiB (1 GiB = 1,024 MiB). One byte equals exactly 8 bits.</div>
         </div>
       `;
       const amountInput = document.getElementById('bu-val');
@@ -1434,10 +1434,10 @@
         toSelect.innerHTML = options;
         fromSelect.value = available.some(unit => unit.id === previousFrom)
           ? previousFrom
-          : (groupSelect.value === 'bits' ? 'bit' : 'B');
+          : (groupSelect.value === 'bits' ? 'bit' : 'GiB');
         toSelect.value = available.some(unit => unit.id === previousTo)
           ? previousTo
-          : (groupSelect.value === 'bits' ? 'kbit' : 'kB');
+          : (groupSelect.value === 'bits' ? 'kbit' : 'MiB');
       }
 
       function calculate() {
