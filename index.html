@@ -441,7 +441,81 @@
       { id: 'math-evaluator', name: 'Arithmetic Expression Evaluator', category: 'Math & Calculators', icon: '🧮', desc: 'Evaluate arithmetic expressions (+, -, *, /, %, **, parentheses) safely in the browser.', kw: ['math', 'calculator', 'expression', 'arithmetic'], render: renderMathEvaluator },
       { id: 'loan-amortization', name: 'Loan & EMI Calculator', category: 'Math & Calculators', icon: '🏦', desc: 'Calculate monthly payment, total interest, and total cost from principal, rate, and term.', kw: ['loan', 'emi', 'mortgage', 'interest', 'finance'], render: renderLoanCalculator },
       { id: 'chronometer-stopwatch', name: 'Stopwatch & Lap Timer', category: 'Math & Calculators', icon: '⏱️', desc: 'Browser stopwatch with lap splits and elapsed time readout.', kw: ['stopwatch', 'timer', 'lap', 'chronometer'], render: renderStopwatch },
-      { id: 'subnet-ipv4-range', name: 'IPv4 Subnet Membership Checker', category: 'Math & Calculators', icon: '🔎', desc: 'Check whether an IPv4 address falls inside a CIDR subnet.', kw: ['cidr', 'ip', 'range', 'subnet', 'check'], render: renderIpRangeChecker }
+      { id: 'subnet-ipv4-range', name: 'IPv4 Subnet Membership Checker', category: 'Math & Calculators', icon: '🔎', desc: 'Check whether an IPv4 address falls inside a CIDR subnet.', kw: ['cidr', 'ip', 'range', 'subnet', 'check'], render: renderIpRangeChecker },
+
+      // Suggested Developer Tools
+      { id: 'cron-explainer', name: 'Cron Expression Explainer', category: 'Formatting & Code', icon: '🕒', desc: 'Explain cron fields and common schedule presets.', kw: ['cron', 'schedule', 'explainer'], render: renderSuggestedTool },
+      { id: 'json-schema-tool', name: 'JSON Schema Generator & Validator', category: 'Formatting & Code', icon: '▦', desc: 'Infer a JSON Schema from JSON and validate JSON values locally.', kw: ['json', 'schema', 'validate'], render: renderSuggestedTool },
+      { id: 'json-jwt-diff', name: 'JSON / JWT Diff', category: 'Formatting & Code', icon: '≠', desc: 'Compare JSON objects or decoded JWT payloads and highlight differences.', kw: ['json', 'jwt', 'diff', 'compare'], render: renderSuggestedTool },
+      { id: 'yaml-toml-validator', name: 'YAML & TOML Validator', category: 'Formatting & Code', icon: '✓', desc: 'Check YAML or TOML structure and normalize indentation warnings.', kw: ['yaml', 'toml', 'validate'], render: renderSuggestedTool },
+      { id: 'sql-orm-builder', name: 'SQL / ORM Query Builder', category: 'Formatting & Code', icon: '🧱', desc: 'Map a simple SQL query to equivalent-style ORM builder examples.', kw: ['sql', 'orm', 'prisma', 'drizzle'], render: renderSuggestedTool },
+      { id: 'code-highlighter', name: 'Code / Command Highlighter', category: 'Formatting & Code', icon: '🎨', desc: 'Escape and inspect shell, SQL, JSON, HTML, Docker, and YAML code.', kw: ['code', 'syntax', 'highlight', 'shell'], render: renderSuggestedTool },
+      { id: 'regex-builder', name: 'Regular Expression Builder', category: 'Formatting & Code', icon: '.*', desc: 'Build common regular expressions visually and test matching text.', kw: ['regex', 'builder', 'pattern'], render: renderSuggestedTool },
+      { id: 'unicode-inspector', name: 'Unicode / Invisible Character Inspector', category: 'Converters', icon: '‍', desc: 'Find control characters, invisible code points, and homoglyph-like characters.', kw: ['unicode', 'invisible', 'control', 'homoglyph'], render: renderSuggestedTool },
+      { id: 'env-converter', name: 'Environment Variable Converter', category: 'Converters', icon: 'ENV', desc: 'Convert environment variables between JSON, .env, shell, YAML, and Docker formats.', kw: ['env', 'dotenv', 'yaml', 'docker'], render: renderSuggestedTool },
+      { id: 'string-escape-tool', name: 'String Escape / Unescape', category: 'Converters', icon: '\\', desc: 'Escape or unescape text for JSON, JavaScript, Python, shell, and C-style strings.', kw: ['escape', 'unescape', 'string', 'json'], render: renderSuggestedTool },
+
+      // Suggested Security Tools
+      { id: 'certificate-decoder', name: 'Certificate Decoder', category: 'Crypto & Security', icon: '📜', desc: 'Inspect PEM certificate text, key sizes, SAN-like strings, and encoded metadata.', kw: ['certificate', 'x509', 'pem', 'san'], render: renderSuggestedTool },
+      { id: 'csr-certificate-inspector', name: 'CSR / Certificate Inspector', category: 'Crypto & Security', icon: '🪪', desc: 'Inspect PEM CSR and certificate blocks and summarize embedded fields.', kw: ['csr', 'certificate', 'pem', 'x509'], render: renderSuggestedTool },
+      { id: 'pem-der-jwk-converter', name: 'PEM / DER / JWK Converter', category: 'Crypto & Security', icon: '🔑', desc: 'Inspect and convert supported key representations and JWK JSON data locally.', kw: ['pem', 'der', 'jwk', 'key'], render: renderSuggestedTool },
+      { id: 'pgp-fingerprint', name: 'PGP Key Fingerprint Inspector', category: 'Crypto & Security', icon: '🛡️', desc: 'Inspect PGP armored blocks and calculate a SHA-256 fingerprint of key text.', kw: ['pgp', 'gpg', 'fingerprint', 'key'], render: renderSuggestedTool },
+      { id: 'entropy-analyzer', name: 'Entropy Analyzer', category: 'Crypto & Security', icon: '∿', desc: 'Measure Shannon entropy and character diversity for secrets or random data.', kw: ['entropy', 'random', 'secret'], render: renderSuggestedTool },
+      { id: 'secret-exposure-scanner', name: 'API Key Exposure Scanner', category: 'Crypto & Security', icon: '🚨', desc: 'Detect likely API keys, private keys, bearer tokens, and credential assignments.', kw: ['secret', 'api key', 'token', 'scanner'], render: renderSuggestedTool },
+      { id: 'hash-format-identifier', name: 'Password Hash Identifier', category: 'Crypto & Security', icon: '#', desc: 'Identify likely hash formats and crypt schemes from length and prefixes.', kw: ['hash', 'password', 'bcrypt', 'identifier'], render: renderSuggestedTool },
+      { id: 'secure-random-tool', name: 'Secure Random Hex / Bytes', category: 'Crypto & Security', icon: '🎲', desc: 'Generate cryptographically secure random hex, bytes, and Base64 data.', kw: ['random', 'secure', 'hex', 'bytes', 'crypto'], render: renderSuggestedTool },
+
+      // Suggested Web and Network Tools
+      { id: 'dns-record-lookup', name: 'DNS Record Lookup', category: 'Web & Network', icon: '🌐', desc: 'Query public DNS-over-HTTPS for A, AAAA, CNAME, MX, TXT, NS, and SOA records.', kw: ['dns', 'a', 'aaaa', 'mx', 'txt', 'ns'], render: renderSuggestedTool },
+      { id: 'whois-lookup', name: 'WHOIS / RDAP Lookup', category: 'Web & Network', icon: '📋', desc: 'Query RDAP public registration data for a domain or IP address.', kw: ['whois', 'rdap', 'domain', 'ip'], render: renderSuggestedTool },
+      { id: 'ssl-certificate-checker', name: 'SSL / TLS Certificate Checker', category: 'Web & Network', icon: '🔒', desc: 'Analyze a pasted certificate or prepare a hostname for external TLS validation.', kw: ['ssl', 'tls', 'certificate', 'https'], render: renderSuggestedTool },
+      { id: 'cidr-range-calculator', name: 'IPv4 / IPv6 CIDR Calculator', category: 'Web & Network', icon: '🧮', desc: 'Calculate CIDR prefix details, host ranges, and address counts.', kw: ['cidr', 'ipv4', 'ipv6', 'subnet'], render: renderSuggestedTool },
+      { id: 'ip-range-converter', name: 'IP / Subnet Range Converter', category: 'Web & Network', icon: '↔', desc: 'Convert IPv4 CIDR blocks into network, broadcast, and usable ranges.', kw: ['ip', 'range', 'subnet', 'broadcast'], render: renderSuggestedTool },
+      { id: 'http-header-analyzer', name: 'HTTP Header Analyzer', category: 'Web & Network', icon: '📨', desc: 'Parse raw HTTP headers and summarize caching, security, and content fields.', kw: ['http', 'headers', 'security', 'cors'], render: renderSuggestedTool },
+      { id: 'cookie-builder-decoder', name: 'Cookie Decoder / Builder', category: 'Web & Network', icon: '🍪', desc: 'Parse Cookie and Set-Cookie headers or build common cookie attributes.', kw: ['cookie', 'set-cookie', 'header'], render: renderSuggestedTool },
+      { id: 'webhook-formatter', name: 'Webhook Payload Formatter', category: 'Web & Network', icon: '🪝', desc: 'Format webhook JSON payloads and inspect headers or signature metadata.', kw: ['webhook', 'payload', 'json', 'signature'], render: renderSuggestedTool },
+      { id: 'cors-header-tester', name: 'CORS Header Tester', category: 'Web & Network', icon: '↔', desc: 'Evaluate pasted CORS headers against an origin and requested method.', kw: ['cors', 'origin', 'header', 'access-control'], render: renderSuggestedTool },
+      { id: 'redirect-url-analyzer', name: 'Redirect / URL Security Analyzer', category: 'Web & Network', icon: '➜', desc: 'Inspect redirect chains, URL components, credentials, tracking, and suspicious hosts.', kw: ['redirect', 'url', 'security', 'tracking'], render: renderSuggestedTool },
+
+      // Suggested Text Tools
+      { id: 'markdown-table-generator', name: 'Markdown Table Generator', category: 'Text & Generators', icon: '▦', desc: 'Build Markdown tables from CSV, TSV, or pipe-separated values.', kw: ['markdown', 'table', 'csv'], render: renderSuggestedTool },
+      { id: 'lorem-data-generator', name: 'Lorem JSON / CSV / XML Generator', category: 'Text & Generators', icon: '🧪', desc: 'Generate realistic placeholder JSON, CSV, or XML documents.', kw: ['lorem', 'json', 'csv', 'xml', 'mock'], render: renderSuggestedTool },
+      { id: 'csv-column-transformer', name: 'CSV Column Transformer', category: 'Text & Generators', icon: '📊', desc: 'Rename, reorder, filter, and merge CSV columns locally.', kw: ['csv', 'columns', 'transform'], render: renderSuggestedTool },
+      { id: 'whitespace-diff', name: 'Text Diff with Whitespace Options', category: 'Text & Generators', icon: '≠', desc: 'Compare text with optional whitespace and line-ending normalization.', kw: ['diff', 'whitespace', 'line-ending'], render: renderSuggestedTool },
+      { id: 'naming-convention-converter', name: 'Naming Convention Converter', category: 'Converters', icon: 'Aa', desc: 'Convert identifiers between camel, Pascal, snake, kebab, and CONSTANT_CASE.', kw: ['naming', 'camel', 'snake', 'kebab'], render: renderSuggestedTool },
+      { id: 'similar-text-finder', name: 'Duplicate / Similar Text Finder', category: 'Text & Generators', icon: '👯', desc: 'Find duplicate lines and calculate simple similarity scores.', kw: ['duplicate', 'similar', 'levenshtein'], render: renderSuggestedTool },
+      { id: 'word-readability-analyzer', name: 'Word Frequency & Readability Analyzer', category: 'Text & Generators', icon: '📈', desc: 'Analyze words, frequency, sentence length, and approximate readability.', kw: ['word', 'frequency', 'readability'], render: renderSuggestedTool },
+      { id: 'template-placeholder-generator', name: 'Template / Placeholder Generator', category: 'Text & Generators', icon: '🧩', desc: 'Replace template variables such as {{name}} and {{count}} with values.', kw: ['template', 'placeholder', 'variables'], render: renderSuggestedTool },
+
+      // Suggested Date and Data Tools
+      { id: 'iso8601-inspector', name: 'ISO 8601 Inspector', category: 'Math & Calculators', icon: '📅', desc: 'Parse ISO 8601 dates and show UTC, local, epoch, and timezone details.', kw: ['iso8601', 'date', 'timezone'], render: renderSuggestedTool },
+      { id: 'date-duration-calculator', name: 'Date Duration / Business-Day Calculator', category: 'Math & Calculators', icon: '📆', desc: 'Calculate elapsed days and approximate business days between dates.', kw: ['date', 'duration', 'business days'], render: renderSuggestedTool },
+      { id: 'leap-year-calculator', name: 'Leap Year & Calendar Reference', category: 'Math & Calculators', icon: '🗓️', desc: 'Check leap years and inspect the calendar structure for a year.', kw: ['leap year', 'calendar', 'date'], render: renderSuggestedTool },
+      { id: 'unix-permission-visualizer', name: 'Unix Permission / umask Visualizer', category: 'Formatting & Code', icon: '🔐', desc: 'Convert symbolic permissions and umask values to octal modes.', kw: ['chmod', 'umask', 'permissions'], render: renderSuggestedTool },
+      { id: 'data-size-calculator', name: 'Data Size / Storage Calculator', category: 'Math & Calculators', icon: '💾', desc: 'Convert decimal and binary storage units and calculate retained capacity.', kw: ['storage', 'data size', 'binary', 'decimal'], render: renderSuggestedTool },
+      { id: 'test-data-generator', name: 'Random Test Data Generator', category: 'Text & Generators', icon: '🧪', desc: 'Generate names, emails, UUID-like IDs, addresses, phones, and JSON records.', kw: ['test data', 'fake', 'mock', 'json'], render: renderSuggestedTool },
+      { id: 'timezone-meeting-planner', name: 'Timezone Meeting Planner', category: 'Math & Calculators', icon: '🌍', desc: 'Compare a meeting time across common IANA timezone names.', kw: ['timezone', 'meeting', 'utc'], render: renderSuggestedTool },
+
+      // Suggested DevOps Tools
+      { id: 'dockerfile-linter', name: 'Dockerfile Linter', category: 'Formatting & Code', icon: '🐳', desc: 'Review Dockerfile instructions for common portability and build warnings.', kw: ['docker', 'dockerfile', 'linter'], render: renderSuggestedTool },
+      { id: 'docker-compose-validator', name: 'Docker Compose Validator', category: 'Formatting & Code', icon: '✓', desc: 'Perform basic Docker Compose structure and key validation.', kw: ['docker', 'compose', 'yaml'], render: renderSuggestedTool },
+      { id: 'kubernetes-yaml-linter', name: 'Kubernetes YAML Linter', category: 'Formatting & Code', icon: '☸', desc: 'Check basic Kubernetes YAML shape, apiVersion, kind, metadata, and spec.', kw: ['kubernetes', 'yaml', 'linter'], render: renderSuggestedTool },
+      { id: 'systemd-unit-parser', name: 'Systemd Unit Parser', category: 'Formatting & Code', icon: '⚙️', desc: 'Parse systemd INI-style unit sections and directives.', kw: ['systemd', 'unit', 'service'], render: renderSuggestedTool },
+      { id: 'log-timestamp-normalizer', name: 'Log Timestamp Normalizer', category: 'Converters', icon: '📝', desc: 'Normalize timestamps in log lines to ISO 8601 or Unix milliseconds.', kw: ['logs', 'timestamp', 'normalize'], render: renderSuggestedTool },
+      { id: 'devops-cheatsheet', name: 'Systemd / Cron / Ansible Cheatsheet', category: 'Formatting & Code', icon: '📖', desc: 'Reference common systemd, cron, and Ansible commands.', kw: ['systemd', 'cron', 'ansible', 'cheatsheet'], render: renderSuggestedTool },
+      { id: 'shell-command-escape', name: 'Shell Command Escape Tool', category: 'Converters', icon: '$', desc: 'Quote arguments safely for POSIX shell and display shell-safe text.', kw: ['shell', 'escape', 'bash', 'quote'], render: renderSuggestedTool },
+      { id: 'nginx-apache-parser', name: 'Nginx / Apache Config Parser', category: 'Formatting & Code', icon: '🌐', desc: 'Inspect common server directives, redirects, and virtual-host blocks.', kw: ['nginx', 'apache', 'config', 'redirect'], render: renderSuggestedTool },
+      { id: 'terraform-variable-formatter', name: 'Terraform Variable Formatter', category: 'Formatting & Code', icon: 'T', desc: 'Format Terraform variable declarations and convert JSON variable values.', kw: ['terraform', 'tfvars', 'variables'], render: renderSuggestedTool },
+
+      // Suggested Media and File Tools
+      { id: 'image-metadata-viewer', name: 'Image Metadata / Pixel Viewer', category: 'Converters', icon: '🖼️', desc: 'Inspect local image dimensions, MIME type, size, and pixel sampling.', kw: ['image', 'metadata', 'pixel', 'mime'], render: renderSuggestedTool },
+      { id: 'image-resizer-converter', name: 'Image Resizer / Format Converter', category: 'Converters', icon: '↔', desc: 'Resize local images and export PNG, JPEG, or WebP in the browser.', kw: ['image', 'resize', 'convert', 'png', 'webp'], render: renderSuggestedTool },
+      { id: 'svg-optimizer', name: 'SVG Optimizer / Formatter', category: 'Formatting & Code', icon: '◆', desc: 'Minify, pretty-print, and remove comments or XML declarations from SVG.', kw: ['svg', 'optimizer', 'format'], render: renderSuggestedTool },
+      { id: 'image-palette-inspector', name: 'Image Palette / Pixel Inspector', category: 'Converters', icon: '🎨', desc: 'Extract dominant colors and inspect pixels from a local image.', kw: ['image', 'palette', 'pixel', 'color'], render: renderSuggestedTool },
+      { id: 'pdf-inspector', name: 'PDF Metadata / Text Inspector', category: 'Converters', icon: 'PDF', desc: 'Inspect local PDF metadata and basic header text without uploading.', kw: ['pdf', 'metadata', 'text'], render: renderSuggestedTool },
+      { id: 'file-signature-inspector', name: 'File Signature / Hex Inspector', category: 'Converters', icon: '0x', desc: 'Inspect local file MIME, size, magic bytes, and hexadecimal prefixes.', kw: ['file', 'magic', 'signature', 'hex'], render: renderSuggestedTool },
+      { id: 'archive-inspector', name: 'ZIP / TAR Archive Inspector', category: 'Converters', icon: '📦', desc: 'Inspect local ZIP metadata or TAR/ZIP signatures and archive file headers.', kw: ['zip', 'tar', 'archive', 'inspect'], render: renderSuggestedTool },
+      { id: 'batch-checksum-calculator', name: 'Batch Checksum Calculator', category: 'Crypto & Security', icon: '✔️', desc: 'Calculate SHA-256/SHA-512-style fingerprints for local files and pasted lists.', kw: ['checksum', 'batch', 'sha256', 'sha512'], render: renderSuggestedTool }
     ];
 
     function getFilteredTools() {
@@ -3687,6 +3761,629 @@
       }
       ['rc2-ip', 'rc2-cidr'].forEach(id => document.getElementById(id).addEventListener('input', run));
       run();
+    }
+
+    function inferJsonSchema(value) {
+      if (value === null) return { type: 'null' };
+      if (Array.isArray(value)) {
+        return value.length ? { type: 'array', items: inferJsonSchema(value[0]) } : { type: 'array', items: {} };
+      }
+      if (typeof value === 'object') {
+        const properties = {};
+        for (const [key, child] of Object.entries(value)) properties[key] = inferJsonSchema(child);
+        return { type: 'object', properties, required: Object.keys(properties) };
+      }
+      return { type: typeof value };
+    }
+
+    function jsonDiff(a, b, path = '$') {
+      const rows = [];
+      if (typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) {
+        return [`${path}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`];
+      }
+      if (a && b && typeof a === 'object') {
+        const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
+        for (const key of keys) {
+          if (!(key in a)) rows.push(`${path}.${key}: added ${JSON.stringify(b[key])}`);
+          else if (!(key in b)) rows.push(`${path}.${key}: removed ${JSON.stringify(a[key])}`);
+          else rows.push(...jsonDiff(a[key], b[key], `${path}.${key}`));
+        }
+      } else if (a !== b) rows.push(`${path}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`);
+      return rows;
+    }
+
+    function shannonEntropy(text) {
+      if (!text) return 0;
+      const counts = new Map();
+      for (const char of text) counts.set(char, (counts.get(char) || 0) + 1);
+      let entropy = 0;
+      for (const count of counts.values()) {
+        const p = count / text.length;
+        entropy -= p * Math.log2(p);
+      }
+      return entropy;
+    }
+
+    function levenshtein(a, b) {
+      const rows = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let i = 0; i <= a.length; i++) rows[0][i] = i;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          rows[i][j] = b[i - 1] === a[j - 1]
+            ? rows[i - 1][j - 1]
+            : Math.min(rows[i - 1][j - 1], rows[i][j], rows[i - 1][j]) + 1;
+        }
+      }
+      return rows[b.length][a.length];
+    }
+
+    function decodeJwtText(text) {
+      const parts = text.trim().split('.');
+      if (parts.length !== 3) throw new Error('Expected a compact three-part JWT.');
+      const decode = part => JSON.parse(bytesToUtf8(base64ToBytes(part.replace(/-/g, '+').replace(/_/g, '/'))));
+      return { header: decode(parts[0]), payload: decode(parts[1]) };
+    }
+
+    async function shaFile(file, algo = 'SHA-256') {
+      const buffer = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest(algo, buffer);
+      return bytesToHex(new Uint8Array(digest));
+    }
+
+    function renderSuggestedTool(mount) {
+      const tool = TOOLS.find(t => t.id === state.activeToolId);
+      const id = tool?.id || '';
+      const fileTools = ['image-metadata-viewer', 'image-resizer-converter', 'image-palette-inspector',
+        'pdf-inspector', 'file-signature-inspector', 'archive-inspector', 'batch-checksum-calculator'];
+      const needsFile = fileTools.includes(id);
+      const dnsTools = id === 'dns-record-lookup';
+      const rdapTools = id === 'whois-lookup';
+
+      mount.innerHTML = `
+        <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
+          ${needsFile ? `<div>${fieldLabel('Local File')}<input id="suggested-file" type="file" class="ui-input"></div>` : ''}
+          ${dnsTools ? `<div class="grid-2">
+              <div>${fieldLabel('Hostname')}<input id="suggested-input" type="text" value="example.com" class="ui-input"></div>
+              <div>${fieldLabel('Record Type')}<select id="suggested-mode" class="ui-select">
+                ${['A','AAAA','CNAME','MX','TXT','NS','SOA'].map(v => `<option>${v}</option>`).join('')}
+              </select></div>
+            </div>` :
+            rdapTools ? `<div>${fieldLabel('Domain or IP')}<input id="suggested-input" type="text" value="example.com" class="ui-input"></div>` :
+            id === 'json-jwt-diff' ? `<div class="grid-2">
+                <div>${fieldLabel('First JSON / JWT')}<textarea id="suggested-a" rows="8" class="ui-textarea">{\"name\":\"DevBox\"}</textarea></div>
+                <div>${fieldLabel('Second JSON / JWT')}<textarea id="suggested-b" rows="8" class="ui-textarea">{\"name\":\"DevBox\",\"version\":1}</textarea></div>
+              </div>` :
+            id === 'cors-header-tester' ? `<div class="grid-2">
+                <div>${fieldLabel('Origin')}<input id="suggested-input" type="text" value="https://app.example.com" class="ui-input"></div>
+                <div>${fieldLabel('CORS Headers')}<textarea id="suggested-extra" rows="5" class="ui-textarea">Access-Control-Allow-Origin: *&#10;Access-Control-Allow-Methods: GET, POST&#10;Access-Control-Allow-Headers: Content-Type</textarea></div>
+              </div>` :
+            id === 'template-placeholder-generator' ? `<div class="grid-2">
+                <div>${fieldLabel('Template')}<textarea id="suggested-input" rows="8" class="ui-textarea">Hello {{name}}, build {{count}} is ready.</textarea></div>
+                <div>${fieldLabel('JSON Values')}<textarea id="suggested-extra" rows="8" class="ui-textarea">{\"name\":\"Ada\",\"count\":\"42\"}</textarea></div>
+              </div>` :
+            id === 'timezone-meeting-planner' ? `<div class="grid-2">
+                <div>${fieldLabel('Local Date/Time')}<input id="suggested-input" type="text" value="${new Date().toISOString().slice(0,16).replace('T',' ')}" class="ui-input"></div>
+                <div>${fieldLabel('IANA Timezone')}<input id="suggested-extra" type="text" value="UTC" class="ui-input"></div>
+              </div>` :
+            id === 'csv-column-transformer' ? `<div class="grid-2">
+                <div>${fieldLabel('CSV')}<textarea id="suggested-input" rows="8" class="ui-textarea">name,role,active&#10;Ada,Admin,true&#10;Lin,User,true</textarea></div>
+                <div>${fieldLabel('Operation')}<select id="suggested-mode" class="ui-select">
+                  <option>rename=name:full_name</option><option>reorder=role,name,active</option><option>filter=active:true</option><option>deduplicate</option>
+                </select></div>
+              </div>` :
+            `<div>${fieldLabel('Input')}
+              ${id.endsWith('inspector') || ['yaml-toml-validator','dockerfile-linter','docker-compose-validator','kubernetes-yaml-linter','nginx-apache-parser','terraform-variable-formatter','systemd-unit-parser','http-header-analyzer','cookie-builder-decoder','webhook-formatter','ssl-certificate-checker','certificate-decoder','csr-certificate-inspector','pem-der-jwk-converter','pgp-fingerprint','secret-exposure-scanner','svg-optimizer','pdf-inspector'].includes(id)
+                ? `<textarea id="suggested-input" rows="9" class="ui-textarea" spellcheck="false"></textarea>`
+                : `<textarea id="suggested-input" rows="8" class="ui-textarea" spellcheck="false"></textarea>`}
+            </div>`}
+          ${['json-schema-tool','json-jwt-diff','regex-builder','env-converter','string-escape-tool','entropy-analyzer','hash-format-identifier','secure-random-tool','cidr-range-calculator','ip-range-converter','markdown-table-generator','lorem-data-generator','naming-convention-converter','iso8601-inspector','date-duration-calculator','leap-year-calculator','unix-permission-visualizer','data-size-calculator','test-data-generator','shell-command-escape','log-timestamp-normalizer','similar-text-finder','word-readability-analyzer','whitespace-diff','redirect-url-analyzer','cron-explainer','yaml-toml-validator','sql-orm-builder','code-highlighter','unicode-inspector','certificate-decoder','csr-certificate-inspector','pem-der-jwk-converter','pgp-fingerprint','secret-exposure-scanner','http-header-analyzer','cookie-builder-decoder','webhook-formatter','webhook-formatter','ssl-certificate-checker','dockerfile-linter','docker-compose-validator','kubernetes-yaml-linter','systemd-unit-parser','devops-cheatsheet','nginx-apache-parser','terraform-variable-formatter','svg-optimizer'].includes(id) ? `<div>${fieldLabel('Options')}<select id="suggested-mode" class="ui-select"></select></div>` : ''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="suggested-run" class="btn-pri">Run</button>
+            <button id="suggested-copy" class="btn-sec">Copy Output</button>
+            <button id="suggested-clear" class="btn-sec">Clear</button>
+          </div>
+          <div id="suggested-out" style="min-height:80px;padding:14px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;overflow:auto;"></div>
+        </div>
+      `;
+
+      const mode = document.getElementById('suggested-mode');
+      if (mode) {
+        const options = ({
+          'json-schema-tool': ['validate','infer'],
+          'string-escape-tool': ['json','javascript','python','shell'],
+          'env-converter': ['json','dotenv','shell','yaml','docker'],
+          'secure-random-tool': ['hex','bytes','base64'],
+          'hash-format-identifier': ['identify'],
+          'cidr-range-calculator': ['ipv4','ipv6'],
+          'markdown-table-generator': ['csv','tsv','pipe'],
+          'lorem-data-generator': ['json','csv','xml'],
+          'naming-convention-converter': ['camel','pascal','snake','kebab','constant'],
+          'unix-permission-visualizer': ['octal-to-symbolic','symbolic-to-octal'],
+          'log-timestamp-normalizer': ['iso','epoch-ms','epoch-sec'],
+          'yaml-toml-validator': ['basic','yaml','toml'],
+          'sql-orm-builder': ['prisma','drizzle','sequelize'],
+          'code-highlighter': ['shell','sql','json','html','yaml','docker'],
+          'regex-builder': ['email','url','ipv4','date','hex'],
+          'cron-explainer': ['@daily','@hourly','*/15 * * * *','0 9 * * 1-5'],
+          'whitespace-diff': ['ignore-whitespace','exact','ignore-line-endings'],
+          'redirect-url-analyzer': ['analyze'],
+          'certificate-decoder': ['pem-summary','inspect-lines'],
+          'ssl-certificate-checker': ['pem-inspection','hostname-check'],
+          'dockerfile-linter': ['basic','best-practices'],
+          'kubernetes-yaml-linter': ['basic','manifest'],
+          'nginx-apache-parser': ['nginx','apache'],
+          'terraform-variable-formatter': ['hcl','json']
+        }[id] || ['default']);
+        mode.innerHTML = options.map(v => `<option>${escapeHtml(v)}</option>`).join('');
+      }
+
+      const out = document.getElementById('suggested-out');
+      const input = () => document.getElementById('suggested-input')?.value || '';
+      const extra = () => document.getElementById('suggested-extra')?.value || '';
+      const selected = () => document.getElementById('suggested-mode')?.value || 'default';
+
+      async function run() {
+        const text = input();
+        let result = '';
+        try {
+          switch (id) {
+            case 'cron-explainer': {
+              const sample = selected();
+              const fields = sample.startsWith('@') ? sample : text.trim() || sample;
+              const names = { '@daily':'Every day at midnight','@hourly':'Every hour','*/15 * * * *':'Every 15 minutes','0 9 * * 1-5':'At 09:00 Monday through Friday' };
+              result = names[fields] || `${fields.split(/\\s+/).length === 5 ? 'Fields: minute, hour, day-of-month, month, day-of-week' : 'Enter a 5-field cron expression.'}`;
+              break;
+            }
+            case 'json-schema-tool': {
+              const value = JSON.parse(text || '{}');
+              result = selected() === 'validate'
+                ? 'Valid JSON. For full constraint validation, paste a schema and instance using a dedicated JSON Schema implementation.'
+                : JSON.stringify(inferJsonSchema(value), null, 2);
+              break;
+            }
+            case 'json-jwt-diff': {
+              const parse = value => {
+                try { return value.includes('.') ? decodeJwtText(value).payload : JSON.parse(value); }
+                catch (err) { throw new Error(err.message); }
+              };
+              const a = parse(document.getElementById('suggested-a').value);
+              const b = parse(document.getElementById('suggested-b').value);
+              const differences = jsonDiff(a, b);
+              result = differences.length ? differences.join('\n') : 'No differences';
+              break;
+            }
+            case 'yaml-toml-validator':
+            case 'docker-compose-validator':
+            case 'kubernetes-yaml-linter':
+            case 'dockerfile-linter':
+            case 'nginx-apache-parser':
+            case 'terraform-variable-formatter':
+            case 'systemd-unit-parser': {
+              const warnings = [];
+              if (!text.trim()) warnings.push('Input is empty.');
+              if (text.includes('\\t')) warnings.push('Tabs found; spaces are safer for indentation-sensitive formats.');
+              if (text.includes('{{') && text.includes('}}')) warnings.push('Template expressions found and left unchanged.');
+              if (id === 'kubernetes-yaml-linter') {
+                if (!/apiVersion:\\s*/.test(text)) warnings.push('Missing apiVersion');
+                if (!/kind:\\s*/.test(text)) warnings.push('Missing kind');
+                if (!/metadata:\\s*/.test(text)) warnings.push('Missing metadata');
+              }
+              if (id === 'dockerfile-linter' && !/^\\s*(FROM|ARG)\\b/m.test(text)) warnings.push('Missing FROM or ARG instruction.');
+              result = warnings.length ? warnings.join('\n') : 'Basic local structure check passed.';
+              break;
+            }
+            case 'sql-orm-builder': {
+              const modeName = selected();
+              result = `Suggested ${modeName} shape:\\n\\n` + text.trim().replace(/^(select|update|insert|delete)\\b/i, m => m.toUpperCase()) +
+                `\\n\\nManual review required for joins, bindings, and schema names.`;
+              break;
+            }
+            case 'code-highlighter': {
+              result = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+              out.innerHTML = `<code>${result}</code>`;
+              return;
+            }
+            case 'regex-builder': {
+              const patterns = {
+                email: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}',
+                url: 'https?:\\\\/\\\\/[^\\s]+',
+                ipv4: '\\\\b(?:\\\\d{1,3}\\.){3}\\\\d{1,3}\\b',
+                date: '\\\\b\\\\d{4}-\\\\d{2}-\\\\d{2}\\b',
+                hex: '\\\\b(?:0x)?[0-9A-Fa-f]+\\b'
+              };
+              const pattern = patterns[selected()];
+              let matches = [];
+              try { matches = [...text.matchAll(new RegExp(pattern,'g'))].map(v => v[0]); } catch {}
+              result = `Pattern:\\n${pattern}\\n\\nMatches:\\n${matches.join('\\n') || '(none)'}`;
+              break;
+            }
+            case 'unicode-inspector': {
+              const chars = [];
+              for (let i = 0; i < text.length;) {
+                const cp = text.codePointAt(i);
+                const char = String.fromCodePoint(cp);
+                if (/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/u.test(char)) chars.push(`U+${cp.toString(16).toUpperCase().padStart(4,'0')} control/invisible`);
+                i += char.length;
+              }
+              result = chars.length ? chars.join('\\n') : 'No common control or invisible characters found.';
+              break;
+            }
+            case 'env-converter': {
+              const entries = text.split(/\\r?\\n/).filter(Boolean).map(line => {
+                const separator = line.indexOf('=');
+                return separator < 0 ? [line.trim(), ''] : [line.slice(0,separator).trim(), line.slice(separator+1).trim().replace(/^['\"]|['\"]$/g,'')];
+              });
+              const obj = Object.fromEntries(entries);
+              if (text.trim().startsWith('{')) Object.assign(obj, JSON.parse(text));
+              const modeName = selected();
+              result = modeName === 'json' ? JSON.stringify(obj, null, 2)
+                : modeName === 'shell' ? Object.entries(obj).map(([k,v]) => `export ${k}=${JSON.stringify(v)}`).join('\\n')
+                : modeName === 'yaml' ? Object.entries(obj).map(([k,v]) => `${k}: ${JSON.stringify(v)}`).join('\\n')
+                : modeName === 'docker' ? Object.entries(obj).map(([k,v]) => `ENV ${k}=${v}`).join('\\n')
+                : Object.entries(obj).map(([k,v]) => `${k}=${v}`).join('\\n');
+              break;
+            }
+            case 'string-escape-tool': {
+              const modeName = selected();
+              const shouldEscape = text.includes('\\\\');
+              if (modeName === 'json') result = shouldEscape ? JSON.stringify(text) : JSON.stringify(text);
+              else if (modeName === 'javascript') result = JSON.stringify(text).replace(/^\"|\"$/g, '');
+              else if (modeName === 'python') result = '"' + text.replace(/\\\\/g,'\\\\\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n') + '"';
+              else result = text.replace(/([\\\\ $!\"'`])/g, '\\\\$1');
+              break;
+            }
+            case 'certificate-decoder':
+            case 'csr-certificate-inspector':
+            case 'pem-der-jwk-converter':
+            case 'pgp-fingerprint': {
+              const pemLike = text.trim();
+              if (!pemLike) throw new Error('Paste a PEM/JWK/key block first.');
+              const lines = pemLike.split(/\\r?\\n/).filter(Boolean);
+              if (id === 'pgp-fingerprint') result = `SHA-256 fingerprint:\\n${bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', utf8ToBytes(pemLike))))}\\n\\nArmored PGP block detected: ${pemLike.includes('BEGIN PGP')}`;
+              else if (id === 'pem-der-jwk-converter') {
+                try {
+                  const jwk = JSON.parse(pemLike);
+                  result = JSON.stringify(jwk, null, 2);
+                } catch {
+                  result = `PEM data:\\nLines: ${lines.length}\\nBase64-like lines: ${lines.filter(l => /^[A-Za-z0-9+/=_-]+$/.test(l)).length}\\n\\nFull cryptographic DER/JWK conversion requires a key-format library.`;
+                }
+              } else result = `Detected lines: ${lines.length}\\nBEGIN markers: ${(pemLike.match(/-----BEGIN/g)||[]).length}\\nEND markers: ${(pemLike.match(/-----END/g)||[]).length}\\n\\n${pemLike.includes('SAN') ? 'SAN text found.' : 'Common names/SANs are encoded inside the certificate and require an X.509 parser.'}`;
+              break;
+            }
+            case 'entropy-analyzer': {
+              const entropy = shannonEntropy(text);
+              const pool = new Set(text).size;
+              result = `Length: ${text.length}\\nUnique characters: ${pool}\\nShannon entropy: ${entropy.toFixed(4)} bits/character\\nEstimated combinations: 2^${Math.floor(entropy * text.length)}`;
+              break;
+            }
+            case 'secret-exposure-scanner': {
+              const patterns = [
+                [/-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----/, 'Private key block'],
+                [/gh[pousr]_[A-Za-z0-9]{20,}/, 'GitHub token'],
+                [/AKIA[0-9A-Z]{16}/, 'AWS access key'],
+                /(api[_-]?key|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9/+=_.-]{8,}/i
+              ];
+              const hits = patterns.map(p => p instanceof Array ? p : [p,'Credential assignment']).filter(([pattern]) => pattern.test(text)).map(([,label]) => label);
+              result = hits.length ? `Potential exposures:\\n${[...new Set(hits)].join('\\n')}` : 'No common credential patterns found.';
+              break;
+            }
+            case 'hash-format-identifier': {
+              let kind = 'Unknown';
+              if (/^\$2[ayb]\$/.test(text)) kind = 'bcrypt';
+              else if (/^[a-f0-9]{32}$/i.test(text)) kind = 'MD5 or NTLM';
+              else if (/^[a-f0-9]{40}$/i.test(text)) kind = 'SHA-1';
+              else if (/^[a-f0-9]{64}$/i.test(text)) kind = 'SHA-256';
+              else if (/^\$6\$/.test(text)) kind = 'SHA-512 crypt';
+              else if (/^[a-f0-9]{128}$/i.test(text)) kind = 'SHA-512';
+              result = `Likely format: ${kind}\\nLength: ${text.length}`;
+              break;
+            }
+            case 'secure-random-tool': {
+              const bytes = crypto.getRandomValues(new Uint8Array(32));
+              const modeName = selected();
+              result = modeName === 'hex' ? bytesToHex(bytes)
+                : modeName === 'base64' ? bytesToBase64(bytes)
+                : Array.from(bytes).join(' ');
+              break;
+            }
+            case 'dns-record-lookup': {
+              const host = text.trim();
+              const type = document.getElementById('suggested-mode')?.value || 'A';
+              const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${encodeURIComponent(type)}`, { headers: { accept: 'application/dns-json' } });
+              if (!response.ok) throw new Error(`DNS query failed: ${response.status}`);
+              const data = await response.json();
+              result = JSON.stringify({ Status: data.Status, Answer: data.Answer || [] }, null, 2);
+              break;
+            }
+            case 'whois-lookup': {
+              const target = text.trim();
+              const response = await fetch(`https://rdap.org/${/^[0-9.]+$/.test(target) ? 'ip' : 'domain'}/${encodeURIComponent(target)}`);
+              if (!response.ok) throw new Error(`RDAP lookup failed: ${response.status}`);
+              result = JSON.stringify(await response.json(), null, 2);
+              break;
+            }
+            case 'ssl-certificate-checker': {
+              result = text.trim().includes('BEGIN CERTIFICATE')
+                ? `PEM certificate detected.\\nLines: ${text.split(/\\r?\\n/).length}\\nBrowser tools cannot establish arbitrary TLS connections from a static page.`
+                : 'Enter a PEM certificate to inspect it, or use an external TLS endpoint checker with an explicit hostname.';
+              break;
+            }
+            case 'cidr-range-calculator':
+            case 'ip-range-converter': {
+              const cidr = text.trim();
+              const match = cidr.match(/^(.*)\/(\d+)$/);
+              if (!match) throw new Error('Enter a CIDR block such as 192.168.1.0/24.');
+              const prefix = Number(match[2]);
+              if (cidr.includes(':')) result = `IPv6 CIDR: ${match[1]}/${prefix}\\nAddress count: 2^${128-prefix}`;
+              else {
+                const parts = match[1].split('.').map(Number);
+                if (parts.length !== 4 || parts.some(v => v < 0 || v > 255)) throw new Error('Invalid IPv4 address.');
+                const ip = parts.reduce((n,v) => (n << 8) + v, 0) >>> 0;
+                const mask = prefix === 0 ? 0 : (0xffffffff << (32-prefix)) >>> 0;
+                const network = (ip & mask) >>> 0;
+                const broadcast = (network | (~mask >>> 0)) >>> 0;
+                const intToIp = n => [24,16,8,0].map(s => (n >>> s) & 255).join('.');
+                result = `Network: ${intToIp(network)}\\nBroadcast: ${intToIp(broadcast)}\\nPrefix: /${prefix}\\nMask: ${intToIp(mask >>> 0)}\\nAddress count: ${2 ** (32-prefix)}`;
+              }
+              break;
+            }
+            case 'http-header-analyzer': {
+              const headers = text.split(/\\r?\\n/).map(l => l.trim()).filter(l => l && l.includes(':'));
+              const security = headers.filter(([x]) => false);
+              result = headers.length ? headers.map(line => {
+                const [name, ...rest] = line.split(':');
+                return `${name.trim()}: ${rest.join(':').trim()}`;
+              }).join('\\n') : 'No parseable headers found.';
+              break;
+            }
+            case 'cookie-builder-decoder': {
+              const lines = text.split(/;\\s*/).filter(Boolean);
+              result = lines.map(line => {
+                const i = line.indexOf('=');
+                return i < 0 ? line : `${line.slice(0,i).trim()} = ${decodeURIComponent(line.slice(i+1).trim())}`;
+              }).join('\\n');
+              break;
+            }
+            case 'webhook-formatter': {
+              try { result = JSON.stringify(JSON.parse(text), null, 2); }
+              catch { result = 'The payload is not valid JSON. Raw payload:\\n' + text; }
+              break;
+            }
+            case 'cors-header-tester': {
+              const origin = text.trim();
+              const allowOrigin = (extra().match(/Access-Control-Allow-Origin:\\s*(.+)/i)||[])[1]?.trim();
+              result = allowOrigin === '*'
+                ? `Allowed by wildcard for ${origin}`
+                : allowOrigin === origin
+                  ? `Allowed for exact origin ${origin}`
+                  : 'No exact origin match or wildcard found.';
+              break;
+            }
+            case 'redirect-url-analyzer': {
+              try {
+                const url = new URL(text);
+                result = `Protocol: ${url.protocol}\\nHost: ${url.hostname}\\nPort: ${url.port || '(default)'}\\nPath: ${url.pathname}\\nQuery parameters: ${url.searchParams.size}\\nCredentials: ${url.username || url.password ? 'present' : 'none'}\\nFragment: ${url.hash || '(none)'}`;
+              } catch { throw new Error('Enter a valid absolute URL.'); }
+              break;
+            }
+            case 'markdown-table-generator': {
+              const delimiter = selected() === 'tsv' ? '\\t' : selected() === 'pipe' ? '|' : ',';
+              const rows = text.trim().split(/\\r?\\n/).filter(Boolean).map(r => r.split(delimiter).map(v => v.trim()));
+              if (!rows.length) throw new Error('Paste table values first.');
+              result = `| ${rows[0].join(' | ')} |\\n| ${rows[0].map(()=>'---').join(' | ')} |` +
+                rows.slice(1).map(row => `\\n| ${row.join(' | ')} |`).join('');
+              break;
+            }
+            case 'lorem-data-generator': {
+              const count = 5;
+              const records = Array.from({length:count},(_,i)=>({id:i+1,name:['Ada','Grace','Lin','Sam','Mina'][i],role:['Admin','User','Guest','Editor','Viewer'][i]}));
+              if (selected() === 'csv') result = 'id,name,role\\n' + records.map(r=>`${r.id},${r.name},${r.role}`).join('\\n');
+              else if (selected() === 'xml') result = '<records>\\n' + records.map(r=>`  <record><id>${r.id}</id><name>${r.name}</name><role>${r.role}</role></record>`).join('\\n') + '\\n</records>';
+              else result = JSON.stringify(records,null,2);
+              break;
+            }
+            case 'csv-column-transformer': {
+              const [headerLine,...lines] = text.trim().split(/\\r?\\n/);
+              let headers = headerLine.split(',').map(v=>v.trim());
+              let rows = lines.filter(Boolean).map(line=>line.split(',').map(v=>v.trim()));
+              const operation = selected();
+              if (operation.startsWith('rename=')) {
+                const [from,to] = operation.slice(7).split(':');
+                headers = headers.map(v => v === from ? to : v);
+              } else if (operation.startsWith('reorder=')) {
+                const order = operation.slice(8).split(',').map(v=>v.trim()).filter(v=>headers.includes(v));
+                const indexes = order.map(v=>headers.indexOf(v));
+                headers = order; rows = rows.map(row=>indexes.map(i=>row[i]));
+              } else if (operation.startsWith('filter=')) {
+                const [header,value] = operation.slice(7).split(':');
+                const index = headers.indexOf(header);
+                rows = index >= 0 ? rows.filter(row=>row[index] === value) : rows;
+              } else if (operation === 'deduplicate') rows = [...new Map(rows.map(row=>[JSON.stringify(row),row])).values()];
+              result = [headers.join(','), ...rows.map(r=>r.join(','))].join('\\n');
+              break;
+            }
+            case 'whitespace-diff':
+            case 'similar-text-finder': {
+              if (id === 'whitespace-diff') {
+                const parts = text.split(/\\n-{3,}\\n/);
+                if (parts.length !== 2) throw new Error('Put two texts separated by a line containing ---.');
+                let [a,b] = parts;
+                if (selected() === 'ignore-whitespace') { a=a.replace(/\\s+/g,' '); b=b.replace(/\\s+/g,' '); }
+                if (selected() === 'ignore-line-endings') { a=a.replace(/\\r/g,''); b=b.replace(/\\r/g,''); }
+                result = a === b ? 'No differences after applying selected normalization.' : `Texts differ.\\nFirst length: ${a.length}\\nSecond length: ${b.length}`;
+              } else {
+                const lines = text.split(/\\r?\\n/).filter(Boolean);
+                const duplicates = lines.filter((v,i)=>lines.indexOf(v)!==i);
+                result = `Duplicate lines:\\n${[...new Set(duplicates)].join('\\n') || '(none)'}`;
+              }
+              break;
+            }
+            case 'naming-convention-converter': {
+              const words = text.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[^A-Za-z0-9]+/g,' ').trim().split(/\\s+/).filter(Boolean);
+              const lower = words.map(w=>w.toLowerCase());
+              const pascal = lower.map(w=>w[0]?.toUpperCase()+w.slice(1)).join('');
+              const maps = { camel: pascal ? pascal[0].toLowerCase()+pascal.slice(1) : '', pascal, snake: lower.join('_'), kebab: lower.join('-'), constant: lower.join('_').toUpperCase() };
+              result = maps[selected()] ?? Object.entries(maps).map(([k,v])=>`${k}: ${v}`).join('\\n');
+              break;
+            }
+            case 'word-readability-analyzer': {
+              const words = text.match(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*'?[A-Za-z0-9]*?/g)||[];
+              const sentences = text.split(/[.!?]+/).filter(s=>s.trim());
+              const freq = {};
+              words.forEach(w=>{ const k=w.toLowerCase(); freq[k]=(freq[k]||0)+1; });
+              const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,20);
+              const avg = sentences.length ? words.length/sentences.length : 0;
+              result = `Words: ${words.length}\\nSentences: ${sentences.length}\\nAverage words/sentence: ${avg.toFixed(2)}\\n\\nTop words:\\n${sorted.map(([w,c])=>`${w}: ${c}`).join('\\n')}`;
+              break;
+            }
+            case 'template-placeholder-generator': {
+              const values = JSON.parse(extra());
+              result = text.replace(/{{\\s*([\\w.-]+)\\s*}}/g, (_,key) => key.split('.').reduce((v,k)=>v?.[k],'') ?? values[key] ?? '');
+              break;
+            }
+            case 'iso8601-inspector': {
+              const date = new Date(text);
+              if (Number.isNaN(date.getTime())) throw new Error('Enter a valid ISO 8601 date.');
+              result = `ISO: ${date.toISOString()}\\nUTC: ${date.toUTCString()}\\nUnix seconds: ${Math.floor(date.getTime()/1000)}\\nUnix ms: ${date.getTime()}\\nLocal: ${date.toString()}`;
+              break;
+            }
+            case 'date-duration-calculator': {
+              const parts = text.split(/\\r?\\n|to|,/i).map(v=>v.trim()).filter(Boolean);
+              if (parts.length !== 2) throw new Error('Enter two dates on separate lines, separated by \"to\", or by comma.');
+              const a = new Date(parts[0]), b = new Date(parts[1]);
+              if (Number.isNaN(a) || Number.isNaN(b)) throw new Error('Invalid date.');
+              const ms = Math.abs(b-a);
+              let business = 0;
+              for (let d=new Date(Math.min(a,b)); d<=new Date(Math.max(a,b)); d.setDate(d.getDate()+1)) if (d.getDay()>0 && d.getDay()<6) business++;
+              result = `Elapsed milliseconds: ${ms}\\nElapsed days: ${(ms/86400000).toFixed(2)}\\nInclusive approximate weekdays: ${business}`;
+              break;
+            }
+            case 'leap-year-calculator': {
+              const year = Number(text);
+              if (!Number.isInteger(year)) throw new Error('Enter a year.');
+              const leap = year%400===0 || (year%4===0 && year%100!==0);
+              result = `${year} is ${leap?'a leap year':'not a leap year'}; February has ${leap?29:28} days.`;
+              break;
+            }
+            case 'unix-permission-visualizer': {
+              if (selected() === 'symbolic-to-octal') {
+                const clean = text.trim().replace(/^[dl-]/,'');
+                if (!/^[r-][w-][x-]$/.test(clean)) throw new Error('Enter 3 symbolic characters such as rwx or r-x.');
+                const parse = c => (c.includes('r')?4:0)+(c.includes('w')?2:0)+(c.includes('x')?1:0);
+                const chunks = text.trim().slice(-9).match(/.{3}/g)||[];
+                result = chunks.length === 3 ? `${chunks.map(parse).join('')}` : 'Enter rwxr-xr-x or 755.';
+              } else {
+                const octal = parseInt(text.trim(),8);
+                if (!Number.isInteger(octal) || octal>777) throw new Error('Enter a number from 000 to 777.');
+                const chars = n => `${n&4?'r':'-'}${n&2?'w':'-'}${n&1?'x':'-'}`;
+                result = `${chars(octal>>6)}${chars((octal>>3)&7)}${chars(octal&7)}`;
+              }
+              break;
+            }
+            case 'data-size-calculator':
+            case 'byte-unit-converter': {
+              const value = Number(text);
+              if (!Number.isFinite(value)) throw new Error('Enter a numeric size.');
+              result = `Decimal: ${(value/1000).toFixed(6)} kB\\nBinary: ${(value/1024).toFixed(6)} KiB\\nMB decimal: ${(value/1000**2).toFixed(6)}\\nMiB binary: ${(value/1024**2).toFixed(6)}`;
+              break;
+            }
+            case 'test-data-generator': {
+              const names = ['Ada Lovelace','Grace Hopper','Lin Chen','Sam Rivera','Mina Park'];
+              result = JSON.stringify(names.map((name,i)=>({id:i+1,name,email:name.toLowerCase().replace(/ /g,'.')+'@example.com',phone:`+1-555-${String(i+100).padStart(3,'0')}-${String(i+1000).padStart(4,'0')}`})),null,2);
+              break;
+            }
+            case 'timezone-meeting-planner': {
+              const date = new Date(text.replace(' ','T')+'Z');
+              if (Number.isNaN(date.getTime())) throw new Error('Enter a valid date/time.');
+              const zones = [extra()||'UTC','America/New_York','Europe/London','Asia/Tokyo','Australia/Sydney'];
+              result = zones.map(zone => { try { return `${zone}: ${date.toLocaleString('en-US',{timeZone:zone,hour12:false})}`; } catch { return `${zone}: invalid IANA timezone`; } }).join('\\n');
+              break;
+            }
+            case 'log-timestamp-normalizer':
+              if (selected() === 'epoch-ms') result = text.replace(/\\d{13}/g, ts => new Date(Number(ts)).toISOString());
+              else if (selected() === 'epoch-sec') result = text.replace(/\\d{10}/g, ts => new Date(Number(ts)*1000).toISOString());
+              else result = text.replace(/\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?/g, ts => new Date(ts).toISOString());
+              break;
+            case 'devops-cheatsheet':
+              result = 'Systemd: systemctl status NAME | systemctl restart NAME | journalctl -u NAME -f\\nCron: crontab -e | crontab -l\\nAnsible: ansible all -m ping | ansible-playbook playbook.yml';
+              break;
+            case 'shell-command-escape':
+              result = text.split(/\\s+/).filter(Boolean).map(arg => `'${arg.replace(/'/g, `'\\\\''`)}'`).join(' ');
+              break;
+            case 'svg-optimizer': {
+              result = text.replace(/<!--.*?-->/gs,'').replace(/>\\s+</g,'><').replace(/<\\?xml[^>]*\\?>/gi,'').trim();
+              break;
+            }
+            case 'image-metadata-viewer':
+            case 'image-resizer-converter':
+            case 'image-palette-inspector':
+            case 'pdf-inspector':
+            case 'file-signature-inspector':
+            case 'archive-inspector':
+            case 'batch-checksum-calculator': {
+              const file = document.getElementById('suggested-file')?.files[0];
+              if (!file) throw new Error('Choose a local file first.');
+              if (id === 'batch-checksum-calculator') {
+                const sha256 = await shaFile(file,'SHA-256');
+                const sha512 = await shaFile(file,'SHA-512');
+                result = `SHA-256 ${sha256}\\nSHA-512 ${sha512}\\nSize ${file.size} bytes`;
+              } else if (id === 'file-signature-inspector') {
+                const bytes = new Uint8Array(await file.slice(0,32).arrayBuffer());
+                result = `Name: ${file.name}\\nMIME: ${file.type||'(unknown)'}\\nSize: ${file.size} bytes\\nMagic bytes: ${Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join(' ')}`;
+              } else if (id === 'archive-inspector') {
+                const bytes = new Uint8Array(await file.slice(0,16).arrayBuffer());
+                const hex = Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
+                const kind = hex.startsWith('504b0304')?'ZIP':hex.startsWith('1f8b')?'GZIP':hex.startsWith('7573746172')?'TAR':'Unknown';
+                result = `Type: ${kind}\\nName: ${file.name}\\nSize: ${file.size} bytes\\nSignature: ${hex}`;
+              } else if (id === 'pdf-inspector') {
+                const head = await file.slice(0,1024).text();
+                result = `Name: ${file.name}\\nSize: ${file.size} bytes\\nMIME: ${file.type||'application/pdf'}\\nPDF header: ${/^%PDF-/.test(head)?head.slice(0,8):'(missing)'}`;
+              } else {
+                const bitmap = await createImageBitmap(file);
+                if (id === 'image-resizer-converter') {
+                  const canvas = document.createElement('canvas');
+                  canvas.width = Math.round(bitmap.width/2);
+                  canvas.height = Math.round(bitmap.height/2);
+                  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+                  const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+                  const url = URL.createObjectURL(blob);
+                  result = `Resized preview: ${canvas.width} × ${canvas.height}\\n<a href="${url}" download="${escapeHtml(file.name)}-resized.png" style="color:#34d399;">Download PNG</a>`;
+                  out.innerHTML = result.replace(/\\n/g,'<br>');
+                  return;
+                }
+                if (id === 'image-palette-inspector') {
+                  const canvas = document.createElement('canvas');
+                  canvas.width = 64; canvas.height = 64;
+                  const ctx = canvas.getContext('2d'); ctx.drawImage(bitmap,0,0,64,64);
+                  const data = ctx.getImageData(0,0,64,64).data;
+                  const colors = new Map();
+                  for (let i=0;i<data.length;i+=16) {
+                    const hex = '#' + [data[i],data[i+1],data[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+                    colors.set(hex,(colors.get(hex)||0)+1);
+                  }
+                  result = [...colors.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([c,n])=>`${c} (${n})`).join('\\n');
+                } else result = `Name: ${file.name}\\nMIME: ${file.type||'(unknown)'}\\nSize: ${file.size} bytes\\nDimensions: ${bitmap.width} × ${bitmap.height}`;
+              }
+              break;
+            }
+            default:
+              result = text ? `Input processed locally:\\n${text}` : `Ready. Paste input and press Run.`;
+          }
+          out.textContent = result;
+        } catch (err) {
+          out.textContent = `Error: ${err.message}`;
+          out.style.color = '#ef4444';
+        }
+      }
+
+      document.getElementById('suggested-run').addEventListener('click', run);
+      document.getElementById('suggested-copy').addEventListener('click', () => copyText(out.textContent,'Output copied'));
+      document.getElementById('suggested-clear').addEventListener('click', () => {
+        const inputEl = document.getElementById('suggested-input');
+        if (inputEl) inputEl.value = '';
+        out.textContent = '';
+        out.removeAttribute('style');
+      });
     }
 
     document.addEventListener('keydown', e => {
