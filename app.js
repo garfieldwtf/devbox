@@ -207,7 +207,7 @@
       { id: 'base-converter', name: 'Integer Base Converter', category: 'Converters', icon: '🔢', desc: 'Convert integers across Binary (2), Octal (8), Decimal (10), and Hex (16).', kw: ['binary', 'octal', 'decimal', 'hex', 'base'], render: renderBaseConverter },
       { id: 'color-converter', name: 'Color Converter', category: 'Converters', icon: '🎨', desc: 'Convert colors between HEX, RGB, and HSL with a live swatch.', kw: ['color', 'hex', 'rgb', 'hsl'], render: renderColorConverter },
       { id: 'json-yaml', name: 'JSON ↔ YAML Converter', category: 'Converters', icon: '🔁', desc: 'Convert between JSON and YAML structures.', kw: ['json', 'yaml', 'yml', 'config'], render: renderJsonYaml },
-      { id: 'json-csv', name: 'JSON ↔ CSV / TSV Converter', category: 'Converters', icon: '📋', desc: 'Convert JSON arrays to comma- or tab-separated tables and parse them back to JSON.', kw: ['json', 'csv', 'tsv', 'table', 'spreadsheet', 'delimited'], render: renderJsonCsv },
+      { id: 'json-csv', name: 'JSON ↔ CSV / TSV Converter', category: 'Converters', icon: '📋', desc: 'Convert object arrays to quoted CSV or TSV and parse them back, including escaped quotes and multiline cells.', kw: ['json', 'csv', 'tsv', 'table', 'spreadsheet', 'delimited'], render: renderJsonCsv },
       { id: 'json-xml', name: 'JSON ↔ XML Converter', category: 'Converters', icon: '🧩', desc: 'Convert JSON objects/arrays to XML elements and parse XML back to JSON.', kw: ['json', 'xml', 'convert'], render: renderJsonXml },
       { id: 'case-converter', name: 'Case & Naming Convention Converter', category: 'Converters', icon: 'Aa', desc: 'Convert identifiers to camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, or Title Case.', kw: ['naming', 'camel', 'snake', 'kebab', 'pascal', 'case'], render: renderCaseConverter },
       { id: 'epoch-converter', name: 'Unix Timestamp Converter', category: 'Converters', icon: '⏱️', desc: 'Convert Unix timestamps (seconds or ms) to ISO, UTC, and local dates.', kw: ['epoch', 'unix', 'timestamp', 'date'], render: renderEpochConverter },
@@ -250,13 +250,13 @@
       { id: 'json-beautifier', name: 'JSON Formatter & Minifier', category: 'Formatting & Code', icon: '{ }', desc: 'Validate, format, minify, and copy JSON with configurable indentation.', kw: ['json', 'format', 'pretty', 'minify', 'validate'], render: renderJsonBeautifier },
       { id: 'json-path-sorter', name: 'JSON Key Sorter', category: 'Formatting & Code', icon: '🔡', desc: 'Recursively sort object keys alphabetically for deterministic diffs.', kw: ['json', 'sort', 'keys', 'order'], render: renderJsonKeySorter },
       { id: 'sql-formatter', name: 'SQL Formatter', category: 'Formatting & Code', icon: '🗄️', desc: 'Format SQL queries with line breaks for major clauses and conditions.', kw: ['sql', 'format', 'query'], render: renderSqlFormatter },
-      { id: 'xml-formatter', name: 'XML / HTML Formatter & Minifier', category: 'Formatting & Code', icon: '📄', desc: 'Format markup for readability or minify HTML by removing comments and inter-tag whitespace.', kw: ['xml', 'html', 'format', 'indent', 'minify'], render: renderXmlFormatter },
+      { id: 'xml-formatter', name: 'XML / HTML Formatter & Minifier', category: 'Formatting & Code', icon: '📄', desc: 'Validate and format XML or HTML fragments, or conservatively minify HTML while preserving meaningful inline whitespace.', kw: ['xml', 'html', 'format', 'indent', 'minify'], render: renderXmlFormatter },
       { id: 'css-minifier', name: 'CSS Beautifier & Minifier', category: 'Formatting & Code', icon: '🎨', desc: 'Format or strip comments and whitespace from CSS stylesheets.', kw: ['css', 'minify', 'beautify', 'style'], render: renderCssMinifier },
       { id: 'regex-tester', name: 'Regex Tester', category: 'Formatting & Code', icon: '.*', desc: 'Test regular expressions against sample text and inspect matches and groups.', kw: ['regex', 'regexp', 'pattern', 'match'], render: renderRegexTester },
       { id: 'regex-cheatsheet', name: 'Regex Quick Reference', category: 'Formatting & Code', icon: '📖', desc: 'Common regular expression tokens, anchors, quantifiers, and lookarounds.', kw: ['regex', 'cheatsheet', 'reference', 'tokens'], render: renderRegexCheatsheet },
-      { id: 'diff-checker', name: 'Text Diff & Whitespace Comparator', category: 'Formatting & Code', icon: '⚖️', desc: 'Compare text line by line exactly or while ignoring whitespace; line endings are normalized automatically.', kw: ['diff', 'compare', 'changes', 'whitespace', 'line-ending'], render: renderDiffChecker },
+      { id: 'diff-checker', name: 'Text Diff & Whitespace Comparator', category: 'Formatting & Code', icon: '⚖️', desc: 'Align inserted and deleted lines, compare exactly or ignore whitespace, and normalize line endings.', kw: ['diff', 'compare', 'changes', 'whitespace', 'line-ending'], render: renderDiffChecker },
       { id: 'crontab-generator', name: 'Cron Builder & Explainer', category: 'Formatting & Code', icon: '🗓️', desc: 'Build and validate schedules, explain fields, preview upcoming runs, and generate full crontab entries.', kw: ['cron', 'crontab', 'schedule', 'explainer'], render: renderCrontabGenerator },
-      { id: 'chmod-calculator', name: 'Unix Permissions & umask', category: 'Formatting & Code', icon: '🔐', desc: 'Build rwx permissions with checkboxes, convert octal and symbolic modes, and calculate umask results.', kw: ['chmod', 'unix', 'linux', 'permissions', 'rwx', 'umask'], render: renderChmodCalculator },
+      { id: 'chmod-calculator', name: 'Unix Permissions & umask', category: 'Formatting & Code', icon: '🔐', desc: 'Build rwx permissions, convert special octal and symbolic modes, and calculate file/directory permissions from umask.', kw: ['chmod', 'unix', 'linux', 'permissions', 'rwx', 'umask', 'setuid', 'setgid', 'sticky'], render: renderChmodCalculator },
       { id: 'docker-compose-gen', name: 'Docker Run → Compose', category: 'Formatting & Code', icon: '🐳', desc: 'Convert basic docker run flags, ports, volumes, and env vars into Compose YAML.', kw: ['docker', 'compose', 'yaml', 'container'], render: renderDockerComposeGen },
       { id: 'yaml-formatter', name: 'YAML Formatter & Normalizer', category: 'Formatting & Code', icon: '📑', desc: 'Normalize tabs to spaces and trim trailing whitespace in YAML configurations.', kw: ['yaml', 'yml', 'format', 'validate'], render: renderYamlFormatter },
       { id: 'git-cheatsheet', name: 'Git Commands Cheatsheet', category: 'Formatting & Code', icon: '🔀', desc: 'Quick reference of everyday Git commands for branching, rebasing, stashing, and resets.', kw: ['git', 'commands', 'cheatsheet', 'rebase', 'branch'], render: renderGitCheatsheet },
@@ -320,7 +320,7 @@
       { id: 'dns-record-lookup', name: 'DNS Record Lookup', category: 'Web & Network', icon: '🌐', desc: 'Query public DNS-over-HTTPS for A, AAAA, CNAME, MX, TXT, NS, and SOA records.', kw: ['dns', 'a', 'aaaa', 'mx', 'txt', 'ns'], render: renderSuggestedTool },
       { id: 'whois-lookup', name: 'WHOIS / RDAP Lookup', category: 'Web & Network', icon: '📋', desc: 'Query RDAP public registration data for a domain or IP address.', kw: ['whois', 'rdap', 'domain', 'ip'], render: renderSuggestedTool },
       { id: 'ssl-certificate-checker', name: 'SSL / TLS Certificate Checker', category: 'Web & Network', icon: '🔒', desc: 'Analyze a pasted certificate or prepare a hostname for external TLS validation.', kw: ['ssl', 'tls', 'certificate', 'https'], render: renderSuggestedTool },
-      { id: 'cidr-range-calculator', name: 'IPv4 / IPv6 CIDR Calculator', category: 'Web & Network', icon: '🧮', desc: 'Calculate CIDR prefix details, host ranges, and address counts.', kw: ['cidr', 'ipv4', 'ipv6', 'subnet'], render: renderSuggestedTool },
+      { id: 'cidr-range-calculator', name: 'IPv4 / IPv6 CIDR Calculator', category: 'Web & Network', icon: '🧮', desc: 'Calculate network ranges, masks, usable hosts, and address counts with interactive prefix controls.', kw: ['cidr', 'ipv4', 'ipv6', 'subnet', 'netmask', 'broadcast'], render: renderCidrRangeCalculator },
       { id: 'http-header-analyzer', name: 'HTTP Header Analyzer', category: 'Web & Network', icon: '📨', desc: 'Parse raw HTTP headers and summarize caching, security, and content fields.', kw: ['http', 'headers', 'security', 'cors'], render: renderSuggestedTool },
       { id: 'cookie-builder-decoder', name: 'Cookie Decoder / Builder', category: 'Web & Network', icon: '🍪', desc: 'Parse Cookie and Set-Cookie headers or build common cookie attributes.', kw: ['cookie', 'set-cookie', 'header'], render: renderSuggestedTool },
       { id: 'webhook-formatter', name: 'Webhook Payload Formatter', category: 'Web & Network', icon: '🪝', desc: 'Format webhook JSON payloads and inspect headers or signature metadata.', kw: ['webhook', 'payload', 'json', 'signature'], render: renderSuggestedTool },
@@ -1091,91 +1091,190 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="jc-to-csv" class="btn-pri">JSON → CSV</button>
             <button id="jc-to-json" class="btn-sec">CSV → JSON</button>
-            <button onclick="copyText(document.getElementById('jc-csv').value, 'Delimited data copied')" class="btn-sec">Copy</button>
+            <button id="jc-copy" type="button" class="btn-sec">Copy table</button>
+            <button id="jc-download" type="button" class="btn-sec">Download table</button>
           </div>
           <div class="grid-2">
             <div>${fieldLabel('JSON Array')}<textarea id="jc-json" rows="10" class="ui-textarea">${sample}</textarea></div>
             <div><div id="jc-format-label">${fieldLabel('CSV')}</div><textarea id="jc-csv" rows="10" class="ui-textarea"></textarea></div>
           </div>
-          <div id="jc-err" style="font-size:12px;color:#ef4444;"></div>
+          <div id="jc-status" role="status" aria-live="polite" style="font-size:12px;opacity:.78;"></div>
+          <div id="jc-err" role="alert" style="font-size:12px;color:#ef4444;"></div>
         </div>
       `;
       const jEl = document.getElementById('jc-json');
       const cEl = document.getElementById('jc-csv');
       const format = document.getElementById('jc-format');
       const err = document.getElementById('jc-err');
-      function escCsv(v) {
-        const s = String(v ?? '');
-        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      const status = document.getElementById('jc-status');
+      const copyButton = document.getElementById('jc-copy');
+      const downloadButton = document.getElementById('jc-download');
+      const delimiter = () => format.value === 'csv' ? ',' : '\t';
+      const formatLabel = () => format.value.toUpperCase();
+      function encodeCell(value) {
+        const text = value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+        const separator = delimiter();
+        return text.includes(separator) || /["\r\n]/.test(text)
+          ? `"${text.replace(/"/g, '""')}"`
+          : text;
       }
-      function escapeTsv(v) {
-        return String(v ?? '').replace(/[\t\r\n]/g, ' ');
-      }
-      function splitCsvRow(line) {
-        const out = [];
-        let cur = '', q = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (q) {
-            if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-            else if (ch === '"') q = false;
-            else cur += ch;
-          } else if (ch === '"') q = true;
-          else if (ch === ',') { out.push(cur); cur = ''; }
-          else cur += ch;
+      function parseDelimitedRows(text) {
+        const rows = [];
+        let row = [];
+        let value = '';
+        let quoted = false;
+        let closedQuote = false;
+        let recordStarted = false;
+        let endedWithNewline = false;
+        const separator = delimiter();
+        const finishRow = () => {
+          row.push(value);
+          if (recordStarted || row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          value = '';
+          closedQuote = false;
+          recordStarted = false;
+        };
+        for (let index = 0; index < text.length; index++) {
+          const character = text[index];
+          if (quoted) {
+            if (character === '"' && text[index + 1] === '"') {
+              value += '"';
+              index++;
+            } else if (character === '"') {
+              quoted = false;
+              closedQuote = true;
+            } else {
+              value += character;
+            }
+            recordStarted = true;
+            endedWithNewline = false;
+            continue;
+          }
+          if (closedQuote && character !== separator && character !== '\r' && character !== '\n') {
+            throw new Error('Unexpected text after a quoted field.');
+          }
+          if (character === separator) {
+            row.push(value);
+            value = '';
+            closedQuote = false;
+            recordStarted = true;
+            endedWithNewline = false;
+          } else if (character === '\r' || character === '\n') {
+            finishRow();
+            if (character === '\r' && text[index + 1] === '\n') index++;
+            endedWithNewline = true;
+          } else if (character === '"' && value === '') {
+            quoted = true;
+            recordStarted = true;
+            endedWithNewline = false;
+          } else if (character === '"') {
+            throw new Error('A quote inside a field must be doubled or the field must be quoted.');
+          } else {
+            value += character;
+            recordStarted = true;
+            endedWithNewline = false;
+          }
         }
-        out.push(cur);
-        return out;
+        if (quoted) throw new Error('A quoted field is not closed.');
+        if (!endedWithNewline || value !== '' || row.length) finishRow();
+        return rows;
       }
       function updateLabels() {
-        const label = format.value.toUpperCase();
+        const label = formatLabel();
         document.getElementById('jc-format-label').innerHTML = fieldLabel(label);
         document.getElementById('jc-to-csv').textContent = `JSON → ${label}`;
         document.getElementById('jc-to-json').textContent = `${label} → JSON`;
       }
-      document.getElementById('jc-to-csv').addEventListener('click', () => {
+      function convertJsonToDelimited() {
+        cEl.value = '';
+        copyButton.disabled = true;
+        downloadButton.disabled = true;
         try {
           const arr = JSON.parse(jEl.value);
-          if (!Array.isArray(arr) || !arr.length) throw new Error('Expected non-empty JSON array');
-          const cols = Array.from(new Set(arr.flatMap(o => Object.keys(o))));
-          const delimiter = format.value === 'csv' ? ',' : '\t';
-          const encode = format.value === 'csv' ? escCsv : escapeTsv;
-          cEl.value = [cols.map(encode).join(delimiter), ...arr.map(o => cols.map(c => encode(o[c])).join(delimiter))].join('\n');
+          if (!Array.isArray(arr)) throw new Error('Enter a JSON array of objects.');
+          if (!arr.length) throw new Error('Add at least one object to the JSON array.');
+          if (arr.some(row => row === null || typeof row !== 'object' || Array.isArray(row))) {
+            throw new Error('Every row must be a JSON object.');
+          }
+          const columns = Array.from(new Set(arr.flatMap(row => Object.keys(row))));
+          if (!columns.length) throw new Error('Each object must contain at least one property.');
+          cEl.value = [columns.map(encodeCell).join(delimiter()), ...arr.map(row =>
+            columns.map(column => encodeCell(row[column])).join(delimiter())
+          )].join('\r\n');
           err.textContent = '';
-        } catch (e) { err.textContent = e.message; }
-      });
-      document.getElementById('jc-to-json').addEventListener('click', () => {
+          status.textContent = `Converted ${arr.length} rows and ${columns.length} columns to ${formatLabel()}.`;
+          copyButton.disabled = false;
+          downloadButton.disabled = false;
+        } catch (conversionError) {
+          err.textContent = conversionError.message;
+          status.textContent = '';
+        }
+      }
+      function convertDelimitedToJson() {
         try {
-          const lines = cEl.value.trim().split(/\r?\n/).filter(Boolean);
-          if (lines.length < 2) throw new Error('Need header and at least one row');
-          const parseRow = format.value === 'csv' ? splitCsvRow : line => line.split('\t');
-          const headers = parseRow(lines[0]);
-          const rows = lines.slice(1).map(l => {
-            const vals = parseRow(l);
-            const obj = {};
-            headers.forEach((h, i) => { obj[h] = vals[i] ?? ''; });
-            return obj;
+          const records = parseDelimitedRows(cEl.value);
+          if (!records.length) throw new Error('Enter a delimited table with a header row.');
+          const headers = records[0].map((header, index) => index === 0 ? header.replace(/^\uFEFF/, '') : header);
+          if (headers.some(header => !header.trim())) throw new Error('Every column needs a non-empty header.');
+          if (new Set(headers).size !== headers.length) throw new Error('Column headers must be unique.');
+          const rows = records.slice(1).map((cells, rowIndex) => {
+            if (cells.length !== headers.length) {
+              throw new Error(`Row ${rowIndex + 2} has ${cells.length} fields; expected ${headers.length}.`);
+            }
+            const object = {};
+            headers.forEach((header, index) => { object[header] = cells[index]; });
+            return object;
           });
           jEl.value = JSON.stringify(rows, null, 2);
           err.textContent = '';
-        } catch (e) { err.textContent = e.message; }
+          status.textContent = `Parsed ${rows.length} rows and ${headers.length} columns from ${formatLabel()}.`;
+        } catch (conversionError) {
+          err.textContent = conversionError.message;
+          status.textContent = '';
+        }
+      }
+      document.getElementById('jc-to-csv').addEventListener('click', convertJsonToDelimited);
+      document.getElementById('jc-to-json').addEventListener('click', convertDelimitedToJson);
+      format.addEventListener('change', () => {
+        updateLabels();
+        status.textContent = cEl.value ? `Format changed to ${formatLabel()}; verify the table delimiter before parsing or downloading.` : '';
       });
-      format.addEventListener('change', updateLabels);
+      copyButton.addEventListener('click', () => copyText(cEl.value, 'Table copied'));
+      downloadButton.addEventListener('click', () => {
+        const extension = format.value;
+        const blob = new Blob([cEl.value], { type: extension === 'csv' ? 'text/csv;charset=utf-8' : 'text/tab-separated-values;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `devbox-export.${extension}`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
       updateLabels();
-      document.getElementById('jc-to-csv').click();
+      convertJsonToDelimited();
     }
 
     function renderCaseConverter(mount) {
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
-          <div>${fieldLabel('Input Text')}<input id="cc-in" type="text" value="hello developer utility world" class="ui-input"></div>
+          <div>${fieldLabel('Input Text')}<input id="cc-in" type="text" value="HTTPServer user_profile_id" placeholder="Paste a title, phrase, or identifier" class="ui-input"></div>
+          <div id="cc-help" role="status" aria-live="polite" style="font-size:12px;opacity:.72;"></div>
           <div id="cc-out" class="grid-2"></div>
         </div>
       `;
       const inp = document.getElementById('cc-in');
       const out = document.getElementById('cc-out');
+      const help = document.getElementById('cc-help');
       function render() {
-        const w = inp.value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[^a-zA-Z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean).map(x => x.toLowerCase());
+        const words = inp.value.normalize('NFC')
+          .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1 $2')
+          .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1 $2')
+          .match(/[\p{L}\p{N}]+/gu) || [];
+        const w = words.map(word => word.toLowerCase());
+        help.textContent = words.length
+          ? `${words.length} word${words.length === 1 ? '' : 's'} detected. Acronyms are split into individual words.`
+          : 'Enter a phrase or identifier to see its naming formats.';
         const cases = [
           ['camelCase', w.map((x, i) => i ? x[0].toUpperCase() + x.slice(1) : x).join('')],
           ['PascalCase', w.map(x => x[0].toUpperCase() + x.slice(1)).join('')],
@@ -1186,7 +1285,7 @@
         ];
         out.innerHTML = cases.map(([k, v], idx) => `
           <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div style="min-width:0;"><div style="font-size:11px;opacity:0.6;">${k}</div><div id="cc-v-${idx}" style="font-family:monospace;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(v)}</div></div>
+            <div style="min-width:0;overflow-wrap:anywhere;"><div style="font-size:11px;opacity:0.6;">${k}</div><div id="cc-v-${idx}" style="font-family:monospace;font-size:13.5px;margin-top:3px;overflow-wrap:anywhere;">${escapeHtml(v) || '<span style="opacity:.5;">—</span>'}</div></div>
             <button onclick="copyText(document.getElementById('cc-v-${idx}').textContent, '${k} copied')" class="btn-sec" style="padding:4px 10px;font-size:12px;">Copy</button>
           </div>
         `).join('');
@@ -1712,41 +1811,160 @@
     function renderXmlFormatter(mount) {
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;gap:8px;">
-            <button id="xf-btn" class="btn-pri">Format XML/HTML</button>
-            <button id="xf-min" class="btn-sec">Minify HTML</button>
-            <button onclick="copyText(document.getElementById('xf-out').value, 'Markup copied')" class="btn-sec">Copy</button>
-          </div>
           <div class="grid-2">
-            <div>${fieldLabel('Input')}<textarea id="xf-in" rows="10" class="ui-textarea"><root><item id="1"><name>Alpha</name></item><item id="2"><name>Beta</name></item></root></textarea></div>
-            <div><div id="xf-out-label">${fieldLabel('Formatted XML / HTML')}</div><textarea id="xf-out" rows="10" readonly class="ui-textarea"></textarea></div>
+            <div>${fieldLabel('Markup type')}<select id="xf-type" class="ui-select"><option value="xml">XML</option><option value="html">HTML fragment</option></select></div>
+            <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+              <button id="xf-btn" type="button" class="btn-pri">Format</button>
+              <button id="xf-min" type="button" class="btn-sec">Minify HTML</button>
+              <button id="xf-copy" type="button" class="btn-sec">Copy output</button>
+            </div>
+          </div>
+          <div id="xf-help" style="font-size:12px;opacity:.68;">XML formatting validates well-formedness before producing output. Minification is available for HTML fragments.</div>
+          <div id="xf-error" role="alert" style="color:#ef4444;font-size:13px;"></div>
+          <div id="xf-status" role="status" aria-live="polite" style="font-size:12px;opacity:.72;"></div>
+          <div class="grid-2">
+            <div>${fieldLabel('Input markup')}<textarea id="xf-in" rows="10" class="ui-textarea"><root><item id="1"><name>Alpha</name></item><item id="2"><name>Beta</name></item></root></textarea></div>
+            <div><div id="xf-out-label">${fieldLabel('Formatted XML')}</div><textarea id="xf-out" rows="10" readonly class="ui-textarea"></textarea></div>
           </div>
         </div>
       `;
-      const inp = document.getElementById('xf-in'), out = document.getElementById('xf-out');
+      const input = document.getElementById('xf-in');
+      const output = document.getElementById('xf-out');
+      const type = document.getElementById('xf-type');
+      const error = document.getElementById('xf-error');
+      const status = document.getElementById('xf-status');
       const outputLabel = document.getElementById('xf-out-label');
-      let mode = 'format';
-      function run() {
-        if (mode === 'minify') {
-          out.value = inp.value.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();
-          outputLabel.innerHTML = fieldLabel('Minified HTML');
-          return;
+      const minifyButton = document.getElementById('xf-min');
+      const serializer = new XMLSerializer();
+      const blockTags = new Set(['address','article','aside','blockquote','body','dd','div','dl','dt','fieldset','figcaption','figure','footer','form','h1','h2','h3','h4','h5','h6','head','header','html','li','main','nav','ol','p','section','table','tbody','td','tfoot','th','thead','tr','ul']);
+      const voidTags = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+      let currentAction = 'format';
+
+      function markupForNode(node, isHtml, depth = 0) {
+        const indent = '  '.repeat(depth);
+        if (node.nodeType === Node.TEXT_NODE) {
+          const value = node.nodeValue || '';
+          return value.trim() ? [`${indent}${escapeHtml(value)}`] : [];
         }
-        const tokens = inp.value.replace(/>\s*</g, '><').replace(/</g, '\n<').replace(/>/g, '>\n').split('\n').map(x => x.trim()).filter(Boolean);
-        let depth = 0;
-        const res = [];
-        for (const tok of tokens) {
-          if (/^<\//.test(tok)) depth = Math.max(0, depth - 1);
-          res.push('  '.repeat(depth) + tok);
-          if (/^<[^!?/][^>]*[^/]?>$/.test(tok)) depth++;
+        if (node.nodeType === Node.COMMENT_NODE) return [`${indent}<!--${node.data}-->`];
+        if (node.nodeType === Node.DOCUMENT_TYPE_NODE || node.nodeType === Node.PROCESSING_INSTRUCTION_NODE) {
+          return [`${indent}${serializer.serializeToString(node)}`];
         }
-        out.value = res.join('\n');
-        outputLabel.innerHTML = fieldLabel('Formatted XML / HTML');
+        if (node.nodeType === Node.DOCUMENT_NODE || node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+          return Array.from(node.childNodes).flatMap(child => markupForNode(child, isHtml, depth));
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return [];
+
+        const tagName = isHtml ? node.tagName.toLowerCase() : node.tagName;
+        const children = Array.from(node.childNodes);
+        const meaningfulChildren = children.filter(child => child.nodeType !== Node.TEXT_NODE || child.nodeValue.trim());
+        const hasText = meaningfulChildren.some(child => child.nodeType === Node.TEXT_NODE);
+        const structuralChildren = meaningfulChildren.every(child =>
+          child.nodeType === Node.ELEMENT_NODE || child.nodeType === Node.COMMENT_NODE
+        );
+        if (!meaningfulChildren.length || hasText || !structuralChildren ||
+            (isHtml && meaningfulChildren.some(child => !blockTags.has(child.tagName?.toLowerCase())))) {
+          const serialized = isHtml ? node.outerHTML : serializer.serializeToString(node);
+          return [`${indent}${serialized}`];
+        }
+        if (isHtml && voidTags.has(tagName)) return [`${indent}${node.outerHTML}`];
+
+        let opening;
+        let closing;
+        if (isHtml) {
+          const serialized = node.cloneNode(false).outerHTML;
+          opening = serialized.slice(0, serialized.indexOf('>') + 1);
+          closing = `</${tagName}>`;
+        } else {
+          opening = serializer.serializeToString(node.cloneNode(false)).replace(/\/>$/, '>');
+          closing = `</${tagName}>`;
+        }
+        return [
+          `${indent}${opening}`,
+          ...meaningfulChildren.flatMap(child => markupForNode(child, isHtml, depth + 1)),
+          `${indent}${closing}`
+        ];
       }
-      document.getElementById('xf-btn').addEventListener('click', () => { mode = 'format'; run(); });
-      document.getElementById('xf-min').addEventListener('click', () => { mode = 'minify'; run(); });
-      inp.addEventListener('input', run);
-      run();
+
+      function formatMarkup() {
+        error.textContent = '';
+        output.value = '';
+        try {
+          let root;
+          const isHtml = type.value === 'html';
+          if (isHtml) {
+            const template = document.createElement('template');
+            template.innerHTML = input.value;
+            root = template.content;
+          } else {
+            const parsed = new DOMParser().parseFromString(input.value, 'application/xml');
+            const parserError = parsed.querySelector('parsererror');
+            if (parserError) throw new Error(parserError.textContent.trim().split('\n')[0] || 'XML is not well-formed.');
+            root = parsed;
+          }
+          output.value = markupForNode(root, isHtml).join('\n');
+          outputLabel.innerHTML = fieldLabel(`Formatted ${isHtml ? 'HTML' : 'XML'}`);
+          status.textContent = `${input.value.length.toLocaleString()} input characters · ${output.value.length.toLocaleString()} output characters`;
+        } catch (formatError) {
+          error.textContent = formatError.message;
+          status.textContent = '';
+        }
+      }
+
+      function minifyHtml() {
+        error.textContent = '';
+        output.value = '';
+        try {
+          const template = document.createElement('template');
+          template.innerHTML = input.value;
+          function clean(node) {
+            for (const child of Array.from(node.childNodes)) {
+              if (child.nodeType === Node.COMMENT_NODE) {
+                child.remove();
+                continue;
+              }
+              if (child.nodeType === Node.TEXT_NODE && !child.nodeValue.trim()) {
+                const parentTag = node.tagName?.toLowerCase();
+                const previous = child.previousElementSibling;
+                const next = child.nextElementSibling;
+                const safeParent = (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE || blockTags.has(parentTag)) &&
+                  !['pre','script','style','textarea'].includes(parentTag);
+                const safeNeighbors = (!previous || blockTags.has(previous.tagName.toLowerCase())) &&
+                  (!next || blockTags.has(next.tagName.toLowerCase()));
+                if (safeParent && safeNeighbors) child.remove();
+                continue;
+              }
+              if (child.nodeType === Node.ELEMENT_NODE && !['pre','script','style','textarea'].includes(child.tagName.toLowerCase())) clean(child);
+            }
+          }
+          clean(template.content);
+          output.value = template.innerHTML.trim();
+          outputLabel.innerHTML = fieldLabel('Minified HTML');
+          status.textContent = `${input.value.length.toLocaleString()} input characters · ${output.value.length.toLocaleString()} output characters`;
+        } catch (minifyError) {
+          error.textContent = minifyError.message;
+          status.textContent = '';
+        }
+      }
+
+      type.addEventListener('change', () => {
+        currentAction = 'format';
+        minifyButton.disabled = type.value !== 'html';
+        outputLabel.innerHTML = fieldLabel(type.value === 'html' ? 'Formatted HTML' : 'Formatted XML');
+        formatMarkup();
+      });
+      minifyButton.disabled = type.value !== 'html';
+      document.getElementById('xf-btn').addEventListener('click', () => {
+        currentAction = 'format';
+        formatMarkup();
+      });
+      minifyButton.addEventListener('click', () => {
+        currentAction = 'minify';
+        minifyHtml();
+      });
+      document.getElementById('xf-copy').addEventListener('click', () => copyText(output.value, 'Markup copied'));
+      input.addEventListener('input', () => currentAction === 'minify' ? minifyHtml() : formatMarkup());
+      formatMarkup();
     }
 
     function renderRegexTester(mount) {
@@ -1794,31 +2012,90 @@
             <div>${fieldLabel('Original')}<textarea id="df-a" rows="6" class="ui-textarea">one\ntwo\nthree</textarea></div>
             <div>${fieldLabel('Changed')}<textarea id="df-b" rows="6" class="ui-textarea">one\ntwo modified\nthree\nfour</textarea></div>
           </div>
-          <div>${fieldLabel('Diff')}<div id="df-out" class="ui-textarea" role="status" aria-live="polite" style="min-height:100px;"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div id="df-summary" role="status" aria-live="polite" style="font-size:12px;opacity:.78;"></div>
+            <button id="df-copy" type="button" class="btn-sec">Copy diff</button>
+          </div>
+          <div>${fieldLabel('Line-by-line diff')}<div id="df-out" class="ui-textarea" style="min-height:120px;padding:10px;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.6;overflow:auto;"></div></div>
+          <div id="df-error" role="alert" style="color:#ef4444;font-size:13px;"></div>
         </div>
       `;
+      const originalInput = document.getElementById('df-a');
+      const changedInput = document.getElementById('df-b');
+      const output = document.getElementById('df-out');
+      const summary = document.getElementById('df-summary');
+      const error = document.getElementById('df-error');
+      let copyValue = '';
+
       function run() {
-        const a = document.getElementById('df-a').value.split(/\r\n|\r|\n/);
-        const b = document.getElementById('df-b').value.split(/\r\n|\r|\n/);
+        const a = originalInput.value ? originalInput.value.split(/\r\n|\r|\n/) : [];
+        const b = changedInput.value ? changedInput.value.split(/\r\n|\r|\n/) : [];
         const mode = document.getElementById('df-mode').value;
         const compare = line => mode === 'ignore-whitespace' ? line.replace(/\s+/g, '') : line;
-        const n = Math.max(a.length, b.length);
-        const lines = [];
-        for (let i = 0; i < n; i++) {
-          if (a[i] !== undefined && b[i] !== undefined && compare(a[i]) === compare(b[i])) {
-            lines.push(a[i] === b[i]
-              ? `<div style="opacity:0.65;">  ${escapeHtml(a[i])}</div>`
-              : `<div style="color:#fbbf24;">≈ ${escapeHtml(a[i])} (equal after whitespace normalization)</div>`);
-          }
-          else {
-            if (a[i] !== undefined) lines.push(`<div style="color:#f87171;">- ${escapeHtml(a[i])}</div>`);
-            if (b[i] !== undefined) lines.push(`<div style="color:#34d399;">+ ${escapeHtml(b[i])}</div>`);
+        const columns = b.length + 1;
+        if ((a.length + 1) * columns > 2000000) {
+          error.textContent = 'This comparison is too large for the in-browser line diff. Split the input into smaller sections and try again.';
+          output.innerHTML = '';
+          summary.textContent = '';
+          copyValue = '';
+          return;
+        }
+        error.textContent = '';
+        const lcs = new Uint32Array((a.length + 1) * columns);
+        for (let i = a.length - 1; i >= 0; i--) {
+          for (let j = b.length - 1; j >= 0; j--) {
+            const index = i * columns + j;
+            lcs[index] = compare(a[i]) === compare(b[j])
+              ? lcs[(i + 1) * columns + j + 1] + 1
+              : Math.max(lcs[(i + 1) * columns + j], lcs[i * columns + j + 1]);
           }
         }
-        document.getElementById('df-out').innerHTML = lines.join('');
+        const rows = [];
+        let i = 0;
+        let j = 0;
+        let additions = 0;
+        let removals = 0;
+        let changedWhitespace = 0;
+        while (i < a.length || j < b.length) {
+          if (i < a.length && j < b.length && compare(a[i]) === compare(b[j])) {
+            if (a[i] === b[j]) {
+              rows.push({ kind: 'same', left: i + 1, right: j + 1, text: a[i] });
+            } else {
+              rows.push({ kind: 'normalized', left: i + 1, right: j + 1, text: `${a[i]}  ⇢  ${b[j]}` });
+              changedWhitespace++;
+            }
+            i++;
+            j++;
+          } else if (j < b.length && (i === a.length || lcs[i * columns + j + 1] >= lcs[(i + 1) * columns + j])) {
+            rows.push({ kind: 'added', left: '', right: j + 1, text: b[j++] });
+            additions++;
+          } else {
+            rows.push({ kind: 'removed', left: i + 1, right: '', text: a[i++] });
+            removals++;
+          }
+        }
+        const modeLabel = mode === 'ignore-whitespace' ? 'Whitespace-insensitive comparison' : 'Exact comparison';
+        summary.textContent = `${modeLabel} · ${additions} added · ${removals} removed · ${changedWhitespace} whitespace-only changes`;
+        copyValue = rows.map(row => `${row.kind === 'added' ? '+' : row.kind === 'removed' ? '-' : row.kind === 'normalized' ? '~' : ' '} ${row.text}`).join('\n');
+        output.innerHTML = rows.length
+          ? rows.map(row => {
+            const colors = {
+              same: 'color:inherit;opacity:.65;',
+              added: 'color:#34d399;background:rgba(16,185,129,.08);',
+              removed: 'color:#f87171;background:rgba(239,68,68,.08);',
+              normalized: 'color:#fbbf24;background:rgba(245,158,11,.08);'
+            };
+            const marker = row.kind === 'added' ? '+' : row.kind === 'removed' ? '−' : row.kind === 'normalized' ? '≈' : ' ';
+            return `<div style="display:grid;grid-template-columns:42px 42px 18px minmax(0,1fr);gap:8px;padding:3px 4px;${colors[row.kind]}">
+              <span style="text-align:right;opacity:.5;">${row.left}</span><span style="text-align:right;opacity:.5;">${row.right}</span>
+              <strong>${marker}</strong><span style="white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(row.text) || '&nbsp;'}</span>
+            </div>`;
+          }).join('')
+          : '<div style="opacity:.65;">No differences.</div>';
       }
-      ['df-a', 'df-b'].forEach(id => document.getElementById(id).addEventListener('input', run));
+      [originalInput, changedInput].forEach(input => input.addEventListener('input', run));
       document.getElementById('df-mode').addEventListener('change', run);
+      document.getElementById('df-copy').addEventListener('click', () => copyText(copyValue, 'Diff copied'));
       run();
     }
 
@@ -2059,7 +2336,7 @@
     }
 
     function renderChmodCalculator(mount) {
-      const roles = ['Owner', 'Group', 'Public'];
+      const roles = ['Owner', 'Group', 'Others'];
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
           <div>${fieldLabel('Operation')}<select id="ch-mode" class="ui-select"><option value="permissions">Build permissions</option><option value="octal">Octal → symbolic</option><option value="symbolic">Symbolic → octal</option><option value="umask">Calculate from umask</option></select></div>
@@ -2074,9 +2351,17 @@
                 </div>
               `).join('')}
             </div>
+            <div style="margin-top:14px;padding:12px;border:1px solid rgba(148,163,184,.2);border-radius:10px;">
+              <div style="font-weight:600;margin-bottom:6px;">Special permission bits</div>
+              <div class="grid-3">
+                <label style="font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-special" data-bit="4"> Setuid (4)</label>
+                <label style="font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-special" data-bit="2"> Setgid (2)</label>
+                <label style="font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-special" data-bit="1"> Sticky (1)</label>
+              </div>
+            </div>
             <div class="grid-2" style="margin-top:14px;">
-              <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">${fieldLabel('Octal')}<div id="ch-oct" style="font-family:monospace;font-size:20px;font-weight:700;"></div></div>
-              <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">${fieldLabel('Symbolic')}<div id="ch-sym" style="font-family:monospace;font-size:20px;font-weight:700;"></div></div>
+              <div style="padding:12px;border:1px solid rgba(148,163,184,.2);border-radius:10px;">${fieldLabel('Octal mode')}<div id="ch-oct" style="font-family:monospace;font-size:20px;font-weight:700;margin-top:3px;"></div></div>
+              <div style="padding:12px;border:1px solid rgba(148,163,184,.2);border-radius:10px;">${fieldLabel('Symbolic mode')}<div id="ch-sym" style="font-family:monospace;font-size:20px;font-weight:700;margin-top:3px;overflow-wrap:anywhere;"></div></div>
             </div>
           </div>
           <div id="ch-converter" hidden>
@@ -2086,7 +2371,7 @@
             <div id="ch-error" role="alert" style="margin-top:8px;color:#ef4444;font-size:13px;"></div>
           </div>
           <button id="ch-copy" type="button" class="btn-sec" style="align-self:flex-start;">Copy result</button>
-          <div style="font-size:12px;opacity:0.65;">The editor starts at 0644, a common regular-file mode. Umask results assume new files start at 0666 and directories at 0777 before the mask is applied.</div>
+          <div style="font-size:12px;opacity:0.65;">The editor starts at 0644, a common regular-file mode. Special bits use the leading octal digit (setuid 4, setgid 2, sticky 1). Umask results assume new files start at 0666 and directories at 0777 before the mask is applied.</div>
         </div>
       `;
       const modeSelect = document.getElementById('ch-mode');
@@ -2101,29 +2386,48 @@
       function calc() {
         const v = [0, 0, 0];
         document.querySelectorAll('.ch-b:checked').forEach(el => { v[Number(el.dataset.r)] += Number(el.dataset.v); });
-        document.getElementById('ch-oct').textContent = '0' + v.join('');
-        document.getElementById('ch-sym').textContent = v.map(x => `${x&4?'r':'-'}${x&2?'w':'-'}${x&1?'x':'-'}`).join('');
+        const special = Array.from(document.querySelectorAll('.ch-special:checked'))
+          .reduce((bits, element) => bits + Number(element.dataset.bit), 0);
+        const octal = `${special ? special : '0'}${v.join('')}`;
+        document.getElementById('ch-oct').textContent = octal;
+        document.getElementById('ch-sym').textContent = symbolicFromParts(v, special);
+      }
+      function symbolicFromParts(permissions, special) {
+        const chars = permissions.map(value => `${value & 4 ? 'r' : '-'}${value & 2 ? 'w' : '-'}${value & 1 ? 'x' : '-'}`);
+        const specialChars = [
+          [4, 0, 's', 'S'],
+          [2, 1, 's', 'S'],
+          [1, 2, 't', 'T']
+        ];
+        specialChars.forEach(([bit, role, lower, upper]) => {
+          if (special & bit) chars[role] = `${chars[role].slice(0, 2)}${chars[role][2] === 'x' ? lower : upper}`;
+        });
+        return chars.join('');
       }
       function symbolicFromOctal(value) {
-        return [6, 3, 0].map(shift => {
+        const permissions = [6, 3, 0].map(shift => {
           const digit = (value >> shift) & 7;
-          return `${digit & 4 ? 'r' : '-'}${digit & 2 ? 'w' : '-'}${digit & 1 ? 'x' : '-'}`;
-        }).join('');
+          return digit;
+        });
+        return symbolicFromParts(permissions, (value >> 9) & 7);
       }
       function octalFromSymbolic(value) {
-        const clean = value.trim().replace(/^[dl-]/, '');
-        if (!/^[r-][w-][x-][r-][w-][x-][r-][w-][x-]$/.test(clean)) {
-          throw new Error('Enter nine symbolic characters such as rwxr-xr-x.');
+        const clean = value.trim().replace(/^[bcdlps-]/, '');
+        if (!/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/.test(clean)) {
+          throw new Error('Enter a symbolic mode such as rwxr-xr-x, rwSr-Sr-T, or drwxr-xr-x.');
         }
-        return clean.match(/.{3}/g).map(group =>
-          (group.includes('r') ? 4 : 0) + (group.includes('w') ? 2 : 0) + (group.includes('x') ? 1 : 0)
-        ).join('');
+        const groups = clean.match(/.{3}/g);
+        const permissions = groups.map(group =>
+          (group[0] === 'r' ? 4 : 0) + (group[1] === 'w' ? 2 : 0) + (['x', 's', 't'].includes(group[2]) ? 1 : 0)
+        );
+        const special = (/[sS]/.test(groups[0]) ? 4 : 0) + (/[sS]/.test(groups[1]) ? 2 : 0) + (/[tT]/.test(groups[2]) ? 1 : 0);
+        return `${special ? special : '0'}${permissions.join('')}`;
       }
       function runConversion() {
         const mode = modeSelect.value;
         const labels = {
-          octal: 'Octal mode (000–777)',
-          symbolic: 'Symbolic permissions (rwxr-xr-x)',
+          octal: 'Octal mode (000–7777)',
+          symbolic: 'Symbolic mode (including s/S and t/T)',
           umask: 'Octal umask (for example 022)'
         };
         valueLabel.innerHTML = fieldLabel(labels[mode]);
@@ -2133,17 +2437,18 @@
         try {
           const raw = valueInput.value.trim();
           if (mode === 'symbolic') {
-            result.textContent = `${raw} = ${octalFromSymbolic(raw)}`;
+            const octal = octalFromSymbolic(raw);
+            result.textContent = `${raw}\nOctal mode: ${octal}`;
+          } else if (mode === 'octal') {
+            if (!/^[0-7]{3,4}$/.test(raw)) throw new Error('Enter a three- or four-digit octal permission mode from 000 to 7777.');
+            const value = Number.parseInt(raw, 8);
+            result.textContent = `Octal mode: ${raw.padStart(4, '0')}\nSymbolic mode: ${symbolicFromOctal(value)}`;
           } else {
             if (!/^[0-7]{3}$/.test(raw)) throw new Error('Enter exactly three octal digits from 000 to 777.');
             const value = Number.parseInt(raw, 8);
-            if (mode === 'octal') {
-              result.textContent = `${raw} = ${symbolicFromOctal(value)}`;
-            } else {
-              const fileMode = 0o666 & ~value;
-              const directoryMode = 0o777 & ~value;
-              result.textContent = `Umask ${raw}\nNew file: ${fileMode.toString(8).padStart(3, '0')} (${symbolicFromOctal(fileMode)})\nNew directory: ${directoryMode.toString(8).padStart(3, '0')} (${symbolicFromOctal(directoryMode)})`;
-            }
+            const fileMode = 0o666 & ~value;
+            const directoryMode = 0o777 & ~value;
+            result.textContent = `Umask ${raw}\nNew file: ${fileMode.toString(8).padStart(3, '0')} (${symbolicFromOctal(fileMode)})\nNew directory: ${directoryMode.toString(8).padStart(3, '0')} (${symbolicFromOctal(directoryMode)})`;
           }
         } catch (conversionError) {
           error.textContent = conversionError.message;
@@ -2156,16 +2461,16 @@
         converter.hidden = isBuilder;
         copyButton.disabled = false;
         if (!isBuilder) {
-          valueInput.value = modeSelect.value === 'symbolic' ? 'rwxr-xr-x' : modeSelect.value === 'umask' ? '022' : '755';
+          valueInput.value = modeSelect.value === 'symbolic' ? 'rwxr-xr-x' : modeSelect.value === 'umask' ? '022' : '0755';
           runConversion();
         }
       }
       modeSelect.addEventListener('change', updateMode);
       valueInput.addEventListener('input', runConversion);
-      document.querySelectorAll('.ch-b').forEach(el => el.addEventListener('change', calc));
+      document.querySelectorAll('.ch-b, .ch-special').forEach(el => el.addEventListener('change', calc));
       copyButton.addEventListener('click', () => {
         const text = modeSelect.value === 'permissions'
-          ? document.getElementById('ch-oct').textContent
+          ? `${document.getElementById('ch-oct').textContent} ${document.getElementById('ch-sym').textContent}`
           : result.textContent;
         copyText(text, 'Permission result copied');
       });
@@ -2236,7 +2541,7 @@
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
           <textarea id="ti-in" rows="5" class="ui-textarea">Measure characters, words, lines, and UTF-8 byte length instantly.</textarea>
           <div id="ti-out" class="grid-4"></div>
-          <div id="ti-reading" class="grid-3"></div>
+          <div id="ti-reading" class="grid-4"></div>
           <div>${fieldLabel('Most frequent words')}<div id="ti-frequency" class="grid-3"></div></div>
           <div style="font-size:12px;opacity:0.65;">Reading ease is an approximate English-language estimate; syllable counts are heuristic.</div>
         </div>
@@ -2244,11 +2549,12 @@
       const inp = document.getElementById('ti-in'), out = document.getElementById('ti-out');
       function run() {
         const t = inp.value;
-        const words = t.trim() ? t.trim().split(/\s+/).length : 0;
-        const lines = t ? t.split(/\r?\n/).length : 0;
+        const analyzedWords = t.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || [];
+        const words = analyzedWords.length;
+        const lines = t ? t.split(/\r\n|\r|\n/).length : 0;
         const bytes = utf8ToBytes(t).length;
-        out.innerHTML = [['Chars', t.length], ['Words', words], ['Lines', lines], ['Bytes', bytes]].map(([k, v]) => `<div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${k}</div><div style="font-family:monospace;font-size:18px;font-weight:700;">${v}</div></div>`).join('');
-        const analyzedWords = t.match(/\b[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*\b/gu) || [];
+        const characters = Array.from(t).length;
+        out.innerHTML = [['Characters', characters], ['Words', words], ['Lines', lines], ['UTF-8 bytes', bytes]].map(([k, v]) => `<div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${k}</div><div style="font-family:monospace;font-size:18px;font-weight:700;">${v}</div></div>`).join('');
         const sentences = t.split(/[.!?]+/).filter(sentence => sentence.trim());
         const frequencies = new Map();
         analyzedWords.forEach(word => {
@@ -2266,6 +2572,7 @@
         const format = value => value === null ? 'N/A' : value.toFixed(1);
         document.getElementById('ti-reading').innerHTML = [
           ['Sentences', sentences.length],
+          ['Unique words', frequencies.size],
           ['Average words / sentence', averageWords.toFixed(1)],
           ['Flesch Reading Ease', format(readingEase)]
         ].map(([label, value]) => `<div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${label}</div><div style="font-family:monospace;font-size:17px;font-weight:700;">${value}</div></div>`).join('');
@@ -3815,26 +4122,58 @@
     function renderDateFormatConverter(mount) {
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div>${fieldLabel('Date Input')}<input id="dfm-in" type="text" value="2026-12-03T07:48:00Z" class="ui-input"></div>
-          <div id="dfm-out" class="grid-2"></div>
+          <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+            <div style="flex:1;min-width:250px;">${fieldLabel('Date and time')}<input id="dfm-in" type="text" value="2026-12-03T07:48:00Z" placeholder="ISO 8601, RFC 2822, or a date/time accepted by your browser" class="ui-input"></div>
+            <button id="dfm-now" type="button" class="btn-sec">Use current time</button>
+          </div>
+          <div style="font-size:12px;opacity:.68;">Input timezone offsets are respected. Local output uses this browser’s timezone.</div>
+          <div id="dfm-error" role="alert" style="color:#ef4444;font-size:13px;"></div>
+          <div id="dfm-summary" style="padding:12px;border:1px solid rgba(148,163,184,.2);border-radius:11px;"></div>
+          <div id="dfm-out" class="grid-3"></div>
         </div>
       `;
       function run() {
-        const d = new Date(document.getElementById('dfm-in').value.trim());
+        const input = document.getElementById('dfm-in').value.trim();
         const out = document.getElementById('dfm-out');
-        if (Number.isNaN(d.getTime())) { out.innerHTML = `<div style="color:#ef4444;">Invalid date string</div>`; return; }
+        const summary = document.getElementById('dfm-summary');
+        const error = document.getElementById('dfm-error');
+        const d = new Date(input);
+        out.innerHTML = '';
+        summary.innerHTML = '';
+        error.textContent = '';
+        if (!input || Number.isNaN(d.getTime())) {
+          error.textContent = 'Enter a date and time the browser can parse, such as 2026-12-03T07:48:00Z.';
+          return;
+        }
         const sql = d.toISOString().replace('T', ' ').slice(0, 19);
         const rows = [
           ['ISO 8601', d.toISOString()],
           ['RFC 2822 / UTC', d.toUTCString()],
           ['Local date and time', d.toString()],
           ['SQL Datetime (UTC)', sql],
-          ['Unix Epoch (s)', String(Math.floor(d.getTime() / 1000))],
-          ['Unix Epoch (ms)', String(d.getTime())]
+          ['Unix epoch (seconds)', String(Math.floor(d.getTime() / 1000))],
+          ['Unix epoch (milliseconds)', String(d.getTime())],
+          ['UTC date', d.toISOString().slice(0, 10)],
+          ['Browser timezone offset', `UTC${-d.getTimezoneOffset() >= 0 ? '+' : '−'}${String(Math.floor(Math.abs(d.getTimezoneOffset()) / 60)).padStart(2, '0')}:${String(Math.abs(d.getTimezoneOffset()) % 60).padStart(2, '0')}`]
         ];
-        out.innerHTML = rows.map(([k, v]) => `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${k}</div><div style="font-family:monospace;font-size:12.5px;margin-top:3px;">${escapeHtml(v)}</div></div>`).join('');
+        summary.textContent = `${d.toLocaleString()} · ${Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local timezone'}`;
+        out.innerHTML = rows.map(([label, value], index) => `
+          <div style="padding:11px 12px;border:1px solid rgba(148,163,184,.2);border-radius:11px;min-width:0;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.62;">${escapeHtml(label)}</div>
+            <div id="dfm-value-${index}" style="font-family:ui-monospace,monospace;font-size:13px;margin-top:5px;overflow-wrap:anywhere;">${escapeHtml(value)}</div>
+            <button type="button" data-copy-index="${index}" class="btn-sec" style="margin-top:8px;padding:4px 9px;font-size:11px;">Copy</button>
+          </div>
+        `).join('');
+        out.querySelectorAll('[data-copy-index]').forEach(button => button.addEventListener('click', () => {
+          const value = rows[Number(button.dataset.copyIndex)];
+          copyText(value[1], `${value[0]} copied`);
+        }));
       }
       document.getElementById('dfm-in').addEventListener('input', run);
+      document.getElementById('dfm-now').addEventListener('click', () => {
+        document.getElementById('dfm-in').value = new Date().toISOString();
+        run();
+      });
       run();
     }
 
@@ -4773,8 +5112,10 @@
       let address = value.toLowerCase();
       if (address.includes('.')) {
         const lastColon = address.lastIndexOf(':');
-        const ipv4 = address.slice(lastColon + 1).split('.').map(Number);
-        if (ipv4.length !== 4 || ipv4.some(part => !Number.isInteger(part) || part < 0 || part > 255)) throw new Error('Invalid embedded IPv4 address.');
+        const ipv4Text = address.slice(lastColon + 1);
+        if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ipv4Text)) throw new Error('Invalid embedded IPv4 address.');
+        const ipv4 = ipv4Text.split('.').map(Number);
+        if (ipv4.some(part => part > 255)) throw new Error('Invalid embedded IPv4 address.');
         address = `${address.slice(0, lastColon)}:${((ipv4[0] << 8) | ipv4[1]).toString(16)}:${((ipv4[2] << 8) | ipv4[3]).toString(16)}`;
       }
       if ((address.match(/::/g) || []).length > 1) throw new Error('IPv6 may contain only one :: compression marker.');
@@ -4804,6 +5145,256 @@
       return `${left}::${right}`;
     }
 
+    function renderCidrRangeCalculator(mount) {
+      mount.innerHTML = `
+        <div class="tool-panel" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="grid-3">
+            <div>${fieldLabel('IP version')}<select id="cidr-version" class="ui-select"><option value="ipv4">IPv4</option><option value="ipv6">IPv6</option></select></div>
+            <div style="grid-column:span 2;">${fieldLabel('IP address or CIDR block')}<input id="cidr-address" type="text" value="192.168.10.25" placeholder="192.168.10.25 or 192.168.10.25/24" spellcheck="false" class="ui-input"></div>
+            <div>${fieldLabel('Network prefix')}<select id="cidr-prefix" class="ui-select"></select></div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:8px;">Common prefixes</div>
+            <div id="cidr-presets" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+          <div id="cidr-error" role="alert" style="display:none;padding:10px 12px;border:1px solid rgba(239,68,68,.35);border-radius:10px;color:#fca5a5;background:rgba(127,29,29,.15);"></div>
+          <section id="cidr-results" aria-live="polite" style="display:flex;flex-direction:column;gap:14px;">
+            <div id="cidr-summary" style="padding:18px;border:1px solid rgba(16,185,129,.3);border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,.13),rgba(13,148,136,.04));"></div>
+            <div id="cidr-details" class="grid-3"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="cidr-copy-network" type="button" class="btn-pri">Copy network CIDR</button>
+              <button id="cidr-copy-details" type="button" class="btn-sec">Copy all details</button>
+            </div>
+          </section>
+          <div style="font-size:12px;opacity:.65;">IPv4 /31 networks use both addresses as hosts (RFC 3021); /32 identifies one host. IPv6 has no broadcast address.</div>
+        </div>
+      `;
+
+      const versionSelect = document.getElementById('cidr-version');
+      const addressInput = document.getElementById('cidr-address');
+      const prefixSelect = document.getElementById('cidr-prefix');
+      const presets = document.getElementById('cidr-presets');
+      const error = document.getElementById('cidr-error');
+      const summary = document.getElementById('cidr-summary');
+      const details = document.getElementById('cidr-details');
+      const copyNetworkButton = document.getElementById('cidr-copy-network');
+      const copyDetailsButton = document.getElementById('cidr-copy-details');
+      let networkCidr = '';
+      let plainSummary = '';
+
+      function ipv4Text(value) {
+        return [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join('.');
+      }
+
+      function formatCount(count) {
+        return count.toLocaleString();
+      }
+
+      function addressType(version, value) {
+        if (version === 'ipv4') {
+          const first = Number(value.split('.')[0]);
+          const second = Number(value.split('.')[1]);
+          if (first === 0) return 'This network';
+          if (first === 10 || (first === 172 && second >= 16 && second <= 31) || (first === 192 && second === 168)) return 'Private-use';
+          if (first === 127) return 'Loopback';
+          if (first === 169 && second === 254) return 'Link-local';
+          if (first >= 224 && first <= 239) return 'Multicast';
+          if (value === '255.255.255.255') return 'Limited broadcast';
+          return 'Other / public range';
+        }
+        const normalized = value.toLowerCase();
+        if (normalized === '::') return 'Unspecified';
+        if (normalized === '::1') return 'Loopback';
+        if (/^f[cd]/.test(normalized)) return 'Unique local (ULA)';
+        if (/^fe[89ab]/.test(normalized)) return 'Link-local';
+        if (/^ff/.test(normalized)) return 'Multicast';
+        if (/^[23]/.test(normalized)) return 'Global unicast';
+        return 'Other / special range';
+      }
+
+      function updatePrefixOptions(preferredPrefix) {
+        const isIpv6 = versionSelect.value === 'ipv6';
+        const max = isIpv6 ? 128 : 32;
+        const previous = Number.isInteger(preferredPrefix) ? preferredPrefix : Number(prefixSelect.value);
+        prefixSelect.innerHTML = Array.from({ length: max + 1 }, (_, prefix) => {
+          return `<option value="${prefix}">/${prefix}</option>`;
+        }).join('');
+        prefixSelect.value = String(Number.isInteger(previous) && previous >= 0 && previous <= max
+          ? previous
+          : isIpv6 ? 64 : 24);
+        const common = isIpv6 ? [32, 48, 56, 64, 96, 128] : [8, 16, 20, 24, 28, 30, 31, 32];
+        presets.innerHTML = common.map(prefix =>
+          `<button type="button" data-prefix="${prefix}" class="btn-sec" style="padding:6px 10px;font-size:12px;">/${prefix}</button>`
+        ).join('');
+        presets.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+          prefixSelect.value = button.dataset.prefix;
+          calculate();
+        }));
+      }
+
+      function metricCard(label, value, hint = '') {
+        return `<div style="padding:12px;border:1px solid rgba(148,163,184,.2);border-radius:11px;min-width:0;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.62;">${escapeHtml(label)}</div>
+          <div style="font-family:ui-monospace,monospace;font-size:14px;font-weight:650;margin-top:5px;overflow-wrap:anywhere;">${escapeHtml(value)}</div>
+          ${hint ? `<div style="font-size:11px;opacity:.6;margin-top:4px;">${escapeHtml(hint)}</div>` : ''}
+        </div>`;
+      }
+
+      function calculate() {
+        error.style.display = 'none';
+        error.textContent = '';
+        networkCidr = '';
+        plainSummary = '';
+        summary.innerHTML = '';
+        details.innerHTML = '';
+        copyNetworkButton.disabled = true;
+        copyDetailsButton.disabled = true;
+        const version = versionSelect.value;
+        const prefix = Number(prefixSelect.value);
+        const input = addressInput.value.trim();
+        let address = input;
+        const slash = input.lastIndexOf('/');
+        if (slash >= 0) {
+          const suppliedPrefix = input.slice(slash + 1);
+          if (!/^\d+$/.test(suppliedPrefix)) {
+            error.textContent = 'Add a numeric prefix after the slash, such as /24 or /64.';
+            error.style.display = 'block';
+            return;
+          }
+          const parsedPrefix = Number(suppliedPrefix);
+          if (parsedPrefix < 0 || parsedPrefix > (version === 'ipv6' ? 128 : 32)) {
+            error.textContent = `The ${version.toUpperCase()} prefix must be between 0 and ${version === 'ipv6' ? 128 : 32}.`;
+            error.style.display = 'block';
+            return;
+          }
+          prefixSelect.value = String(parsedPrefix);
+          address = input.slice(0, slash);
+        }
+        if (!address) {
+          error.textContent = 'Enter an IPv4 or IPv6 address.';
+          error.style.display = 'block';
+          return;
+        }
+
+        try {
+          if (version === 'ipv4') {
+            const parts = address.split('.');
+            if (parts.length !== 4 || parts.some(part => !/^\d{1,3}$/.test(part) || Number(part) > 255)) {
+              throw new Error('Enter four IPv4 octets from 0 to 255, for example 192.168.10.25.');
+            }
+            const ip = parts.reduce((value, part) => (value * 256) + Number(part), 0);
+            const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+            const network = (ip & mask) >>> 0;
+            const broadcast = (network | (~mask >>> 0)) >>> 0;
+            const total = 2 ** (32 - prefix);
+            const usable = total > 2 ? total - 2 : total;
+            const firstHost = total > 2 ? network + 1 : network;
+            const lastHost = total > 2 ? broadcast - 1 : broadcast;
+            const wildcard = (~mask) >>> 0;
+            const networkAddress = ipv4Text(network);
+            const broadcastAddress = ipv4Text(broadcast);
+            networkCidr = `${networkAddress}/${prefix}`;
+            const hostRange = total === 1
+              ? networkAddress
+              : `${ipv4Text(firstHost)} – ${ipv4Text(lastHost)}`;
+            const type = addressType(version, address);
+            plainSummary = [
+              `Network: ${networkCidr}`,
+              `Subnet mask: ${ipv4Text(mask)}`,
+              `Wildcard mask: ${ipv4Text(wildcard)}`,
+              `Broadcast: ${broadcastAddress}`,
+              `Usable host range: ${hostRange}`,
+              `Addresses: ${formatCount(total)} total, ${formatCount(usable)} usable`,
+              `Address type: ${type}`
+            ].join('\n');
+            summary.innerHTML = `<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#34d399;">Network address</div>
+              <div style="font-family:ui-monospace,monospace;font-size:clamp(22px,3vw,30px);font-weight:750;margin-top:5px;overflow-wrap:anywhere;">${escapeHtml(networkCidr)}</div>
+              <div style="font-size:13px;opacity:.78;margin-top:5px;">${escapeHtml(formatCount(total))} addresses · ${escapeHtml(formatCount(usable))} usable hosts · ${escapeHtml(type)}</div>`;
+            details.innerHTML = [
+              metricCard('Subnet mask', ipv4Text(mask), `/${prefix} in dotted decimal`),
+              metricCard('Wildcard mask', ipv4Text(wildcard)),
+              metricCard('Broadcast address', broadcastAddress),
+              metricCard('Usable host range', hostRange, total <= 2 ? 'Small subnets use every address' : 'Network and broadcast are excluded'),
+              metricCard('Total addresses', formatCount(total)),
+              metricCard('Usable hosts', formatCount(usable), prefix === 31 ? 'Point-to-point /31' : prefix === 32 ? 'Single-host /32' : 'Conventional IPv4 host count'),
+              metricCard('Input address type', type)
+            ].join('');
+          } else {
+            const addressValue = parseIpv6(address);
+            const hostBits = BigInt(128 - prefix);
+            const hostMask = hostBits === 128n ? (1n << 128n) - 1n : (1n << hostBits) - 1n;
+            const network = addressValue & (((1n << 128n) - 1n) ^ hostMask);
+            const last = network | hostMask;
+            const count = 1n << hostBits;
+            const networkAddress = formatIpv6(network);
+            const lastAddress = formatIpv6(last);
+            networkCidr = `${networkAddress}/${prefix}`;
+            const type = addressType(version, formatIpv6(addressValue));
+            plainSummary = [
+              `Network: ${networkCidr}`,
+              `First address: ${networkAddress}`,
+              `Last address: ${lastAddress}`,
+              `Address count: ${count.toString()}`,
+              `Address type: ${type}`,
+              'IPv6 has no broadcast address.'
+            ].join('\n');
+            summary.innerHTML = `<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#34d399;">Network prefix</div>
+              <div style="font-family:ui-monospace,monospace;font-size:clamp(22px,3vw,30px);font-weight:750;margin-top:5px;overflow-wrap:anywhere;">${escapeHtml(networkCidr)}</div>
+              <div style="font-size:13px;opacity:.78;margin-top:5px;">${escapeHtml(count.toLocaleString())} addresses · IPv6 has no broadcast address · ${escapeHtml(type)}</div>`;
+            details.innerHTML = [
+              metricCard('First address', networkAddress),
+              metricCard('Last address', lastAddress),
+              metricCard('Total addresses', count.toLocaleString(), `2^${128 - prefix}`),
+              metricCard('Prefix length', `/${prefix}`),
+              metricCard('Host bits', String(128 - prefix)),
+              metricCard('Input address type', type)
+            ].join('');
+          }
+          copyNetworkButton.disabled = false;
+          copyDetailsButton.disabled = false;
+        } catch (calculationError) {
+          networkCidr = '';
+          plainSummary = '';
+          summary.innerHTML = '';
+          details.innerHTML = '';
+          error.textContent = calculationError.message;
+          error.style.display = 'block';
+        }
+      }
+
+      versionSelect.addEventListener('change', () => {
+        updatePrefixOptions(versionSelect.value === 'ipv6' ? 64 : 24);
+        calculate();
+      });
+      prefixSelect.addEventListener('change', calculate);
+      addressInput.addEventListener('input', () => {
+        const input = addressInput.value.trim();
+        const isIpv6 = input.includes(':');
+        const detectedVersion = isIpv6 ? 'ipv6' : 'ipv4';
+        if (input && detectedVersion !== versionSelect.value) {
+          versionSelect.value = detectedVersion;
+          updatePrefixOptions(detectedVersion === 'ipv6' ? 64 : 24);
+        }
+        const slash = input.lastIndexOf('/');
+        if (slash >= 0) {
+          const prefix = input.slice(slash + 1);
+          if (/^\d+$/.test(prefix) && Number(prefix) <= (versionSelect.value === 'ipv6' ? 128 : 32)) {
+            prefixSelect.value = prefix;
+          }
+        }
+        calculate();
+      });
+      copyNetworkButton.addEventListener('click', () => {
+        if (networkCidr) copyText(networkCidr, 'Network CIDR copied');
+      });
+      copyDetailsButton.addEventListener('click', () => {
+        if (plainSummary) copyText(plainSummary, 'CIDR details copied');
+      });
+
+      updatePrefixOptions(24);
+      calculate();
+    }
+
     function renderSuggestedTool(mount) {
       const tool = TOOLS.find(t => t.id === state.activeToolId);
       const id = tool?.id || '';
@@ -4824,7 +5415,6 @@
         'secure-random-tool': [['hex','Hexadecimal'],['bytes','Decimal bytes'],['base64','Base64']],
         'dns-record-lookup': [['A','A'],['AAAA','AAAA'],['CNAME','CNAME'],['MX','MX'],['TXT','TXT'],['NS','NS'],['SOA','SOA']],
         'ssl-certificate-checker': [['transparency','Search certificate transparency'],['inspect','Inspect pasted certificate']],
-        'cidr-range-calculator': [['ipv4','IPv4'],['ipv6','IPv6']],
         'cookie-builder-decoder': [['parse-cookie','Parse Cookie header'],['parse-set-cookie','Parse Set-Cookie header'],['build-set-cookie','Build Set-Cookie header']],
         'markdown-table-generator': [['csv','CSV'],['tsv','TSV'],['pipe','Pipe-separated']],
         'lorem-data-generator': [['json','JSON'],['csv','CSV'],['xml','XML']],
@@ -4859,7 +5449,6 @@
         'entropy-analyzer': 'correct horse battery staple',
         'secret-exposure-scanner': 'API_KEY=example-not-a-real-secret',
         'hash-format-identifier': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-        'cidr-range-calculator': '192.168.10.25/24',
         'http-header-analyzer': 'HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\nX-Content-Type-Options: nosniff',
         'cookie-builder-decoder': 'session=abc123; theme=dark',
         'webhook-formatter': '{"event":"build.completed","id":123,"success":true}',
@@ -4888,7 +5477,7 @@
         'pem-der-jwk-converter':'JWK JSON or PEM key','pgp-fingerprint':'Armored PGP public key',
         'entropy-analyzer':'Text to analyze','secret-exposure-scanner':'Text or configuration to scan',
         'hash-format-identifier':'Hash string','dns-record-lookup':'Hostname','whois-lookup':'Domain or IP address',
-        'ssl-certificate-checker':'Hostname or pasted PEM certificate','cidr-range-calculator':'CIDR block',
+        'ssl-certificate-checker':'Hostname or pasted PEM certificate',
         'http-header-analyzer':'HTTP response and headers',
         'cookie-builder-decoder':'Cookie or Set-Cookie header','webhook-formatter':'Webhook JSON payload',
         'redirect-url-analyzer':'URL to inspect','markdown-table-generator':'Table data',
@@ -5540,37 +6129,6 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
                 result = formatCertificateDetails(certificate);
               } else {
                 throw new Error('Paste a PEM certificate or choose “Search certificate transparency” and enter a hostname. A static page cannot inspect a live TLS handshake.');
-              }
-              break;
-            }
-            case 'cidr-range-calculator': {
-              const cidr = text.trim();
-              const match = cidr.match(/^(.*)\/(\d+)$/);
-              if (!match) throw new Error('Enter a CIDR block such as 192.168.1.0/24.');
-              const prefix = Number(match[2]);
-              const isIpv6 = match[1].includes(':');
-              if (selected() !== 'default' && (selected() === 'ipv6') !== isIpv6) throw new Error(`Selected ${selected().toUpperCase()}, but the address is ${isIpv6 ? 'IPv6' : 'IPv4'}.`);
-              if (isIpv6) {
-                if (!Number.isInteger(prefix) || prefix < 0 || prefix > 128) throw new Error('IPv6 prefix must be between 0 and 128.');
-                const address = parseIpv6(match[1]);
-                const hostBits = BigInt(128 - prefix);
-                const hostMask = hostBits === 128n ? (1n << 128n) - 1n : (1n << hostBits) - 1n;
-                const network = address & (((1n << 128n) - 1n) ^ hostMask);
-                const last = network | hostMask;
-                result = `Network: ${formatIpv6(network)}/${prefix}\nFirst address: ${formatIpv6(network)}\nLast address: ${formatIpv6(last)}\nAddress count: 2^${128-prefix}`;
-              } else {
-                if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) throw new Error('IPv4 prefix must be between 0 and 32.');
-                const parts = match[1].split('.').map(Number);
-                if (parts.length !== 4 || parts.some(v => !Number.isInteger(v) || v < 0 || v > 255) || !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(match[1])) throw new Error('Invalid IPv4 address.');
-                const ip = parts.reduce((n,v) => (n << 8) + v, 0) >>> 0;
-                const mask = prefix === 0 ? 0 : (0xffffffff << (32-prefix)) >>> 0;
-                const network = (ip & mask) >>> 0;
-                const broadcast = (network | (~mask >>> 0)) >>> 0;
-                const intToIp = n => [24,16,8,0].map(s => (n >>> s) & 255).join('.');
-                const total = 2 ** (32 - prefix);
-                const first = total > 2 ? network + 1 : network;
-                const last = total > 2 ? broadcast - 1 : broadcast;
-                result = `Network: ${intToIp(network)}/${prefix}\nMask: ${intToIp(mask >>> 0)}\nBroadcast: ${intToIp(broadcast)}\nUsable host range: ${intToIp(first)} – ${intToIp(last)}\nAddress count: ${total}\nUsable hosts: ${total > 2 ? total - 2 : total}`;
               }
               break;
             }

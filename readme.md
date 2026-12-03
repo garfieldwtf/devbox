@@ -19,6 +19,9 @@ The application runs in the browser with no backend, build step, or package inst
 - Searchable HTTP status directory covering informational, success, redirect, client-error, and server-error codes
 - Bits-and-bytes conversion across decimal SI and binary IEC units, plus mass, area, volume, speed, time, and pressure converters
 - Consolidated overlapping workflows for Base64/Base64URL, JSON CSV/TSV, cron schedules, CIDR calculations, permissions/umask, markup formatting/minification, and text analysis
+- Interactive IPv4/IPv6 CIDR prefix selection with masks, host ranges, broadcast handling, and exact address counts
+- CSV/TSV quoted-field and multiline round-trips with table downloads; whitespace-aware line diffs; Unix setuid, setgid, sticky-bit, and umask calculations
+- XML well-formedness checks, readable markup formatting, and conservative HTML minification that preserves inline text and preformatted content
 - Local browser execution for data and files (file processing is limited to 128 MiB per run)
 - Tailwind CSS loaded from a CDN
 
