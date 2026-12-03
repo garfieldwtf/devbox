@@ -201,17 +201,15 @@
       { id: 'bip39-generator', name: 'BIP39 Mnemonic Generator', category: 'Crypto & Security', icon: '🌱', desc: 'Generate 12-, 15-, 18-, 21-, or 24-word recovery seed phrases.', kw: ['bip39', 'mnemonic', 'seed', 'phrase', 'crypto', 'wallet'], render: renderBip39Generator },
       { id: 'bcrypt-tool', name: 'Salted Costed Digest Generator', category: 'Crypto & Security', icon: '🧂', desc: 'Generate costed salted SHA-256 digests with random salts locally.', kw: ['hash', 'password', 'salt', 'digest'], render: renderBcryptTool },
       { id: 'keypair-ecdsa', name: 'ECDSA Key Pair Generator', category: 'Crypto & Security', icon: '🗝️', desc: 'Generate P-256 or P-384 elliptic curve public/private PEM key pairs via WebCrypto.', kw: ['ecdsa', 'keypair', 'pem', 'p-256', 'p-384', 'elliptic'], render: renderEcdsaKeypair },
-      { id: 'pdf-signature-check', name: 'Text / Hash Stamp Inspector', category: 'Crypto & Security', icon: '✒️', desc: 'Compute quick fingerprints and verify integrity strings for text or payloads.', kw: ['fingerprint', 'integrity', 'stamp', 'hash'], render: renderFingerprintTool },
 
       // Converters
-      { id: 'base64-converter', name: 'Base64 String Converter', category: 'Converters', icon: '🔤', desc: 'Encode and decode UTF-8 strings to and from Base64.', kw: ['base64', 'encode', 'decode'], render: renderBase64Converter },
+      { id: 'base64-converter', name: 'Base64 & Base64URL Converter', category: 'Converters', icon: '🔤', desc: 'Encode and decode UTF-8 text with standard Base64 or unpadded Base64URL for URLs and JWTs.', kw: ['base64', 'base64url', 'url-safe', 'encode', 'decode', 'jwt'], render: renderBase64Converter },
       { id: 'base-converter', name: 'Integer Base Converter', category: 'Converters', icon: '🔢', desc: 'Convert integers across Binary (2), Octal (8), Decimal (10), and Hex (16).', kw: ['binary', 'octal', 'decimal', 'hex', 'base'], render: renderBaseConverter },
       { id: 'color-converter', name: 'Color Converter', category: 'Converters', icon: '🎨', desc: 'Convert colors between HEX, RGB, and HSL with a live swatch.', kw: ['color', 'hex', 'rgb', 'hsl'], render: renderColorConverter },
       { id: 'json-yaml', name: 'JSON ↔ YAML Converter', category: 'Converters', icon: '🔁', desc: 'Convert between JSON and YAML structures.', kw: ['json', 'yaml', 'yml', 'config'], render: renderJsonYaml },
-      { id: 'json-csv', name: 'JSON ↔ CSV Converter', category: 'Converters', icon: '📋', desc: 'Convert JSON arrays of objects to CSV and parse CSV rows back to JSON.', kw: ['json', 'csv', 'table', 'spreadsheet'], render: renderJsonCsv },
+      { id: 'json-csv', name: 'JSON ↔ CSV / TSV Converter', category: 'Converters', icon: '📋', desc: 'Convert JSON arrays to comma- or tab-separated tables and parse them back to JSON.', kw: ['json', 'csv', 'tsv', 'table', 'spreadsheet', 'delimited'], render: renderJsonCsv },
       { id: 'json-xml', name: 'JSON ↔ XML Converter', category: 'Converters', icon: '🧩', desc: 'Convert JSON objects/arrays to XML elements and parse XML back to JSON.', kw: ['json', 'xml', 'convert'], render: renderJsonXml },
-      { id: 'json-tsv', name: 'JSON ↔ TSV Converter', category: 'Converters', icon: '📑', desc: 'Convert JSON arrays to tab-separated values (TSV) and back.', kw: ['json', 'tsv', 'tab', 'delimited'], render: renderJsonTsv },
-      { id: 'case-converter', name: 'Case Converter', category: 'Converters', icon: 'Aa', desc: 'Convert text to camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, and Title Case.', kw: ['camel', 'snake', 'kebab', 'pascal', 'case'], render: renderCaseConverter },
+      { id: 'case-converter', name: 'Case & Naming Convention Converter', category: 'Converters', icon: 'Aa', desc: 'Convert identifiers to camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, or Title Case.', kw: ['naming', 'camel', 'snake', 'kebab', 'pascal', 'case'], render: renderCaseConverter },
       { id: 'epoch-converter', name: 'Unix Timestamp Converter', category: 'Converters', icon: '⏱️', desc: 'Convert Unix timestamps (seconds or ms) to ISO, UTC, and local dates.', kw: ['epoch', 'unix', 'timestamp', 'date'], render: renderEpochConverter },
       { id: 'roman-numeral', name: 'Roman Numeral Converter', category: 'Converters', icon: '🏛️', desc: 'Convert integers (1–3999) to Roman numerals and Roman numerals back to decimal.', kw: ['roman', 'numeral', 'number'], render: renderRomanNumeral },
       { id: 'byte-unit-converter', name: 'Bits & Bytes Converter', category: 'Converters', icon: '💾', desc: 'Convert bits and bytes across decimal SI and binary IEC units with clear source and target selectors.', kw: ['bits', 'bytes', 'kb', 'mb', 'gb', 'kib', 'mib', 'storage', 'memory'], render: renderByteUnitConverter },
@@ -220,8 +218,7 @@
       { id: 'base32-converter', name: 'Base32 Encoder / Decoder', category: 'Converters', icon: '32', desc: 'Encode and decode UTF-8 strings using RFC 4648 Base32.', kw: ['base32', 'encode', 'decode', 'rfc4648'], render: renderBase32Converter },
       { id: 'base58-converter', name: 'Base58 Encoder / Decoder', category: 'Converters', icon: '58', desc: 'Encode and decode text or hex bytes using Base58 alphabet.', kw: ['base58', 'encode', 'decode', 'crypto'], render: renderBase58Converter },
       { id: 'toml-converter', name: 'JSON → TOML Converter', category: 'Converters', icon: '⚙️', desc: 'Convert JSON objects into TOML configuration key-value and table syntax.', kw: ['toml', 'json', 'config', 'convert'], render: renderJsonToml },
-      { id: 'base64-url-safe', name: 'URL-Safe Base64 Converter', category: 'Converters', icon: '🔗', desc: 'Encode and decode RFC 4648 base64url strings (- and _ without = padding).', kw: ['base64url', 'url-safe', 'base64', 'jwt'], render: renderBase64Url },
-      { id: 'date-format-converter', name: 'Date Time Format Converter', category: 'Converters', icon: '📅', desc: 'Convert date/time inputs into ISO 8601, RFC 2822, SQL datetime, and Unix epoch.', kw: ['date', 'iso', 'rfc2822', 'sql', 'datetime'], render: renderDateFormatConverter },
+      { id: 'date-format-converter', name: 'Date & Time Format Converter', category: 'Converters', icon: '📅', desc: 'Parse date/time input and show ISO 8601, UTC, local time, SQL, and Unix timestamps.', kw: ['date', 'iso', 'iso8601', 'rfc2822', 'sql', 'datetime', 'epoch'], render: renderDateFormatConverter },
       { id: 'temperature-converter', name: 'Temperature Converter', category: 'Converters', icon: '🌡️', desc: 'Convert temperatures across Celsius (°C), Fahrenheit (°F), and Kelvin (K).', kw: ['temperature', 'celsius', 'fahrenheit', 'kelvin'], render: renderTemperatureConverter },
       { id: 'angle-converter', name: 'Angle Unit Converter', category: 'Converters', icon: '📐', desc: 'Convert angles between Degrees, Radians, and Gradians.', kw: ['angle', 'degrees', 'radians', 'gradians'], render: renderAngleConverter },
       { id: 'length-converter', name: 'Length Unit Converter', category: 'Converters', icon: '📏', desc: 'Convert lengths across m, km, cm, feet, and miles.', kw: ['length', 'meters', 'kilometers', 'feet', 'miles', 'inches'], render: renderLengthConverter },
@@ -239,7 +236,6 @@
       { id: 'query-string-builder', name: 'Query String Builder', category: 'Web & Network', icon: '❓', desc: 'Add key/value parameters and build an encoded URL query string.', kw: ['query', 'params', 'url', 'searchparams'], render: renderQueryStringBuilder },
       { id: 'basic-auth', name: 'HTTP Basic Auth Header', category: 'Web & Network', icon: '🪪', desc: 'Generate an Authorization: Basic header from username and password.', kw: ['basic auth', 'http', 'header', 'authorization'], render: renderBasicAuth },
       { id: 'bearer-curl-builder', name: 'cURL Command Builder', category: 'Web & Network', icon: '📡', desc: 'Build ready-to-run cURL commands with method, headers, bearer token, and JSON body.', kw: ['curl', 'http', 'api', 'request', 'bearer'], render: renderCurlBuilder },
-      { id: 'ipv4-subnet', name: 'IPv4 Subnet Calculator', category: 'Web & Network', icon: '🌐', desc: 'Calculate subnet mask, network address, broadcast address, and host count.', kw: ['ip', 'ipv4', 'cidr', 'subnet', 'netmask'], render: renderIpv4Subnet },
       { id: 'ipv4-hex-bin', name: 'IPv4 Binary & Hex Converter', category: 'Web & Network', icon: '🛰️', desc: 'Convert an IPv4 address between dotted decimal, 32-bit integer, hex, and binary.', kw: ['ipv4', 'binary', 'hex', 'ip'], render: renderIpv4HexBin },
       { id: 'device-info', name: 'Browser & Device Info', category: 'Web & Network', icon: '💻', desc: 'View user agent, viewport dimensions, screen resolution, locale, and time zone.', kw: ['browser', 'device', 'screen', 'viewport', 'user agent'], render: renderDeviceInfo },
       { id: 'mime-lookup', name: 'MIME Type Reference', category: 'Web & Network', icon: '📦', desc: 'Look up common file extensions and their standard MIME / content types.', kw: ['mime', 'content-type', 'media type', 'extension'], render: renderMimeLookup },
@@ -251,25 +247,23 @@
       { id: 'email-normalizer', name: 'Email Address Normalizer', category: 'Web & Network', icon: '✉️', desc: 'Normalize email casing, strip +plus tags, and handle Gmail dot-insensitivity.', kw: ['email', 'normalize', 'plus addressing', 'gmail'], render: renderEmailNormalizer },
 
       // Formatting & Code
-      { id: 'json-beautifier', name: 'JSON Beautifier & Validator', category: 'Formatting & Code', icon: '{ }', desc: 'Validate, pretty-print, or minify JSON with configurable indentation.', kw: ['json', 'format', 'beautify', 'minify', 'validate'], render: renderJsonBeautifier },
+      { id: 'json-beautifier', name: 'JSON Formatter & Minifier', category: 'Formatting & Code', icon: '{ }', desc: 'Validate, format, minify, and copy JSON with configurable indentation.', kw: ['json', 'format', 'pretty', 'minify', 'validate'], render: renderJsonBeautifier },
       { id: 'json-path-sorter', name: 'JSON Key Sorter', category: 'Formatting & Code', icon: '🔡', desc: 'Recursively sort object keys alphabetically for deterministic diffs.', kw: ['json', 'sort', 'keys', 'order'], render: renderJsonKeySorter },
       { id: 'sql-formatter', name: 'SQL Formatter', category: 'Formatting & Code', icon: '🗄️', desc: 'Format SQL queries with line breaks for major clauses and conditions.', kw: ['sql', 'format', 'query'], render: renderSqlFormatter },
-      { id: 'xml-formatter', name: 'XML / HTML Formatter', category: 'Formatting & Code', icon: '📄', desc: 'Indent and clean up XML or HTML markup.', kw: ['xml', 'html', 'format', 'indent'], render: renderXmlFormatter },
+      { id: 'xml-formatter', name: 'XML / HTML Formatter & Minifier', category: 'Formatting & Code', icon: '📄', desc: 'Format markup for readability or minify HTML by removing comments and inter-tag whitespace.', kw: ['xml', 'html', 'format', 'indent', 'minify'], render: renderXmlFormatter },
       { id: 'css-minifier', name: 'CSS Beautifier & Minifier', category: 'Formatting & Code', icon: '🎨', desc: 'Format or strip comments and whitespace from CSS stylesheets.', kw: ['css', 'minify', 'beautify', 'style'], render: renderCssMinifier },
       { id: 'regex-tester', name: 'Regex Tester', category: 'Formatting & Code', icon: '.*', desc: 'Test regular expressions against sample text and inspect matches and groups.', kw: ['regex', 'regexp', 'pattern', 'match'], render: renderRegexTester },
       { id: 'regex-cheatsheet', name: 'Regex Quick Reference', category: 'Formatting & Code', icon: '📖', desc: 'Common regular expression tokens, anchors, quantifiers, and lookarounds.', kw: ['regex', 'cheatsheet', 'reference', 'tokens'], render: renderRegexCheatsheet },
-      { id: 'diff-checker', name: 'Line Diff Checker', category: 'Formatting & Code', icon: '⚖️', desc: 'Compare two texts line-by-line to inspect additions and removals.', kw: ['diff', 'compare', 'changes'], render: renderDiffChecker },
-      { id: 'crontab-generator', name: 'Crontab Generator', category: 'Formatting & Code', icon: '🗓️', desc: 'Build 5-field cron expressions with quick presets and field breakdown.', kw: ['cron', 'crontab', 'schedule'], render: renderCrontabGenerator },
-      { id: 'chmod-calculator', name: 'Chmod Calculator', category: 'Formatting & Code', icon: '🔐', desc: 'Calculate Unix permissions across octal and symbolic (rwx) formats.', kw: ['chmod', 'unix', 'linux', 'permissions', 'rwx'], render: renderChmodCalculator },
+      { id: 'diff-checker', name: 'Text Diff & Whitespace Comparator', category: 'Formatting & Code', icon: '⚖️', desc: 'Compare text line by line exactly or while ignoring whitespace; line endings are normalized automatically.', kw: ['diff', 'compare', 'changes', 'whitespace', 'line-ending'], render: renderDiffChecker },
+      { id: 'crontab-generator', name: 'Cron Builder & Explainer', category: 'Formatting & Code', icon: '🗓️', desc: 'Build and validate schedules, explain fields, preview upcoming runs, and generate full crontab entries.', kw: ['cron', 'crontab', 'schedule', 'explainer'], render: renderCrontabGenerator },
+      { id: 'chmod-calculator', name: 'Unix Permissions & umask', category: 'Formatting & Code', icon: '🔐', desc: 'Build rwx permissions with checkboxes, convert octal and symbolic modes, and calculate umask results.', kw: ['chmod', 'unix', 'linux', 'permissions', 'rwx', 'umask'], render: renderChmodCalculator },
       { id: 'docker-compose-gen', name: 'Docker Run → Compose', category: 'Formatting & Code', icon: '🐳', desc: 'Convert basic docker run flags, ports, volumes, and env vars into Compose YAML.', kw: ['docker', 'compose', 'yaml', 'container'], render: renderDockerComposeGen },
       { id: 'yaml-formatter', name: 'YAML Formatter & Normalizer', category: 'Formatting & Code', icon: '📑', desc: 'Normalize tabs to spaces and trim trailing whitespace in YAML configurations.', kw: ['yaml', 'yml', 'format', 'validate'], render: renderYamlFormatter },
-      { id: 'html-minifier', name: 'HTML Minifier', category: 'Formatting & Code', icon: '🌐', desc: 'Strip HTML comments and collapse whitespace between tags.', kw: ['html', 'minify', 'beautify', 'markup'], render: renderHtmlMinifier },
-      { id: 'js-minifier', name: 'JSON / Object Compact & Pretty', category: 'Formatting & Code', icon: '⚡', desc: 'Pretty-print or compact JSON payloads and clean whitespace.', kw: ['js', 'javascript', 'format', 'minify'], render: renderJsFormatter },
       { id: 'git-cheatsheet', name: 'Git Commands Cheatsheet', category: 'Formatting & Code', icon: '🔀', desc: 'Quick reference of everyday Git commands for branching, rebasing, stashing, and resets.', kw: ['git', 'commands', 'cheatsheet', 'rebase', 'branch'], render: renderGitCheatsheet },
 
       // Text & Generators
       { id: 'lorem-ipsum', name: 'Lorem Ipsum Generator', category: 'Text & Generators', icon: '¶', desc: 'Generate placeholder paragraphs for UI layouts and testing.', kw: ['lorem', 'ipsum', 'placeholder', 'text'], render: renderLoremIpsum },
-      { id: 'text-inspector', name: 'Text Statistics & Inspector', category: 'Text & Generators', icon: '📊', desc: 'Count characters, words, lines, and UTF-8 bytes.', kw: ['word count', 'character count', 'lines', 'stats'], render: renderTextInspector },
+      { id: 'text-inspector', name: 'Text Statistics, Frequency & Readability', category: 'Text & Generators', icon: '📊', desc: 'Analyze character, word, line, and byte counts plus word frequency, sentence length, and estimated readability.', kw: ['word count', 'character count', 'lines', 'stats', 'frequency', 'readability'], render: renderTextInspector },
       { id: 'slugify', name: 'Slugify String', category: 'Text & Generators', icon: '🏷️', desc: 'Turn headings or strings into clean URL slugs.', kw: ['slug', 'url', 'kebab'], render: renderSlugify },
       { id: 'text-sorter', name: 'Line Sorter & Deduplicator', category: 'Text & Generators', icon: '↕️', desc: 'Sort lines A→Z or Z→A and remove duplicate lines.', kw: ['sort', 'dedupe', 'unique', 'lines'], render: renderTextSorter },
       { id: 'line-prefix-suffix', name: 'Line Prefix / Suffix & Join', category: 'Text & Generators', icon: '➕', desc: 'Add prefixes and suffixes to non-empty lines and join with newlines or commas.', kw: ['lines', 'prefix', 'suffix', 'wrap', 'quote'], render: renderLinePrefixSuffix },
@@ -302,7 +296,6 @@
       { id: 'subnet-ipv4-range', name: 'IPv4 Subnet Membership Checker', category: 'Math & Calculators', icon: '🔎', desc: 'Check whether an IPv4 address falls inside a CIDR subnet.', kw: ['cidr', 'ip', 'range', 'subnet', 'check'], render: renderIpRangeChecker },
 
       // Suggested Developer Tools
-      { id: 'cron-explainer', name: 'Cron Expression Explainer', category: 'Formatting & Code', icon: '🕒', desc: 'Explain cron fields and common schedule presets.', kw: ['cron', 'schedule', 'explainer'], render: renderSuggestedTool },
       { id: 'json-schema-tool', name: 'JSON Schema Generator & Validator', category: 'Formatting & Code', icon: '▦', desc: 'Infer a JSON Schema from JSON and validate JSON values locally.', kw: ['json', 'schema', 'validate'], render: renderSuggestedTool },
       { id: 'json-jwt-diff', name: 'JSON / JWT Diff', category: 'Formatting & Code', icon: '≠', desc: 'Compare JSON objects or decoded JWT payloads and highlight differences.', kw: ['json', 'jwt', 'diff', 'compare'], render: renderSuggestedTool },
       { id: 'yaml-toml-validator', name: 'YAML & TOML Validator', category: 'Formatting & Code', icon: '✓', desc: 'Check YAML or TOML structure and normalize indentation warnings.', kw: ['yaml', 'toml', 'validate'], render: renderSuggestedTool },
@@ -328,7 +321,6 @@
       { id: 'whois-lookup', name: 'WHOIS / RDAP Lookup', category: 'Web & Network', icon: '📋', desc: 'Query RDAP public registration data for a domain or IP address.', kw: ['whois', 'rdap', 'domain', 'ip'], render: renderSuggestedTool },
       { id: 'ssl-certificate-checker', name: 'SSL / TLS Certificate Checker', category: 'Web & Network', icon: '🔒', desc: 'Analyze a pasted certificate or prepare a hostname for external TLS validation.', kw: ['ssl', 'tls', 'certificate', 'https'], render: renderSuggestedTool },
       { id: 'cidr-range-calculator', name: 'IPv4 / IPv6 CIDR Calculator', category: 'Web & Network', icon: '🧮', desc: 'Calculate CIDR prefix details, host ranges, and address counts.', kw: ['cidr', 'ipv4', 'ipv6', 'subnet'], render: renderSuggestedTool },
-      { id: 'ip-range-converter', name: 'IP / Subnet Range Converter', category: 'Web & Network', icon: '↔', desc: 'Convert IPv4 CIDR blocks into network, broadcast, and usable ranges.', kw: ['ip', 'range', 'subnet', 'broadcast'], render: renderSuggestedTool },
       { id: 'http-header-analyzer', name: 'HTTP Header Analyzer', category: 'Web & Network', icon: '📨', desc: 'Parse raw HTTP headers and summarize caching, security, and content fields.', kw: ['http', 'headers', 'security', 'cors'], render: renderSuggestedTool },
       { id: 'cookie-builder-decoder', name: 'Cookie Decoder / Builder', category: 'Web & Network', icon: '🍪', desc: 'Parse Cookie and Set-Cookie headers or build common cookie attributes.', kw: ['cookie', 'set-cookie', 'header'], render: renderSuggestedTool },
       { id: 'webhook-formatter', name: 'Webhook Payload Formatter', category: 'Web & Network', icon: '🪝', desc: 'Format webhook JSON payloads and inspect headers or signature metadata.', kw: ['webhook', 'payload', 'json', 'signature'], render: renderSuggestedTool },
@@ -339,18 +331,12 @@
       { id: 'markdown-table-generator', name: 'Markdown Table Generator', category: 'Text & Generators', icon: '▦', desc: 'Build Markdown tables from CSV, TSV, or pipe-separated values.', kw: ['markdown', 'table', 'csv'], render: renderSuggestedTool },
       { id: 'lorem-data-generator', name: 'Lorem JSON / CSV / XML Generator', category: 'Text & Generators', icon: '🧪', desc: 'Generate realistic placeholder JSON, CSV, or XML documents.', kw: ['lorem', 'json', 'csv', 'xml', 'mock'], render: renderSuggestedTool },
       { id: 'csv-column-transformer', name: 'CSV Column Transformer', category: 'Text & Generators', icon: '📊', desc: 'Rename, reorder, filter, and merge CSV columns locally.', kw: ['csv', 'columns', 'transform'], render: renderSuggestedTool },
-      { id: 'whitespace-diff', name: 'Text Diff with Whitespace Options', category: 'Text & Generators', icon: '≠', desc: 'Compare text with optional whitespace and line-ending normalization.', kw: ['diff', 'whitespace', 'line-ending'], render: renderSuggestedTool },
-      { id: 'naming-convention-converter', name: 'Naming Convention Converter', category: 'Converters', icon: 'Aa', desc: 'Convert identifiers between camel, Pascal, snake, kebab, and CONSTANT_CASE.', kw: ['naming', 'camel', 'snake', 'kebab'], render: renderSuggestedTool },
       { id: 'similar-text-finder', name: 'Duplicate / Similar Text Finder', category: 'Text & Generators', icon: '👯', desc: 'Find duplicate lines and calculate simple similarity scores.', kw: ['duplicate', 'similar', 'levenshtein'], render: renderSuggestedTool },
-      { id: 'word-readability-analyzer', name: 'Word Frequency & Readability Analyzer', category: 'Text & Generators', icon: '📈', desc: 'Analyze words, frequency, sentence length, and approximate readability.', kw: ['word', 'frequency', 'readability'], render: renderSuggestedTool },
       { id: 'template-placeholder-generator', name: 'Template / Placeholder Generator', category: 'Text & Generators', icon: '🧩', desc: 'Replace template variables such as {{name}} and {{count}} with values.', kw: ['template', 'placeholder', 'variables'], render: renderSuggestedTool },
 
       // Suggested Date and Data Tools
-      { id: 'iso8601-inspector', name: 'ISO 8601 Inspector', category: 'Math & Calculators', icon: '📅', desc: 'Parse ISO 8601 dates and show UTC, local, epoch, and timezone details.', kw: ['iso8601', 'date', 'timezone'], render: renderSuggestedTool },
       { id: 'date-duration-calculator', name: 'Date Duration / Business-Day Calculator', category: 'Math & Calculators', icon: '📆', desc: 'Calculate elapsed days and approximate business days between dates.', kw: ['date', 'duration', 'business days'], render: renderSuggestedTool },
       { id: 'leap-year-calculator', name: 'Leap Year & Calendar Reference', category: 'Math & Calculators', icon: '🗓️', desc: 'Check leap years and inspect the calendar structure for a year.', kw: ['leap year', 'calendar', 'date'], render: renderSuggestedTool },
-      { id: 'unix-permission-visualizer', name: 'Unix Permission / umask Visualizer', category: 'Formatting & Code', icon: '🔐', desc: 'Convert symbolic permissions and umask values to octal modes.', kw: ['chmod', 'umask', 'permissions'], render: renderSuggestedTool },
-      { id: 'data-size-calculator', name: 'Data Size / Storage Calculator', category: 'Math & Calculators', icon: '💾', desc: 'Convert decimal and binary storage units and calculate retained capacity.', kw: ['storage', 'data size', 'binary', 'decimal'], render: renderSuggestedTool },
       { id: 'test-data-generator', name: 'Random Test Data Generator', category: 'Text & Generators', icon: '🧪', desc: 'Generate names, emails, UUID-like IDs, addresses, phones, and JSON records.', kw: ['test data', 'fake', 'mock', 'json'], render: renderSuggestedTool },
       { id: 'timezone-meeting-planner', name: 'Timezone Meeting Planner', category: 'Math & Calculators', icon: '🌍', desc: 'Compare a meeting time across common IANA timezone names.', kw: ['timezone', 'meeting', 'utc'], render: renderSuggestedTool },
 
@@ -873,22 +859,46 @@
     function renderBase64Converter(mount) {
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div>${fieldLabel('Encoding format')}<select id="b64-mode" class="ui-select"><option value="standard">Standard Base64 (with padding)</option><option value="url">Base64URL (URL-safe, no padding)</option></select></div>
           <div class="grid-2">
             <div>${fieldLabel('UTF-8 Text')}<textarea id="b64-t" rows="7" class="ui-textarea">Hello, world!</textarea></div>
-            <div>${fieldLabel('Base64')}<textarea id="b64-e" rows="7" class="ui-textarea"></textarea></div>
+            <div><div id="b64-output-label">${fieldLabel('Base64')}</div><textarea id="b64-e" rows="7" class="ui-textarea"></textarea></div>
           </div>
           <div id="b64-err" style="font-size:12px;color:#ef4444;"></div>
+          <div style="font-size:12px;opacity:0.68;">Base64URL replaces + and / with - and _ and omits trailing padding, as used in JWTs.</div>
         </div>
       `;
       const t = document.getElementById('b64-t');
       const e = document.getElementById('b64-e');
+      const mode = document.getElementById('b64-mode');
       const err = document.getElementById('b64-err');
-      t.addEventListener('input', () => { err.textContent = ''; e.value = bytesToBase64(utf8ToBytes(t.value)); });
+      const outputLabel = document.getElementById('b64-output-label');
+      function encode(text) {
+        const encoded = bytesToBase64(utf8ToBytes(text));
+        return mode.value === 'url'
+          ? encoded.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+          : encoded;
+      }
+      function decode(encoded) {
+        if (mode.value !== 'url') return bytesToUtf8(base64ToBytes(encoded));
+        const normalized = encoded.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+        const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+        return bytesToUtf8(base64ToBytes(padded));
+      }
+      function updateEncoded() {
+        err.textContent = '';
+        e.value = encode(t.value);
+      }
+      t.addEventListener('input', updateEncoded);
       e.addEventListener('input', () => {
-        try { t.value = bytesToUtf8(base64ToBytes(e.value)); err.textContent = ''; }
-        catch { err.textContent = 'Invalid Base64'; }
+        try { t.value = decode(e.value); err.textContent = ''; }
+        catch { err.textContent = mode.value === 'url' ? 'Invalid Base64URL' : 'Invalid Base64'; }
       });
-      e.value = bytesToBase64(utf8ToBytes(t.value));
+      mode.addEventListener('change', () => {
+        outputLabel.innerHTML = fieldLabel(mode.value === 'url' ? 'Base64URL' : 'Base64');
+        updateEncoded();
+      });
+      updateEncoded();
     }
 
     function renderBaseConverter(mount) {
@@ -1077,24 +1087,29 @@
       const sample = JSON.stringify([{ id: 1, name: 'Alice', role: 'Admin' }, { id: 2, name: 'Bob', role: 'User' }], null, 2);
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div>${fieldLabel('Delimited format')}<select id="jc-format" class="ui-select"><option value="csv">CSV (comma-separated)</option><option value="tsv">TSV (tab-separated)</option></select></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="jc-to-csv" class="btn-pri">JSON → CSV</button>
             <button id="jc-to-json" class="btn-sec">CSV → JSON</button>
-            <button onclick="copyText(document.getElementById('jc-csv').value, 'CSV copied')" class="btn-sec">Copy CSV</button>
+            <button onclick="copyText(document.getElementById('jc-csv').value, 'Delimited data copied')" class="btn-sec">Copy</button>
           </div>
           <div class="grid-2">
             <div>${fieldLabel('JSON Array')}<textarea id="jc-json" rows="10" class="ui-textarea">${sample}</textarea></div>
-            <div>${fieldLabel('CSV')}<textarea id="jc-csv" rows="10" class="ui-textarea"></textarea></div>
+            <div><div id="jc-format-label">${fieldLabel('CSV')}</div><textarea id="jc-csv" rows="10" class="ui-textarea"></textarea></div>
           </div>
           <div id="jc-err" style="font-size:12px;color:#ef4444;"></div>
         </div>
       `;
       const jEl = document.getElementById('jc-json');
       const cEl = document.getElementById('jc-csv');
+      const format = document.getElementById('jc-format');
       const err = document.getElementById('jc-err');
       function escCsv(v) {
         const s = String(v ?? '');
         return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+      function escapeTsv(v) {
+        return String(v ?? '').replace(/[\t\r\n]/g, ' ');
       }
       function splitCsvRow(line) {
         const out = [];
@@ -1112,12 +1127,20 @@
         out.push(cur);
         return out;
       }
+      function updateLabels() {
+        const label = format.value.toUpperCase();
+        document.getElementById('jc-format-label').innerHTML = fieldLabel(label);
+        document.getElementById('jc-to-csv').textContent = `JSON → ${label}`;
+        document.getElementById('jc-to-json').textContent = `${label} → JSON`;
+      }
       document.getElementById('jc-to-csv').addEventListener('click', () => {
         try {
           const arr = JSON.parse(jEl.value);
           if (!Array.isArray(arr) || !arr.length) throw new Error('Expected non-empty JSON array');
           const cols = Array.from(new Set(arr.flatMap(o => Object.keys(o))));
-          cEl.value = [cols.map(escCsv).join(','), ...arr.map(o => cols.map(c => escCsv(o[c])).join(','))].join('\n');
+          const delimiter = format.value === 'csv' ? ',' : '\t';
+          const encode = format.value === 'csv' ? escCsv : escapeTsv;
+          cEl.value = [cols.map(encode).join(delimiter), ...arr.map(o => cols.map(c => encode(o[c])).join(delimiter))].join('\n');
           err.textContent = '';
         } catch (e) { err.textContent = e.message; }
       });
@@ -1125,9 +1148,10 @@
         try {
           const lines = cEl.value.trim().split(/\r?\n/).filter(Boolean);
           if (lines.length < 2) throw new Error('Need header and at least one row');
-          const headers = splitCsvRow(lines[0]);
+          const parseRow = format.value === 'csv' ? splitCsvRow : line => line.split('\t');
+          const headers = parseRow(lines[0]);
           const rows = lines.slice(1).map(l => {
-            const vals = splitCsvRow(l);
+            const vals = parseRow(l);
             const obj = {};
             headers.forEach((h, i) => { obj[h] = vals[i] ?? ''; });
             return obj;
@@ -1136,6 +1160,8 @@
           err.textContent = '';
         } catch (e) { err.textContent = e.message; }
       });
+      format.addEventListener('change', updateLabels);
+      updateLabels();
       document.getElementById('jc-to-csv').click();
     }
 
@@ -1607,58 +1633,6 @@
       gen();
     }
 
-    function renderIpv4Subnet(mount) {
-      mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="grid-2">
-            <div>${fieldLabel('IPv4 Address')}<input id="ip-addr" type="text" value="192.168.10.25" class="ui-input"></div>
-            <div>
-              ${fieldLabel('CIDR Prefix')}
-              <select id="ip-cidr" class="ui-select">
-                ${Array.from({ length: 25 }, (_, i) => i + 8).map(c => `<option value="${c}" ${c === 24 ? 'selected' : ''}>/${c}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div id="ip-out" class="grid-2"></div>
-        </div>
-      `;
-      function ipToInt(s) {
-        const p = s.trim().split('.');
-        if (p.length !== 4) return null;
-        let n = 0;
-        for (const x of p) {
-          if (!/^\d+$/.test(x)) return null;
-          const v = Number(x);
-          if (v < 0 || v > 255) return null;
-          n = (n << 8) + v;
-        }
-        return n >>> 0;
-      }
-      function intToIp(n) {
-        return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
-      }
-      function calc() {
-        const out = document.getElementById('ip-out');
-        const ip = ipToInt(document.getElementById('ip-addr').value);
-        const cidr = Number(document.getElementById('ip-cidr').value);
-        if (ip === null) { out.innerHTML = `<div style="color:#ef4444;">Invalid IPv4 address</div>`; return; }
-        const mask = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
-        const net = (ip & mask) >>> 0;
-        const bcast = (net | (~mask >>> 0)) >>> 0;
-        const hosts = cidr >= 31 ? (cidr === 32 ? 1 : 2) : Math.max(0, Math.pow(2, 32 - cidr) - 2);
-        const rows = [
-          ['Subnet Mask', intToIp(mask)],
-          ['Network Address', `${intToIp(net)}/${cidr}`],
-          ['Broadcast Address', intToIp(bcast)],
-          ['Usable Hosts', hosts.toLocaleString()]
-        ];
-        out.innerHTML = rows.map(([k, v]) => `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${k}</div><div style="font-family:monospace;font-weight:600;margin-top:3px;">${escapeHtml(v)}</div></div>`).join('');
-      }
-      document.getElementById('ip-addr').addEventListener('input', calc);
-      document.getElementById('ip-cidr').addEventListener('change', calc);
-      calc();
-    }
-
     function renderDeviceInfo(mount) {
       const rows = [
         ['User Agent', navigator.userAgent],
@@ -1740,16 +1714,24 @@
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
           <div style="display:flex;gap:8px;">
             <button id="xf-btn" class="btn-pri">Format XML/HTML</button>
-            <button onclick="copyText(document.getElementById('xf-out').value, 'XML copied')" class="btn-sec">Copy</button>
+            <button id="xf-min" class="btn-sec">Minify HTML</button>
+            <button onclick="copyText(document.getElementById('xf-out').value, 'Markup copied')" class="btn-sec">Copy</button>
           </div>
           <div class="grid-2">
             <div>${fieldLabel('Input')}<textarea id="xf-in" rows="10" class="ui-textarea"><root><item id="1"><name>Alpha</name></item><item id="2"><name>Beta</name></item></root></textarea></div>
-            <div>${fieldLabel('Formatted')}<textarea id="xf-out" rows="10" readonly class="ui-textarea"></textarea></div>
+            <div><div id="xf-out-label">${fieldLabel('Formatted XML / HTML')}</div><textarea id="xf-out" rows="10" readonly class="ui-textarea"></textarea></div>
           </div>
         </div>
       `;
       const inp = document.getElementById('xf-in'), out = document.getElementById('xf-out');
-      function fmt() {
+      const outputLabel = document.getElementById('xf-out-label');
+      let mode = 'format';
+      function run() {
+        if (mode === 'minify') {
+          out.value = inp.value.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();
+          outputLabel.innerHTML = fieldLabel('Minified HTML');
+          return;
+        }
         const tokens = inp.value.replace(/>\s*</g, '><').replace(/</g, '\n<').replace(/>/g, '>\n').split('\n').map(x => x.trim()).filter(Boolean);
         let depth = 0;
         const res = [];
@@ -1759,10 +1741,12 @@
           if (/^<[^!?/][^>]*[^/]?>$/.test(tok)) depth++;
         }
         out.value = res.join('\n');
+        outputLabel.innerHTML = fieldLabel('Formatted XML / HTML');
       }
-      document.getElementById('xf-btn').addEventListener('click', fmt);
-      inp.addEventListener('input', fmt);
-      fmt();
+      document.getElementById('xf-btn').addEventListener('click', () => { mode = 'format'; run(); });
+      document.getElementById('xf-min').addEventListener('click', () => { mode = 'minify'; run(); });
+      inp.addEventListener('input', run);
+      run();
     }
 
     function renderRegexTester(mount) {
@@ -1805,20 +1789,27 @@
     function renderDiffChecker(mount) {
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div>${fieldLabel('Comparison mode')}<select id="df-mode" class="ui-select"><option value="exact">Exact (line endings normalized)</option><option value="ignore-whitespace">Ignore whitespace within lines</option></select></div>
           <div class="grid-2">
             <div>${fieldLabel('Original')}<textarea id="df-a" rows="6" class="ui-textarea">one\ntwo\nthree</textarea></div>
             <div>${fieldLabel('Changed')}<textarea id="df-b" rows="6" class="ui-textarea">one\ntwo modified\nthree\nfour</textarea></div>
           </div>
-          <div>${fieldLabel('Diff')}<div id="df-out" class="ui-textarea" style="min-height:100px;"></div></div>
+          <div>${fieldLabel('Diff')}<div id="df-out" class="ui-textarea" role="status" aria-live="polite" style="min-height:100px;"></div></div>
         </div>
       `;
       function run() {
-        const a = document.getElementById('df-a').value.split(/\r?\n/);
-        const b = document.getElementById('df-b').value.split(/\r?\n/);
+        const a = document.getElementById('df-a').value.split(/\r\n|\r|\n/);
+        const b = document.getElementById('df-b').value.split(/\r\n|\r|\n/);
+        const mode = document.getElementById('df-mode').value;
+        const compare = line => mode === 'ignore-whitespace' ? line.replace(/\s+/g, '') : line;
         const n = Math.max(a.length, b.length);
         const lines = [];
         for (let i = 0; i < n; i++) {
-          if (a[i] === b[i]) lines.push(`<div style="opacity:0.65;">  ${escapeHtml(a[i] ?? '')}</div>`);
+          if (a[i] !== undefined && b[i] !== undefined && compare(a[i]) === compare(b[i])) {
+            lines.push(a[i] === b[i]
+              ? `<div style="opacity:0.65;">  ${escapeHtml(a[i])}</div>`
+              : `<div style="color:#fbbf24;">≈ ${escapeHtml(a[i])} (equal after whitespace normalization)</div>`);
+          }
           else {
             if (a[i] !== undefined) lines.push(`<div style="color:#f87171;">- ${escapeHtml(a[i])}</div>`);
             if (b[i] !== undefined) lines.push(`<div style="color:#34d399;">+ ${escapeHtml(b[i])}</div>`);
@@ -1827,6 +1818,7 @@
         document.getElementById('df-out').innerHTML = lines.join('');
       }
       ['df-a', 'df-b'].forEach(id => document.getElementById(id).addEventListener('input', run));
+      document.getElementById('df-mode').addEventListener('change', run);
       run();
     }
 
@@ -2070,29 +2062,113 @@
       const roles = ['Owner', 'Group', 'Public'];
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="grid-3">
-            ${roles.map((r, i) => `
-              <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">
-                <div style="font-weight:600;margin-bottom:6px;">${r}</div>
-                <label style="display:block;font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-b" data-r="${i}" data-v="4" checked> Read (4)</label>
-                <label style="display:block;font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-b" data-r="${i}" data-v="2" ${i===0?'checked':''}> Write (2)</label>
-                <label style="display:block;font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-b" data-r="${i}" data-v="1" ${i===0?'checked':''}> Execute (1)</label>
-              </div>
-            `).join('')}
+          <div>${fieldLabel('Operation')}<select id="ch-mode" class="ui-select"><option value="permissions">Build permissions</option><option value="octal">Octal → symbolic</option><option value="symbolic">Symbolic → octal</option><option value="umask">Calculate from umask</option></select></div>
+          <div id="ch-editor">
+            <div class="grid-3">
+              ${roles.map((r, i) => `
+                <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">
+                  <div style="font-weight:600;margin-bottom:6px;">${r}</div>
+                  <label style="display:block;font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-b" data-r="${i}" data-v="4" checked> Read (4)</label>
+                  <label style="display:block;font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-b" data-r="${i}" data-v="2" ${i===0?'checked':''}> Write (2)</label>
+                  <label style="display:block;font-size:13px;cursor:pointer;"><input type="checkbox" class="ch-b" data-r="${i}" data-v="1"> Execute (1)</label>
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid-2" style="margin-top:14px;">
+              <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">${fieldLabel('Octal')}<div id="ch-oct" style="font-family:monospace;font-size:20px;font-weight:700;"></div></div>
+              <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">${fieldLabel('Symbolic')}<div id="ch-sym" style="font-family:monospace;font-size:20px;font-weight:700;"></div></div>
+            </div>
           </div>
-          <div class="grid-2">
-            <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">${fieldLabel('Octal')}<div id="ch-oct" style="font-family:monospace;font-size:20px;font-weight:700;"></div></div>
-            <div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">${fieldLabel('Symbolic')}<div id="ch-sym" style="font-family:monospace;font-size:20px;font-weight:700;"></div></div>
+          <div id="ch-converter" hidden>
+            <div id="ch-value-label">${fieldLabel('Octal mode (000–777)')}</div>
+            <input id="ch-value" type="text" value="755" class="ui-input">
+            <div id="ch-result" role="status" aria-live="polite" style="margin-top:12px;font-family:monospace;white-space:pre-wrap;"></div>
+            <div id="ch-error" role="alert" style="margin-top:8px;color:#ef4444;font-size:13px;"></div>
           </div>
+          <button id="ch-copy" type="button" class="btn-sec" style="align-self:flex-start;">Copy result</button>
+          <div style="font-size:12px;opacity:0.65;">The editor starts at 0644, a common regular-file mode. Umask results assume new files start at 0666 and directories at 0777 before the mask is applied.</div>
         </div>
       `;
+      const modeSelect = document.getElementById('ch-mode');
+      const editor = document.getElementById('ch-editor');
+      const converter = document.getElementById('ch-converter');
+      const valueInput = document.getElementById('ch-value');
+      const valueLabel = document.getElementById('ch-value-label');
+      const result = document.getElementById('ch-result');
+      const error = document.getElementById('ch-error');
+      const copyButton = document.getElementById('ch-copy');
+
       function calc() {
         const v = [0, 0, 0];
         document.querySelectorAll('.ch-b:checked').forEach(el => { v[Number(el.dataset.r)] += Number(el.dataset.v); });
         document.getElementById('ch-oct').textContent = '0' + v.join('');
         document.getElementById('ch-sym').textContent = v.map(x => `${x&4?'r':'-'}${x&2?'w':'-'}${x&1?'x':'-'}`).join('');
       }
+      function symbolicFromOctal(value) {
+        return [6, 3, 0].map(shift => {
+          const digit = (value >> shift) & 7;
+          return `${digit & 4 ? 'r' : '-'}${digit & 2 ? 'w' : '-'}${digit & 1 ? 'x' : '-'}`;
+        }).join('');
+      }
+      function octalFromSymbolic(value) {
+        const clean = value.trim().replace(/^[dl-]/, '');
+        if (!/^[r-][w-][x-][r-][w-][x-][r-][w-][x-]$/.test(clean)) {
+          throw new Error('Enter nine symbolic characters such as rwxr-xr-x.');
+        }
+        return clean.match(/.{3}/g).map(group =>
+          (group.includes('r') ? 4 : 0) + (group.includes('w') ? 2 : 0) + (group.includes('x') ? 1 : 0)
+        ).join('');
+      }
+      function runConversion() {
+        const mode = modeSelect.value;
+        const labels = {
+          octal: 'Octal mode (000–777)',
+          symbolic: 'Symbolic permissions (rwxr-xr-x)',
+          umask: 'Octal umask (for example 022)'
+        };
+        valueLabel.innerHTML = fieldLabel(labels[mode]);
+        error.textContent = '';
+        result.textContent = '';
+        copyButton.disabled = false;
+        try {
+          const raw = valueInput.value.trim();
+          if (mode === 'symbolic') {
+            result.textContent = `${raw} = ${octalFromSymbolic(raw)}`;
+          } else {
+            if (!/^[0-7]{3}$/.test(raw)) throw new Error('Enter exactly three octal digits from 000 to 777.');
+            const value = Number.parseInt(raw, 8);
+            if (mode === 'octal') {
+              result.textContent = `${raw} = ${symbolicFromOctal(value)}`;
+            } else {
+              const fileMode = 0o666 & ~value;
+              const directoryMode = 0o777 & ~value;
+              result.textContent = `Umask ${raw}\nNew file: ${fileMode.toString(8).padStart(3, '0')} (${symbolicFromOctal(fileMode)})\nNew directory: ${directoryMode.toString(8).padStart(3, '0')} (${symbolicFromOctal(directoryMode)})`;
+            }
+          }
+        } catch (conversionError) {
+          error.textContent = conversionError.message;
+          copyButton.disabled = true;
+        }
+      }
+      function updateMode() {
+        const isBuilder = modeSelect.value === 'permissions';
+        editor.hidden = !isBuilder;
+        converter.hidden = isBuilder;
+        copyButton.disabled = false;
+        if (!isBuilder) {
+          valueInput.value = modeSelect.value === 'symbolic' ? 'rwxr-xr-x' : modeSelect.value === 'umask' ? '022' : '755';
+          runConversion();
+        }
+      }
+      modeSelect.addEventListener('change', updateMode);
+      valueInput.addEventListener('input', runConversion);
       document.querySelectorAll('.ch-b').forEach(el => el.addEventListener('change', calc));
+      copyButton.addEventListener('click', () => {
+        const text = modeSelect.value === 'permissions'
+          ? document.getElementById('ch-oct').textContent
+          : result.textContent;
+        copyText(text, 'Permission result copied');
+      });
       calc();
     }
 
@@ -2160,6 +2236,9 @@
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
           <textarea id="ti-in" rows="5" class="ui-textarea">Measure characters, words, lines, and UTF-8 byte length instantly.</textarea>
           <div id="ti-out" class="grid-4"></div>
+          <div id="ti-reading" class="grid-3"></div>
+          <div>${fieldLabel('Most frequent words')}<div id="ti-frequency" class="grid-3"></div></div>
+          <div style="font-size:12px;opacity:0.65;">Reading ease is an approximate English-language estimate; syllable counts are heuristic.</div>
         </div>
       `;
       const inp = document.getElementById('ti-in'), out = document.getElementById('ti-out');
@@ -2169,6 +2248,31 @@
         const lines = t ? t.split(/\r?\n/).length : 0;
         const bytes = utf8ToBytes(t).length;
         out.innerHTML = [['Chars', t.length], ['Words', words], ['Lines', lines], ['Bytes', bytes]].map(([k, v]) => `<div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${k}</div><div style="font-family:monospace;font-size:18px;font-weight:700;">${v}</div></div>`).join('');
+        const analyzedWords = t.match(/\b[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*\b/gu) || [];
+        const sentences = t.split(/[.!?]+/).filter(sentence => sentence.trim());
+        const frequencies = new Map();
+        analyzedWords.forEach(word => {
+          const normalized = word.toLowerCase();
+          frequencies.set(normalized, (frequencies.get(normalized) || 0) + 1);
+        });
+        const averageWords = sentences.length ? analyzedWords.length / sentences.length : 0;
+        const syllableCount = word => Math.max(1, (word.toLowerCase().match(/[aeiouy]+/g) || []).length - (word.toLowerCase().endsWith('e') ? 1 : 0));
+        const averageSyllables = analyzedWords.length
+          ? analyzedWords.reduce((sum, word) => sum + syllableCount(word), 0) / analyzedWords.length
+          : 0;
+        const readingEase = averageWords && analyzedWords.length
+          ? 206.835 - 1.015 * averageWords - 84.6 * averageSyllables
+          : null;
+        const format = value => value === null ? 'N/A' : value.toFixed(1);
+        document.getElementById('ti-reading').innerHTML = [
+          ['Sentences', sentences.length],
+          ['Average words / sentence', averageWords.toFixed(1)],
+          ['Flesch Reading Ease', format(readingEase)]
+        ].map(([label, value]) => `<div style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${label}</div><div style="font-family:monospace;font-size:17px;font-weight:700;">${value}</div></div>`).join('');
+        const topWords = [...frequencies.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+        document.getElementById('ti-frequency').innerHTML = topWords.length
+          ? topWords.map(([word, count]) => `<div style="padding:8px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;gap:8px;"><span>${escapeHtml(word)}</span><strong>${count}</strong></div>`).join('')
+          : '<div style="font-size:13px;opacity:0.65;">No words to analyze.</div>';
       }
       inp.addEventListener('input', run);
       run();
@@ -2527,49 +2631,6 @@
         } catch (e) { err.textContent = e.message; }
       });
       document.getElementById('jx-to-xml').click();
-    }
-
-    function renderJsonTsv(mount) {
-      const sample = JSON.stringify([{ service: 'auth', port: 4001 }, { service: 'billing', port: 4002 }], null, 2);
-      mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;gap:8px;">
-            <button id="jt-to-tsv" class="btn-pri">JSON → TSV</button>
-            <button id="jt-to-json" class="btn-sec">TSV → JSON</button>
-            <button onclick="copyText(document.getElementById('jt-tsv').value, 'TSV copied')" class="btn-sec">Copy TSV</button>
-          </div>
-          <div class="grid-2">
-            <div>${fieldLabel('JSON Array')}<textarea id="jt-json" rows="8" class="ui-textarea">${sample}</textarea></div>
-            <div>${fieldLabel('TSV')}<textarea id="jt-tsv" rows="8" class="ui-textarea"></textarea></div>
-          </div>
-          <div id="jt-err" style="font-size:12px;color:#ef4444;"></div>
-        </div>
-      `;
-      const jEl = document.getElementById('jt-json'), tEl = document.getElementById('jt-tsv'), err = document.getElementById('jt-err');
-      document.getElementById('jt-to-tsv').addEventListener('click', () => {
-        try {
-          const arr = JSON.parse(jEl.value);
-          if (!Array.isArray(arr) || !arr.length) throw new Error('Expected non-empty JSON array');
-          const cols = Array.from(new Set(arr.flatMap(o => Object.keys(o))));
-          tEl.value = [cols.join('\t'), ...arr.map(o => cols.map(c => String(o[c] ?? '').replace(/\t|\r?\n/g, ' ')).join('\t'))].join('\n');
-          err.textContent = '';
-        } catch (e) { err.textContent = e.message; }
-      });
-      document.getElementById('jt-to-json').addEventListener('click', () => {
-        try {
-          const lines = tEl.value.trim().split(/\r?\n/).filter(Boolean);
-          if (lines.length < 2) throw new Error('Need header and data rows');
-          const cols = lines[0].split('\t');
-          jEl.value = JSON.stringify(lines.slice(1).map(l => {
-            const cells = l.split('\t');
-            const obj = {};
-            cols.forEach((c, i) => { obj[c] = cells[i] ?? ''; });
-            return obj;
-          }), null, 2);
-          err.textContent = '';
-        } catch (e) { err.textContent = e.message; }
-      });
-      document.getElementById('jt-to-tsv').click();
     }
 
     function renderCssUnitConverter(mount) {
@@ -3708,25 +3769,6 @@
       gen();
     }
 
-    function renderFingerprintTool(mount) {
-      mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div>${fieldLabel('Payload / Text')}<textarea id="fp-in" rows="4" class="ui-textarea">release-v2.4.0-artifact-manifest</textarea></div>
-          <div id="fp-out" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-      `;
-      async function run() {
-        const v = document.getElementById('fp-in').value;
-        const s256 = await shaDigest('SHA-256', v);
-        if (!document.getElementById('fp-out')?.isConnected) return;
-        const m5 = md5(v);
-        const rows = [['Short ID (8 hex)', s256.slice(0, 8)], ['Fingerprint (16 hex)', s256.slice(0, 16)], ['MD5', m5], ['SHA-256', s256]];
-        document.getElementById('fp-out').innerHTML = rows.map(([k, val], i) => `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;align-items:center;gap:10px;"><div style="min-width:0;"><div style="font-size:11px;opacity:0.6;">${k}</div><code id="fp-v-${i}" style="font-size:12.5px;word-break:break-all;">${escapeHtml(val)}</code></div><button onclick="copyText(document.getElementById('fp-v-${i}').textContent, 'Copied')" class="btn-sec" style="padding:4px 10px;font-size:12px;">Copy</button></div>`).join('');
-      }
-      document.getElementById('fp-in').addEventListener('input', run);
-      run();
-    }
-
     function renderJsonToml(mount) {
       const sample = JSON.stringify({ title: 'Service Config', port: 9000, debug: false, features: ['auth', 'metrics'] }, null, 2);
       mount.innerHTML = `
@@ -3770,28 +3812,6 @@
       run();
     }
 
-    function renderBase64Url(mount) {
-      mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div class="grid-2">
-            <div>${fieldLabel('UTF-8 Text')}<textarea id="b64u-t" rows="6" class="ui-textarea">https://example.com/path?a=1&b=2</textarea></div>
-            <div>${fieldLabel('Base64URL')}<textarea id="b64u-e" rows="6" class="ui-textarea"></textarea></div>
-          </div>
-          <div id="b64u-err" style="font-size:12px;color:#ef4444;"></div>
-        </div>
-      `;
-      const t = document.getElementById('b64u-t'), e = document.getElementById('b64u-e'), err = document.getElementById('b64u-err');
-      function enc(s) { return bytesToBase64(utf8ToBytes(s)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
-      function dec(s) {
-        const b64 = s.trim().replace(/-/g, '+').replace(/_/g, '/');
-        const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
-        return bytesToUtf8(base64ToBytes(b64 + pad));
-      }
-      t.addEventListener('input', () => { err.textContent = ''; e.value = enc(t.value); });
-      e.addEventListener('input', () => { try { t.value = dec(e.value); err.textContent = ''; } catch { err.textContent = 'Invalid base64url'; } });
-      e.value = enc(t.value);
-    }
-
     function renderDateFormatConverter(mount) {
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
@@ -3804,7 +3824,14 @@
         const out = document.getElementById('dfm-out');
         if (Number.isNaN(d.getTime())) { out.innerHTML = `<div style="color:#ef4444;">Invalid date string</div>`; return; }
         const sql = d.toISOString().replace('T', ' ').slice(0, 19);
-        const rows = [['ISO 8601', d.toISOString()], ['RFC 2822 / UTC', d.toUTCString()], ['SQL Datetime (UTC)', sql], ['Unix Epoch (s)', String(Math.floor(d.getTime() / 1000))]];
+        const rows = [
+          ['ISO 8601', d.toISOString()],
+          ['RFC 2822 / UTC', d.toUTCString()],
+          ['Local date and time', d.toString()],
+          ['SQL Datetime (UTC)', sql],
+          ['Unix Epoch (s)', String(Math.floor(d.getTime() / 1000))],
+          ['Unix Epoch (ms)', String(d.getTime())]
+        ];
         out.innerHTML = rows.map(([k, v]) => `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;opacity:0.6;">${k}</div><div style="font-family:monospace;font-size:12.5px;margin-top:3px;">${escapeHtml(v)}</div></div>`).join('');
       }
       document.getElementById('dfm-in').addEventListener('input', run);
@@ -3998,48 +4025,6 @@
       document.getElementById('yf-btn').addEventListener('click', fmt);
       document.getElementById('yf-in').addEventListener('input', fmt);
       fmt();
-    }
-
-    function renderHtmlMinifier(mount) {
-      const sample = `<div class="box">\n  <h1>Hello</h1>\n  <p>World</p>\n</div>`;
-      mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;gap:8px;"><button id="hm2-min" class="btn-pri">Minify HTML</button><button onclick="copyText(document.getElementById('hm2-out').value, 'HTML copied')" class="btn-sec">Copy</button></div>
-          <div class="grid-2">
-            <div>${fieldLabel('Input HTML')}<textarea id="hm2-in" rows="7" class="ui-textarea">${sample}</textarea></div>
-            <div>${fieldLabel('Minified HTML')}<textarea id="hm2-out" rows="7" readonly class="ui-textarea"></textarea></div>
-          </div>
-        </div>
-      `;
-      function run() { document.getElementById('hm2-out').value = document.getElementById('hm2-in').value.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim(); }
-      document.getElementById('hm2-min').addEventListener('click', run);
-      document.getElementById('hm2-in').addEventListener('input', run);
-      run();
-    }
-
-    function renderJsFormatter(mount) {
-      mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;gap:8px;"><button id="jsf-fmt" class="btn-pri">Pretty JSON</button><button id="jsf-min" class="btn-sec">Compact</button><button onclick="copyText(document.getElementById('jsf-out').value, 'Copied')" class="btn-sec">Copy</button></div>
-          <div class="grid-2">
-            <div>${fieldLabel('JSON / Payload Input')}<textarea id="jsf-in" rows="8" class="ui-textarea">{"name":"devbox","version":2,"tags":["fast","local"]}</textarea></div>
-            <div>${fieldLabel('Output')}<textarea id="jsf-out" rows="8" readonly class="ui-textarea"></textarea></div>
-          </div>
-          <div id="jsf-err" style="font-size:12px;color:#ef4444;"></div>
-        </div>
-      `;
-      const inp = document.getElementById('jsf-in'), out = document.getElementById('jsf-out'), err = document.getElementById('jsf-err');
-      function run(compact) {
-        try {
-          const obj = JSON.parse(inp.value);
-          out.value = compact ? JSON.stringify(obj) : JSON.stringify(obj, null, 2);
-          err.textContent = '';
-        } catch (e) { err.textContent = e.message; }
-      }
-      document.getElementById('jsf-fmt').addEventListener('click', () => run(false));
-      document.getElementById('jsf-min').addEventListener('click', () => run(true));
-      inp.addEventListener('input', () => run(false));
-      run(false);
     }
 
     function renderDevopsCheatsheet(mount) {
@@ -4828,7 +4813,6 @@
       const multipleFiles = id === 'batch-checksum-calculator';
       const generatorTools = ['secure-random-tool', 'lorem-data-generator', 'test-data-generator'];
       const modeOptions = {
-        'cron-explainer': [['custom','Custom schedule'],['@daily','Every day'],['@hourly','Every hour'],['*/15 * * * *','Every 15 minutes'],['0 9 * * 1-5','Weekdays at 09:00']],
         'json-schema-tool': [['infer','Generate schema'],['validate','Validate instance']],
         'yaml-toml-validator': [['yaml','Check YAML syntax'],['toml','Check TOML syntax']],
         'sql-orm-builder': [['prisma','Prisma'],['drizzle','Drizzle'],['sequelize','Sequelize']],
@@ -4841,16 +4825,10 @@
         'dns-record-lookup': [['A','A'],['AAAA','AAAA'],['CNAME','CNAME'],['MX','MX'],['TXT','TXT'],['NS','NS'],['SOA','SOA']],
         'ssl-certificate-checker': [['transparency','Search certificate transparency'],['inspect','Inspect pasted certificate']],
         'cidr-range-calculator': [['ipv4','IPv4'],['ipv6','IPv6']],
-        'ip-range-converter': [['ipv4','IPv4']],
         'cookie-builder-decoder': [['parse-cookie','Parse Cookie header'],['parse-set-cookie','Parse Set-Cookie header'],['build-set-cookie','Build Set-Cookie header']],
         'markdown-table-generator': [['csv','CSV'],['tsv','TSV'],['pipe','Pipe-separated']],
         'lorem-data-generator': [['json','JSON'],['csv','CSV'],['xml','XML']],
         'csv-column-transformer': [['rename','Rename a column'],['reorder','Reorder columns'],['filter','Filter rows'],['deduplicate','Remove duplicate rows']],
-        'whitespace-diff': [['exact','Exact comparison'],['ignore-whitespace','Ignore whitespace'],['ignore-line-endings','Ignore line endings']],
-        'naming-convention-converter': [['camel','camelCase'],['pascal','PascalCase'],['snake','snake_case'],['kebab','kebab-case'],['constant','CONSTANT_CASE']],
-        'unix-permission-visualizer': [['octal-to-symbolic','Octal → symbolic'],['symbolic-to-octal','Symbolic → octal'],['umask','Calculate from umask']],
-        'data-size-calculator': [['B','Bytes'],['KB','Kilobytes (1000)'],['KiB','Kibibytes (1024)'],['MB','Megabytes (1000²)'],['MiB','Mebibytes (1024²)'],['GB','Gigabytes (1000³)'],['GiB','Gibibytes (1024³)']],
-        'byte-unit-converter': [['B','Bytes'],['KB','Kilobytes (1000)'],['KiB','Kibibytes (1024)'],['MB','Megabytes (1000²)'],['MiB','Mebibytes (1024²)'],['GB','Gigabytes (1000³)'],['GiB','Gibibytes (1024³)']],
         'test-data-generator': [['json','JSON'],['csv','CSV']],
         'timezone-meeting-planner': [],
         'log-timestamp-normalizer': [['iso','Epoch to ISO 8601'],['epoch-ms','ISO to epoch milliseconds'],['epoch-sec','ISO to epoch seconds']],
@@ -4864,7 +4842,6 @@
         'svg-optimizer': [['minify','Minify'],['pretty','Format']]
       };
       const samples = {
-        'cron-explainer': '*/5 * * * *',
         'json-schema-tool': '{"name":"Ada","active":true,"roles":["admin"]}',
         'json-jwt-diff': '',
         'yaml-toml-validator': 'name: devbox\nversion: 1',
@@ -4883,25 +4860,17 @@
         'secret-exposure-scanner': 'API_KEY=example-not-a-real-secret',
         'hash-format-identifier': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
         'cidr-range-calculator': '192.168.10.25/24',
-        'ip-range-converter': '192.168.10.25/24',
         'http-header-analyzer': 'HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\nX-Content-Type-Options: nosniff',
         'cookie-builder-decoder': 'session=abc123; theme=dark',
         'webhook-formatter': '{"event":"build.completed","id":123,"success":true}',
         'redirect-url-analyzer': 'https://example.com/path?utm_source=newsletter&next=https%3A%2F%2Fexample.org',
         'markdown-table-generator': 'name,role\nAda,admin\nGrace,engineer',
         'csv-column-transformer': 'name,role,active\nAda,Admin,true\nLin,User,true',
-        'whitespace-diff': '',
         'similar-text-finder': 'color\ncolour\ncolor\ncolour',
-        'word-readability-analyzer': 'DevBox is a collection of useful developer tools. These tools run locally in your browser.',
         'template-placeholder-generator': 'Hello {{name}}, build {{count}} is ready.',
-        'iso8601-inspector': new Date().toISOString(),
         'date-duration-calculator': `${new Date().toISOString().slice(0,10)}\n${new Date(Date.now()+7*86400000).toISOString().slice(0,10)}`,
         'leap-year-calculator': '2028',
-        'unix-permission-visualizer': '755',
-        'data-size-calculator': '1048576',
-        'byte-unit-converter': '1048576',
         'log-timestamp-normalizer': '1700000000000',
-        'naming-convention-converter': 'user_profile_id',
         'terraform-variable-formatter': 'variable "region" {\n  type = string\n  default = "us-central1"\n}',
         'dockerfile-linter': 'FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nUSER node\nCMD ["node", "server.js"]',
         'docker-compose-validator': 'services:\n  web:\n    image: nginx:alpine\n    ports:\n      - "8080:80"',
@@ -4912,7 +4881,7 @@
         'svg-optimizer': '<svg xmlns="http://www.w3.org/2000/svg">\n  <rect width="10" height="10" />\n</svg>'
       };
       const inputLabels = {
-        'cron-explainer':'Cron expression','json-schema-tool':'JSON instance','yaml-toml-validator':'YAML or TOML document',
+        'json-schema-tool':'JSON instance','yaml-toml-validator':'YAML or TOML document',
         'code-highlighter':'Code to highlight','regex-builder':'Text to test against the pattern','unicode-inspector':'Text to inspect',
         'env-converter':'Environment variables or JSON object','string-escape-tool':'Text to escape or unescape',
         'certificate-decoder':'X.509 certificate in PEM format','csr-certificate-inspector':'Certificate signing request in PEM format',
@@ -4920,14 +4889,13 @@
         'entropy-analyzer':'Text to analyze','secret-exposure-scanner':'Text or configuration to scan',
         'hash-format-identifier':'Hash string','dns-record-lookup':'Hostname','whois-lookup':'Domain or IP address',
         'ssl-certificate-checker':'Hostname or pasted PEM certificate','cidr-range-calculator':'CIDR block',
-        'ip-range-converter':'IPv4 CIDR block','http-header-analyzer':'HTTP response and headers',
+        'http-header-analyzer':'HTTP response and headers',
         'cookie-builder-decoder':'Cookie or Set-Cookie header','webhook-formatter':'Webhook JSON payload',
         'redirect-url-analyzer':'URL to inspect','markdown-table-generator':'Table data',
         'csv-column-transformer':'CSV data','similar-text-finder':'One item per line',
-        'word-readability-analyzer':'Text to analyze','template-placeholder-generator':'Template',
-        'iso8601-inspector':'ISO 8601 date/time','date-duration-calculator':'Start and end dates (one per line)',
-        'leap-year-calculator':'Year','unix-permission-visualizer':'Permission mode or umask',
-        'data-size-calculator':'Amount in selected unit','byte-unit-converter':'Amount in selected unit',
+        'template-placeholder-generator':'Template',
+        'date-duration-calculator':'Start and end dates (one per line)',
+        'leap-year-calculator':'Year',
         'log-timestamp-normalizer':'Log text or timestamp','dockerfile-linter':'Dockerfile',
         'docker-compose-validator':'Docker Compose YAML','kubernetes-yaml-linter':'Kubernetes manifest YAML',
         'systemd-unit-parser':'Systemd unit file','nginx-apache-parser':'Server configuration',
@@ -4961,13 +4929,6 @@
         form += `<div class="grid-2">
           <div>${fieldLabel('First JSON or JWT')}<textarea id="suggested-a" rows="8" class="ui-textarea">{"name":"DevBox"}</textarea></div>
           <div>${fieldLabel('Second JSON or JWT')}<textarea id="suggested-b" rows="8" class="ui-textarea">{"name":"DevBox","version":1}</textarea></div>
-        </div>`;
-      } else if (id === 'whitespace-diff') {
-        form += `<div class="grid-2">
-          <div>${fieldLabel('Original text')}<textarea id="suggested-a" rows="8" class="ui-textarea">first line
-second line</textarea></div>
-          <div>${fieldLabel('Changed text')}<textarea id="suggested-b" rows="8" class="ui-textarea">first line
-second line </textarea></div>
         </div>`;
       } else if (id === 'timezone-meeting-planner') {
         form += `<div class="grid-3">
@@ -5014,7 +4975,7 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
         } else if (!generatorTools.includes(id)) {
           const inputLabel = inputLabels[id] || 'Input';
           const defaultValue = samples[id] || '';
-          const isSingleLine = ['cron-explainer','hash-format-identifier','whois-lookup','redirect-url-analyzer','leap-year-calculator','data-size-calculator','byte-unit-converter','shell-command-escape','iso8601-inspector'].includes(id);
+          const isSingleLine = ['hash-format-identifier','whois-lookup','redirect-url-analyzer','leap-year-calculator','shell-command-escape'].includes(id);
           const placeholder = {
             'certificate-decoder':'-----BEGIN CERTIFICATE-----',
             'csr-certificate-inspector':'-----BEGIN CERTIFICATE REQUEST-----',
@@ -5072,11 +5033,6 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
             html: '<main class="app">\n  <h1>Hello, DevBox!</h1>\n</main>',
             yaml: 'service:\n  name: devbox\n  replicas: 2',
             docker: 'FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nCMD ["node", "server.js"]'
-          },
-          'unix-permission-visualizer': {
-            'octal-to-symbolic': '755',
-            'symbolic-to-octal': 'rwxr-xr-x',
-            umask: '022'
           },
           'log-timestamp-normalizer': {
             iso: '1700000000000',
@@ -5169,19 +5125,6 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
         out.style.color = '';
         try {
           switch (id) {
-            case 'cron-explainer': {
-              const expression = selected() === 'custom' ? text.trim() : selected();
-              const parsed = parseCronExpression(expression);
-              const fieldDetails = parsed.fields
-                ? CRON_FIELDS.map((field, index) => `${field.label}: ${parsed.fields[index]}`).join('\n')
-                : 'No time fields (@reboot runs on daemon startup).';
-              const expanded = parsed.fields && expression.trim().startsWith('@')
-                ? `\nExpanded: ${parsed.fields.join(' ')}`
-                : '';
-              const runs = nextCronRuns(parsed).map(date => date.toLocaleString());
-              result = `${expression}${expanded}\n\n${describeCron(parsed)}\n\nField details:\n${fieldDetails}\n\nNext runs (browser local time):\n${runs.join('\n') || (parsed.reboot ? 'Not applicable.' : 'No occurrence found within the next year.')}\n\nDay-of-month and day-of-week are ORed when both are restricted (standard cron behavior).`;
-              break;
-            }
             case 'json-schema-tool': {
               const value = JSON.parse(text || '{}');
               if (selected() === 'validate') {
@@ -5600,8 +5543,7 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
               }
               break;
             }
-            case 'cidr-range-calculator':
-            case 'ip-range-converter': {
+            case 'cidr-range-calculator': {
               const cidr = text.trim();
               const match = cidr.match(/^(.*)\/(\d+)$/);
               if (!match) throw new Error('Enter a CIDR block such as 192.168.1.0/24.');
@@ -5773,64 +5715,23 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
               result = serializeCsv([headers,...rows]);
               break;
             }
-            case 'whitespace-diff':
             case 'similar-text-finder': {
-              if (id === 'whitespace-diff') {
-                let a = document.getElementById('suggested-a').value;
-                let b = document.getElementById('suggested-b').value;
-                if (selected() === 'ignore-whitespace') { a = a.replace(/\s+/g, ''); b = b.replace(/\s+/g, ''); }
-                if (selected() === 'ignore-line-endings') { a = a.replace(/\r\n?/g, '\n'); b = b.replace(/\r\n?/g, '\n'); }
-                const left = a.split('\n'), right = b.split('\n');
-                const differences = [];
-                for (let i = 0; i < Math.max(left.length, right.length); i++) {
-                  if (left[i] !== right[i]) differences.push(`Line ${i + 1}: ${left[i] === undefined ? '(missing)' : JSON.stringify(left[i])} → ${right[i] === undefined ? '(missing)' : JSON.stringify(right[i])}`);
-                }
-                result = differences.length ? differences.join('\n') : 'No differences after applying the selected comparison.';
-              } else {
-                const lines = text.split(/\r?\n/).filter(Boolean);
-                const duplicates = lines.filter((v,i)=>lines.indexOf(v)!==i);
-                const unique = [...new Set(lines)];
-                const similar = [];
-                for (let i = 0; i < unique.length; i++) for (let j = i + 1; j < unique.length; j++) {
-                  const longest = Math.max(unique[i].length, unique[j].length);
-                  if (!longest) continue;
-                  const score = 1 - levenshtein(unique[i].toLowerCase(), unique[j].toLowerCase()) / longest;
-                  if (score >= 0.6 && unique[i].toLowerCase() !== unique[j].toLowerCase()) similar.push(`${(score * 100).toFixed(0)}% similar: ${unique[i]} ↔ ${unique[j]}`);
-                }
-                result = `Duplicate lines:\n${[...new Set(duplicates)].join('\n') || '(none)'}\n\nSimilar pairs (≥60%):\n${similar.join('\n') || '(none)'}`;
+              const lines = text.split(/\r?\n/).filter(Boolean);
+              const duplicates = lines.filter((v,i)=>lines.indexOf(v)!==i);
+              const unique = [...new Set(lines)];
+              const similar = [];
+              for (let i = 0; i < unique.length; i++) for (let j = i + 1; j < unique.length; j++) {
+                const longest = Math.max(unique[i].length, unique[j].length);
+                if (!longest) continue;
+                const score = 1 - levenshtein(unique[i].toLowerCase(), unique[j].toLowerCase()) / longest;
+                if (score >= 0.6 && unique[i].toLowerCase() !== unique[j].toLowerCase()) similar.push(`${(score * 100).toFixed(0)}% similar: ${unique[i]} ↔ ${unique[j]}`);
               }
-              break;
-            }
-            case 'naming-convention-converter': {
-              const words = text.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[^A-Za-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
-              const lower = words.map(w=>w.toLowerCase());
-              const pascal = lower.map(w=>w[0]?.toUpperCase()+w.slice(1)).join('');
-              const maps = { camel: pascal ? pascal[0].toLowerCase()+pascal.slice(1) : '', pascal, snake: lower.join('_'), kebab: lower.join('-'), constant: lower.join('_').toUpperCase() };
-              result = maps[selected()] ?? Object.entries(maps).map(([k,v])=>`${k}: ${v}`).join('\n');
-              break;
-            }
-            case 'word-readability-analyzer': {
-              const words = text.match(/\b[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*\b/gu) || [];
-              const sentences = text.split(/[.!?]+/).filter(s=>s.trim());
-              const freq = {};
-              words.forEach(w=>{ const k=w.toLowerCase(); freq[k]=(freq[k]||0)+1; });
-              const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,20);
-              const avg = sentences.length ? words.length/sentences.length : 0;
-              const syllables = word => Math.max(1, (word.toLowerCase().match(/[aeiouy]+/g) || []).length - (word.toLowerCase().endsWith('e') ? 1 : 0));
-              const avgSyllables = words.length ? words.reduce((sum, word) => sum + syllables(word), 0) / words.length : 0;
-              const flesch = avg && words.length ? 206.835 - 1.015 * avg - 84.6 * avgSyllables : null;
-              result = `Words: ${words.length}\nSentences: ${sentences.length}\nAverage words/sentence: ${avg.toFixed(2)}\nApproximate Flesch Reading Ease: ${flesch === null ? 'n/a' : flesch.toFixed(1)} (English estimate)\n\nMost frequent words:\n${sorted.map(([w,c])=>`${w}: ${c}`).join('\n') || '(none)'}`;
+              result = `Duplicate lines:\n${[...new Set(duplicates)].join('\n') || '(none)'}\n\nSimilar pairs (≥60%):\n${similar.join('\n') || '(none)'}`;
               break;
             }
             case 'template-placeholder-generator': {
               const values = JSON.parse(extra());
               result = text.replace(/{{\s*([\w.-]+)\s*}}/g, (_,key) => key.split('.').reduce((v,k)=>v?.[k],'') ?? values[key] ?? '');
-              break;
-            }
-            case 'iso8601-inspector': {
-              const date = new Date(text);
-              if (Number.isNaN(date.getTime())) throw new Error('Enter a valid ISO 8601 date.');
-              result = `ISO: ${date.toISOString()}\nUTC: ${date.toUTCString()}\nUnix seconds: ${Math.floor(date.getTime()/1000)}\nUnix ms: ${date.getTime()}\nLocal: ${date.toString()}`;
               break;
             }
             case 'date-duration-calculator': {
@@ -5849,41 +5750,6 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
               if (!Number.isInteger(year)) throw new Error('Enter a year.');
               const leap = year%400===0 || (year%4===0 && year%100!==0);
               result = `${year} is ${leap?'a leap year':'not a leap year'}; February has ${leap?29:28} days.`;
-              break;
-            }
-            case 'unix-permission-visualizer': {
-              if (selected() === 'symbolic-to-octal') {
-                const clean = text.trim().replace(/^[dl-]/,'');
-                if (!/^[r-][w-][x-][r-][w-][x-][r-][w-][x-]$/.test(clean)) throw new Error('Enter nine symbolic characters such as rwxr-xr-x.');
-                const parse = c => (c.includes('r')?4:0)+(c.includes('w')?2:0)+(c.includes('x')?1:0);
-                const chunks = text.trim().slice(-9).match(/.{3}/g)||[];
-                result = `${chunks.map(parse).join('')}`;
-              } else if (selected() === 'umask') {
-                const raw = text.trim();
-                if (!/^[0-7]{3,4}$/.test(raw)) throw new Error('Enter a three- or four-digit octal umask, such as 022.');
-                const mask = parseInt(raw, 8);
-                const fileMode = 0o666 & ~mask;
-                const directoryMode = 0o777 & ~mask;
-                const symbolic = value => [6,3,0].map(shift => {
-                  const digit = (value >> shift) & 7;
-                  return `${digit&4?'r':'-'}${digit&2?'w':'-'}${digit&1?'x':'-'}`;
-                }).join('');
-                result = `Umask: ${raw}\nNew file permissions: ${fileMode.toString(8).padStart(3,'0')} (${symbolic(fileMode)})\nNew directory permissions: ${directoryMode.toString(8).padStart(3,'0')} (${symbolic(directoryMode)})`;
-              } else {
-                const octal = parseInt(text.trim(),8);
-                if (!/^[0-7]{3,4}$/.test(text.trim()) || !Number.isInteger(octal) || octal>777) throw new Error('Enter a permission mode from 000 to 777.');
-                const chars = n => `${n&4?'r':'-'}${n&2?'w':'-'}${n&1?'x':'-'}`;
-                result = `${chars(octal>>6)}${chars((octal>>3)&7)}${chars(octal&7)}`;
-              }
-              break;
-            }
-            case 'data-size-calculator':
-            case 'byte-unit-converter': {
-              const value = Number(text);
-              if (!Number.isFinite(value) || value < 0) throw new Error('Enter a non-negative numeric size.');
-              const scales = { B:1, KB:1000, KiB:1024, MB:1000**2, MiB:1024**2, GB:1000**3, GiB:1024**3 };
-              const bytes = value * (scales[selected()] || 1);
-              result = `${value} ${selected()} = ${bytes.toLocaleString()} bytes\n\nDecimal units:\n${(bytes/1000).toFixed(6)} kB\n${(bytes/1000**2).toFixed(6)} MB\n${(bytes/1000**3).toFixed(9)} GB\n\nBinary units:\n${(bytes/1024).toFixed(6)} KiB\n${(bytes/1024**2).toFixed(6)} MiB\n${(bytes/1024**3).toFixed(9)} GiB`;
               break;
             }
             case 'test-data-generator': {

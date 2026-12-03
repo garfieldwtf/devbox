@@ -1,12 +1,12 @@
 # DevBox
 
-DevBox is a lightweight, browser-based collection of developer and IT utilities. It provides 162 tools across cryptography, data conversion, web/network troubleshooting, formatting, text generation, calculations, DevOps, and local file inspection.
+DevBox is a lightweight, browser-based collection of developer and IT utilities. It provides 148 tools across cryptography, data conversion, web/network troubleshooting, formatting, text generation, calculations, DevOps, and local file inspection.
 
 The application runs in the browser with no backend, build step, or package installation. The page structure and styles are in `index.html`; tool implementations are in `app.js`.
 
 ## Features
 
-- 162 focused utilities with search and category navigation
+- 148 focused utilities with search and category navigation
 - Dark and light themes
 - Favorites and recently used tools persisted in browser `localStorage`
 - Responsive sidebar for desktop and mobile layouts
@@ -18,6 +18,7 @@ The application runs in the browser with no backend, build step, or package inst
 - SemVer 2.0 prerelease/build comparison, searchable TCP/UDP port reference, and configurable Lorem Ipsum output
 - Searchable HTTP status directory covering informational, success, redirect, client-error, and server-error codes
 - Bits-and-bytes conversion across decimal SI and binary IEC units, plus mass, area, volume, speed, time, and pressure converters
+- Consolidated overlapping workflows for Base64/Base64URL, JSON CSV/TSV, cron schedules, CIDR calculations, permissions/umask, markup formatting/minification, and text analysis
 - Local browser execution for data and files (file processing is limited to 128 MiB per run)
 - Tailwind CSS loaded from a CDN
 
