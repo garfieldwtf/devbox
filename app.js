@@ -214,7 +214,7 @@
       { id: 'case-converter', name: 'Case Converter', category: 'Converters', icon: 'Aa', desc: 'Convert text to camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, and Title Case.', kw: ['camel', 'snake', 'kebab', 'pascal', 'case'], render: renderCaseConverter },
       { id: 'epoch-converter', name: 'Unix Timestamp Converter', category: 'Converters', icon: '⏱️', desc: 'Convert Unix timestamps (seconds or ms) to ISO, UTC, and local dates.', kw: ['epoch', 'unix', 'timestamp', 'date'], render: renderEpochConverter },
       { id: 'roman-numeral', name: 'Roman Numeral Converter', category: 'Converters', icon: '🏛️', desc: 'Convert integers (1–3999) to Roman numerals and Roman numerals back to decimal.', kw: ['roman', 'numeral', 'number'], render: renderRomanNumeral },
-      { id: 'byte-unit-converter', name: 'Byte & Data Unit Converter', category: 'Converters', icon: '💾', desc: 'Convert between B, KB, MB, GB, TB (decimal 1000 and binary 1024).', kw: ['bytes', 'kb', 'mb', 'gb', 'storage', 'memory'], render: renderByteUnitConverter },
+      { id: 'byte-unit-converter', name: 'Bits & Bytes Converter', category: 'Converters', icon: '💾', desc: 'Convert bits and bytes across decimal SI and binary IEC units with clear source and target selectors.', kw: ['bits', 'bytes', 'kb', 'mb', 'gb', 'kib', 'mib', 'storage', 'memory'], render: renderByteUnitConverter },
       { id: 'css-unit-converter', name: 'CSS PX / REM / EM Converter', category: 'Converters', icon: '📏', desc: 'Convert pixel dimensions to rem and em based on a configurable root font size.', kw: ['css', 'px', 'rem', 'em', 'font'], render: renderCssUnitConverter },
       { id: 'ascii-converter', name: 'ASCII & Unicode Code Points', category: 'Converters', icon: '🔣', desc: 'Inspect characters, decimal/hex ASCII codes, and U+ Unicode code points.', kw: ['ascii', 'unicode', 'codepoint', 'char'], render: renderAsciiConverter },
       { id: 'base32-converter', name: 'Base32 Encoder / Decoder', category: 'Converters', icon: '32', desc: 'Encode and decode UTF-8 strings using RFC 4648 Base32.', kw: ['base32', 'encode', 'decode', 'rfc4648'], render: renderBase32Converter },
@@ -225,6 +225,12 @@
       { id: 'temperature-converter', name: 'Temperature Converter', category: 'Converters', icon: '🌡️', desc: 'Convert temperatures across Celsius (°C), Fahrenheit (°F), and Kelvin (K).', kw: ['temperature', 'celsius', 'fahrenheit', 'kelvin'], render: renderTemperatureConverter },
       { id: 'angle-converter', name: 'Angle Unit Converter', category: 'Converters', icon: '📐', desc: 'Convert angles between Degrees, Radians, and Gradians.', kw: ['angle', 'degrees', 'radians', 'gradians'], render: renderAngleConverter },
       { id: 'length-converter', name: 'Length Unit Converter', category: 'Converters', icon: '📏', desc: 'Convert lengths across m, km, cm, feet, and miles.', kw: ['length', 'meters', 'kilometers', 'feet', 'miles', 'inches'], render: renderLengthConverter },
+      { id: 'mass-converter', name: 'Mass & Weight Converter', category: 'Converters', icon: '⚖️', desc: 'Convert metric and common US/UK mass units, including mg, g, kg, tonnes, ounces, and pounds.', kw: ['mass', 'weight', 'kg', 'pounds', 'ounces', 'tonnes'], render: renderMassConverter },
+      { id: 'area-converter', name: 'Area Unit Converter', category: 'Converters', icon: '🗺️', desc: 'Convert metric and imperial areas, including square units, hectares, acres, and square miles.', kw: ['area', 'square', 'hectare', 'acre', 'm²', 'ft²'], render: renderAreaConverter },
+      { id: 'volume-converter', name: 'Volume Unit Converter', category: 'Converters', icon: '🧪', desc: 'Convert metric and US/UK volume units, including liters, milliliters, cups, pints, and gallons.', kw: ['volume', 'liters', 'gallons', 'cups', 'pints', 'fluid ounces'], render: renderVolumeConverter },
+      { id: 'speed-converter', name: 'Speed Unit Converter', category: 'Converters', icon: '🚗', desc: 'Convert speed between meters per second, kilometers per hour, miles per hour, knots, and feet per second.', kw: ['speed', 'velocity', 'mph', 'km/h', 'knots'], render: renderSpeedConverter },
+      { id: 'time-unit-converter', name: 'Time Unit Converter', category: 'Converters', icon: '⌛', desc: 'Convert durations from nanoseconds and milliseconds through seconds, minutes, hours, days, and weeks.', kw: ['time', 'duration', 'seconds', 'minutes', 'hours', 'days'], render: renderTimeUnitConverter },
+      { id: 'pressure-converter', name: 'Pressure Unit Converter', category: 'Converters', icon: '🌬️', desc: 'Convert pressure between pascals, kilopascals, bar, atmospheres, torr, and psi.', kw: ['pressure', 'pascal', 'bar', 'atm', 'torr', 'psi'], render: renderPressureConverter },
 
       // Web & Network
       { id: 'url-encoder', name: 'URL Encoder / Decoder', category: 'Web & Network', icon: '🔗', desc: 'Percent-encode and decode URI components safely.', kw: ['url', 'uri', 'encode', 'decode'], render: renderUrlEncoder },
@@ -1243,40 +1249,283 @@
     }
 
     function renderByteUnitConverter(mount) {
+      const units = [
+        { id: 'bit', label: 'bit (b)', factor: 1, group: 'bits' },
+        { id: 'kbit', label: 'kilobit (kbit)', factor: 1e3, group: 'bits' },
+        { id: 'Mbit', label: 'megabit (Mbit)', factor: 1e6, group: 'bits' },
+        { id: 'Gbit', label: 'gigabit (Gbit)', factor: 1e9, group: 'bits' },
+        { id: 'Tbit', label: 'terabit (Tbit)', factor: 1e12, group: 'bits' },
+        { id: 'Kibit', label: 'kibibit (Kibit)', factor: 1024, group: 'bits' },
+        { id: 'Mibit', label: 'mebibit (Mibit)', factor: 1024 ** 2, group: 'bits' },
+        { id: 'Gibit', label: 'gibibit (Gibit)', factor: 1024 ** 3, group: 'bits' },
+        { id: 'Tibit', label: 'tebibit (Tibit)', factor: 1024 ** 4, group: 'bits' },
+        { id: 'B', label: 'byte (B)', factor: 8, group: 'bytes' },
+        { id: 'kB', label: 'kilobyte (kB)', factor: 8e3, group: 'bytes' },
+        { id: 'MB', label: 'megabyte (MB)', factor: 8e6, group: 'bytes' },
+        { id: 'GB', label: 'gigabyte (GB)', factor: 8e9, group: 'bytes' },
+        { id: 'TB', label: 'terabyte (TB)', factor: 8e12, group: 'bytes' },
+        { id: 'KiB', label: 'kibibyte (KiB)', factor: 8 * 1024, group: 'bytes' },
+        { id: 'MiB', label: 'mebibyte (MiB)', factor: 8 * 1024 ** 2, group: 'bytes' },
+        { id: 'GiB', label: 'gibibyte (GiB)', factor: 8 * 1024 ** 3, group: 'bytes' },
+        { id: 'TiB', label: 'tebibyte (TiB)', factor: 8 * 1024 ** 4, group: 'bytes' }
+      ];
       mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input id="bu-val" type="number" step="any" value="1" class="ui-input" style="max-width:180px;">
-            <select id="bu-unit" class="ui-select" style="max-width:140px;">
-              <option value="0">Bytes (B)</option>
-              <option value="1">KB</option>
-              <option value="2" selected>MB</option>
-              <option value="3">GB</option>
-              <option value="4">TB</option>
-            </select>
-            <select id="bu-mode" class="ui-select" style="max-width:200px;">
-              <option value="1024" selected>Binary (1024 — KiB/MiB)</option>
-              <option value="1000">Decimal (1000 — SI)</option>
-            </select>
+        <div class="tool-panel" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="grid-4">
+            <div>${fieldLabel('Amount')}<input id="bu-val" type="number" min="0" step="any" value="1" class="ui-input"></div>
+            <div>${fieldLabel('Show Units')}<select id="bu-group" class="ui-select"><option value="all">Bits and bytes</option><option value="bytes">Bytes only</option><option value="bits">Bits only</option></select></div>
+            <div>${fieldLabel('From')}<select id="bu-from" class="ui-select"></select></div>
+            <div>${fieldLabel('To')}<select id="bu-to" class="ui-select"></select></div>
           </div>
-          <div id="bu-out" class="grid-3"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="bu-swap" class="btn-sec" type="button">Swap units</button>
+            <button id="bu-copy" class="btn-sec" type="button">Copy result</button>
+          </div>
+          <div id="bu-result" role="status" aria-live="polite" style="font-size:18px;font-weight:700;"></div>
+          <div id="bu-error" role="alert" style="color:#ef4444;font-size:13px;"></div>
+          <div><div style="font-size:12px;font-weight:700;opacity:0.7;margin-bottom:8px;">Equivalent values</div><div id="bu-out" class="grid-3"></div></div>
+          <div style="font-size:12px;opacity:0.65;">SI prefixes use powers of 1000 (kB, MB); IEC prefixes use powers of 1024 (KiB, MiB). One byte equals exactly 8 bits.</div>
         </div>
       `;
-      const names = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-      function calc() {
-        const v = Number(document.getElementById('bu-val').value) || 0;
-        const idx = Number(document.getElementById('bu-unit').value);
-        const base = Number(document.getElementById('bu-mode').value);
-        const bytes = v * Math.pow(base, idx);
-        document.getElementById('bu-out').innerHTML = names.map((nm, i) => `
+      const amountInput = document.getElementById('bu-val');
+      const groupSelect = document.getElementById('bu-group');
+      const fromSelect = document.getElementById('bu-from');
+      const toSelect = document.getElementById('bu-to');
+      const result = document.getElementById('bu-result');
+      const error = document.getElementById('bu-error');
+      const output = document.getElementById('bu-out');
+      const format = value => new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 }).format(value);
+
+      function visibleUnits() {
+        return groupSelect.value === 'all' ? units : units.filter(unit => unit.group === groupSelect.value);
+      }
+
+      function refreshUnitOptions() {
+        const available = visibleUnits();
+        const options = available.map(unit => `<option value="${unit.id}">${escapeHtml(unit.label)}</option>`).join('');
+        const previousFrom = fromSelect.value;
+        const previousTo = toSelect.value;
+        fromSelect.innerHTML = options;
+        toSelect.innerHTML = options;
+        fromSelect.value = available.some(unit => unit.id === previousFrom)
+          ? previousFrom
+          : (groupSelect.value === 'bits' ? 'bit' : 'B');
+        toSelect.value = available.some(unit => unit.id === previousTo)
+          ? previousTo
+          : (groupSelect.value === 'bits' ? 'kbit' : 'kB');
+      }
+
+      function calculate() {
+        const raw = amountInput.value.trim();
+        const amount = Number(raw);
+        const source = units.find(unit => unit.id === fromSelect.value);
+        const target = units.find(unit => unit.id === toSelect.value);
+        error.textContent = '';
+        output.innerHTML = '';
+        if (!raw || !Number.isFinite(amount) || amount < 0) {
+          result.textContent = 'Enter a finite, non-negative amount.';
+          error.textContent = 'Storage sizes cannot be negative.';
+          return;
+        }
+        const bits = amount * source.factor;
+        const converted = bits / target.factor;
+        if (!Number.isFinite(bits) || !Number.isFinite(converted)) {
+          result.textContent = 'The value is too large to convert.';
+          error.textContent = 'Enter a smaller amount.';
+          return;
+        }
+        result.textContent = `${format(amount)} ${source.id} = ${format(converted)} ${target.id}`;
+        output.innerHTML = visibleUnits().map(unit => `
           <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">
-            <div style="font-size:11px;opacity:0.6;">${nm}</div>
-            <div style="font-family:monospace;font-size:13.5px;margin-top:3px;">${(bytes / Math.pow(base, i)).toLocaleString(undefined, { maximumFractionDigits: 6 })}</div>
+            <div style="font-size:11px;opacity:0.7;">${escapeHtml(unit.label)}</div>
+            <div style="font-family:monospace;font-size:13px;margin-top:3px;">${format(bits / unit.factor)}</div>
           </div>
         `).join('');
       }
-      ['bu-val', 'bu-unit', 'bu-mode'].forEach(id => document.getElementById(id).addEventListener('input', calc));
-      calc();
+
+      groupSelect.addEventListener('change', () => { refreshUnitOptions(); calculate(); });
+      amountInput.addEventListener('input', calculate);
+      [fromSelect, toSelect].forEach(element => element.addEventListener('change', calculate));
+      document.getElementById('bu-swap').addEventListener('click', () => {
+        const previousFrom = fromSelect.value;
+        fromSelect.value = toSelect.value;
+        toSelect.value = previousFrom;
+        calculate();
+      });
+      document.getElementById('bu-copy').addEventListener('click', () => copyText(result.textContent, 'Conversion copied'));
+      refreshUnitOptions();
+      calculate();
+    }
+
+    function renderScaledUnitConverter(mount, config) {
+      const units = config.units;
+      mount.innerHTML = `
+        <div class="tool-panel" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="grid-3">
+            <div>${fieldLabel('Amount')}<input id="suc-amount" type="number" ${config.allowNegative ? '' : 'min="0"'} step="any" value="${config.initialAmount || 1}" class="ui-input"></div>
+            <div>${fieldLabel('From')}<select id="suc-from" class="ui-select">${units.map(unit => `<option value="${unit.id}">${escapeHtml(unit.label)}</option>`).join('')}</select></div>
+            <div>${fieldLabel('To')}<select id="suc-to" class="ui-select">${units.map(unit => `<option value="${unit.id}">${escapeHtml(unit.label)}</option>`).join('')}</select></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="suc-swap" class="btn-sec" type="button">Swap units</button>
+            <button id="suc-copy" class="btn-sec" type="button">Copy result</button>
+          </div>
+          <div id="suc-result" role="status" aria-live="polite" style="font-size:18px;font-weight:700;"></div>
+          <div id="suc-error" role="alert" style="color:#ef4444;font-size:13px;"></div>
+          <div><div style="font-size:12px;font-weight:700;opacity:0.7;margin-bottom:8px;">Equivalent values</div><div id="suc-out" class="grid-3"></div></div>
+        </div>
+      `;
+      const amountInput = document.getElementById('suc-amount');
+      const fromSelect = document.getElementById('suc-from');
+      const toSelect = document.getElementById('suc-to');
+      const result = document.getElementById('suc-result');
+      const error = document.getElementById('suc-error');
+      const output = document.getElementById('suc-out');
+      const format = value => new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 }).format(value);
+      fromSelect.value = config.initialFrom || units[0].id;
+      toSelect.value = config.initialTo || units[1].id;
+
+      function calculate() {
+        const raw = amountInput.value.trim();
+        const amount = Number(raw);
+        const source = units.find(unit => unit.id === fromSelect.value);
+        const target = units.find(unit => unit.id === toSelect.value);
+        error.textContent = '';
+        output.innerHTML = '';
+        if (!raw || !Number.isFinite(amount) || (!config.allowNegative && amount < 0)) {
+          result.textContent = 'Enter a valid amount.';
+          error.textContent = config.allowNegative ? 'Enter a finite number.' : 'Enter a finite, non-negative amount.';
+          return;
+        }
+        const baseValue = amount * source.factor;
+        const converted = baseValue / target.factor;
+        if (!Number.isFinite(baseValue) || !Number.isFinite(converted)) {
+          result.textContent = 'The value is too large to convert.';
+          error.textContent = 'Enter a smaller amount.';
+          return;
+        }
+        result.textContent = `${format(amount)} ${source.id} = ${format(converted)} ${target.id}`;
+        output.innerHTML = units.map(unit => `
+          <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">
+            <div style="font-size:11px;opacity:0.7;">${escapeHtml(unit.label)}</div>
+            <div style="font-family:monospace;font-size:13px;margin-top:3px;">${format(baseValue / unit.factor)}</div>
+          </div>
+        `).join('');
+      }
+
+      amountInput.addEventListener('input', calculate);
+      [fromSelect, toSelect].forEach(element => element.addEventListener('change', calculate));
+      document.getElementById('suc-swap').addEventListener('click', () => {
+        const previousFrom = fromSelect.value;
+        fromSelect.value = toSelect.value;
+        toSelect.value = previousFrom;
+        calculate();
+      });
+      document.getElementById('suc-copy').addEventListener('click', () => copyText(result.textContent, 'Conversion copied'));
+      calculate();
+    }
+
+    function renderMassConverter(mount) {
+      renderScaledUnitConverter(mount, {
+        units: [
+          { id: 'mg', label: 'Milligram (mg)', factor: 1e-6 },
+          { id: 'g', label: 'Gram (g)', factor: 1e-3 },
+          { id: 'kg', label: 'Kilogram (kg)', factor: 1 },
+          { id: 't', label: 'Metric tonne (t)', factor: 1000 },
+          { id: 'oz', label: 'Ounce (oz)', factor: 0.028349523125 },
+          { id: 'lb', label: 'Pound (lb)', factor: 0.45359237 },
+          { id: 'st', label: 'Stone (st)', factor: 6.35029318 },
+          { id: 'short ton', label: 'US short ton', factor: 907.18474 }
+        ],
+        initialFrom: 'kg',
+        initialTo: 'lb'
+      });
+    }
+
+    function renderAreaConverter(mount) {
+      renderScaledUnitConverter(mount, {
+        units: [
+          { id: 'mm²', label: 'Square millimeter (mm²)', factor: 1e-6 },
+          { id: 'cm²', label: 'Square centimeter (cm²)', factor: 1e-4 },
+          { id: 'm²', label: 'Square meter (m²)', factor: 1 },
+          { id: 'ha', label: 'Hectare (ha)', factor: 10000 },
+          { id: 'km²', label: 'Square kilometer (km²)', factor: 1e6 },
+          { id: 'in²', label: 'Square inch (in²)', factor: 0.00064516 },
+          { id: 'ft²', label: 'Square foot (ft²)', factor: 0.09290304 },
+          { id: 'acre', label: 'Acre (ac)', factor: 4046.8564224 },
+          { id: 'mi²', label: 'Square mile (mi²)', factor: 2589988.110336 }
+        ],
+        initialFrom: 'm²',
+        initialTo: 'ft²'
+      });
+    }
+
+    function renderVolumeConverter(mount) {
+      renderScaledUnitConverter(mount, {
+        units: [
+          { id: 'mL', label: 'Milliliter (mL)', factor: 0.001 },
+          { id: 'L', label: 'Liter (L)', factor: 1 },
+          { id: 'm³', label: 'Cubic meter (m³)', factor: 1000 },
+          { id: 'tsp US', label: 'US teaspoon', factor: 0.00492892159375 },
+          { id: 'tbsp US', label: 'US tablespoon', factor: 0.01478676478125 },
+          { id: 'fl oz US', label: 'US fluid ounce', factor: 0.0295735295625 },
+          { id: 'cup US', label: 'US cup', factor: 0.2365882365 },
+          { id: 'pt US', label: 'US pint', factor: 0.473176473 },
+          { id: 'gal US', label: 'US gallon', factor: 3.785411784 },
+          { id: 'gal UK', label: 'Imperial gallon', factor: 4.54609 }
+        ],
+        initialFrom: 'L',
+        initialTo: 'gal US'
+      });
+    }
+
+    function renderSpeedConverter(mount) {
+      renderScaledUnitConverter(mount, {
+        units: [
+          { id: 'm/s', label: 'Meters per second (m/s)', factor: 1 },
+          { id: 'km/h', label: 'Kilometers per hour (km/h)', factor: 1 / 3.6 },
+          { id: 'mph', label: 'Miles per hour (mph)', factor: 0.44704 },
+          { id: 'kn', label: 'Knot (kn)', factor: 0.5144444444444445 },
+          { id: 'ft/s', label: 'Feet per second (ft/s)', factor: 0.3048 }
+        ],
+        initialFrom: 'km/h',
+        initialTo: 'mph'
+      });
+    }
+
+    function renderTimeUnitConverter(mount) {
+      renderScaledUnitConverter(mount, {
+        units: [
+          { id: 'ns', label: 'Nanosecond (ns)', factor: 1e-9 },
+          { id: 'µs', label: 'Microsecond (µs)', factor: 1e-6 },
+          { id: 'ms', label: 'Millisecond (ms)', factor: 1e-3 },
+          { id: 's', label: 'Second (s)', factor: 1 },
+          { id: 'min', label: 'Minute (min)', factor: 60 },
+          { id: 'h', label: 'Hour (h)', factor: 3600 },
+          { id: 'd', label: 'Day (d)', factor: 86400 },
+          { id: 'wk', label: 'Week (wk)', factor: 604800 }
+        ],
+        initialFrom: 'h',
+        initialTo: 'min',
+        allowNegative: true
+      });
+    }
+
+    function renderPressureConverter(mount) {
+      renderScaledUnitConverter(mount, {
+        units: [
+          { id: 'Pa', label: 'Pascal (Pa)', factor: 1 },
+          { id: 'kPa', label: 'Kilopascal (kPa)', factor: 1000 },
+          { id: 'MPa', label: 'Megapascal (MPa)', factor: 1e6 },
+          { id: 'bar', label: 'Bar', factor: 100000 },
+          { id: 'mbar', label: 'Millibar (mbar)', factor: 100 },
+          { id: 'atm', label: 'Standard atmosphere (atm)', factor: 101325 },
+          { id: 'torr', label: 'Torr (mmHg)', factor: 101325 / 760 },
+          { id: 'psi', label: 'Pound per square inch (psi)', factor: 6894.757293168 }
+        ],
+        initialFrom: 'bar',
+        initialTo: 'psi'
+      });
     }
 
     function renderUrlEncoder(mount) {
