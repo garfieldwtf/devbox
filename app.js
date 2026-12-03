@@ -286,7 +286,7 @@
       { id: 'base64-file-inspector', name: 'Data URL & File Base64', category: 'Math & Calculators', icon: '📎', desc: 'Pick any local file to inspect its MIME type, size, and Data URL.', kw: ['file', 'base64', 'data url', 'mime'], render: renderFileBase64 },
       { id: 'http-status-lookup', name: 'HTTP Status Code Reference', category: 'Math & Calculators', icon: '🚦', desc: 'Search and filter standard HTTP status codes (2xx–5xx) and meanings.', kw: ['http', 'status', '200', '404', '500', 'codes'], render: renderHttpStatusLookup },
       { id: 'ports-reference', name: 'Common TCP/UDP Ports', category: 'Math & Calculators', icon: '🔌', desc: 'Quick reference for standard network ports (21, 22, 53, 80, 443, 3306, 5432, 6379, 8080).', kw: ['ports', 'tcp', 'udp', 'ssh', 'http', 'postgres'], render: renderPortsReference },
-      { id: 'semver-comparator', name: 'SemVer Parser & Comparator', category: 'Math & Calculators', icon: '🏷️', desc: 'Compare two semantic versions (major.minor.patch).', kw: ['semver', 'version', 'major', 'minor', 'patch'], render: renderSemverComparator },
+      { id: 'semver-comparator', name: 'SemVer Parser & Comparator', category: 'Math & Calculators', icon: '🏷️', desc: 'Validate SemVer 2.0 versions and compare prerelease precedence, build metadata, and core versions.', kw: ['semver', 'version', 'prerelease', 'build metadata', 'major', 'minor', 'patch'], render: renderSemverComparator },
       { id: 'timezone-diff', name: 'UTC Time Zone Converter', category: 'Math & Calculators', icon: '🌍', desc: 'Convert a UTC date/time into any supported IANA timezone.', kw: ['timezone', 'utc', 'time', 'offset', 'iana'], render: renderTimezoneConverter },
       { id: 'bandwidth-time', name: 'Transfer Time Calculator', category: 'Math & Calculators', icon: '🚀', desc: 'Estimate file transfer duration from GB size and network throughput (Mbps).', kw: ['bandwidth', 'transfer', 'mbps', 'gbps', 'download'], render: renderBandwidthCalc },
       { id: 'uuid-inspector', name: 'UUID Version & Variant Inspector', category: 'Math & Calculators', icon: '🔬', desc: 'Inspect a UUID string to check format validity, version nibble, and variant bits.', kw: ['uuid', 'inspect', 'version', 'variant'], render: renderUuidInspector },
@@ -354,7 +354,7 @@
       { id: 'kubernetes-yaml-linter', name: 'Kubernetes YAML Linter', category: 'Formatting & Code', icon: '☸', desc: 'Check basic Kubernetes YAML shape, apiVersion, kind, metadata, and spec.', kw: ['kubernetes', 'yaml', 'linter'], render: renderSuggestedTool },
       { id: 'systemd-unit-parser', name: 'Systemd Unit Parser', category: 'Formatting & Code', icon: '⚙️', desc: 'Parse systemd INI-style unit sections and directives.', kw: ['systemd', 'unit', 'service'], render: renderSuggestedTool },
       { id: 'log-timestamp-normalizer', name: 'Log Timestamp Normalizer', category: 'Converters', icon: '📝', desc: 'Normalize timestamps in log lines to ISO 8601 or Unix milliseconds.', kw: ['logs', 'timestamp', 'normalize'], render: renderSuggestedTool },
-      { id: 'devops-cheatsheet', name: 'Systemd / Cron / Ansible Cheatsheet', category: 'Formatting & Code', icon: '📖', desc: 'Reference common systemd, cron, and Ansible commands.', kw: ['systemd', 'cron', 'ansible', 'cheatsheet'], render: renderSuggestedTool },
+      { id: 'devops-cheatsheet', name: 'DevOps Command Cheatsheet', category: 'Formatting & Code', icon: '📖', desc: 'Search and copy common systemd, cron, Docker, Kubernetes, and Ansible commands.', kw: ['systemd', 'cron', 'docker', 'kubectl', 'ansible', 'cheatsheet'], render: renderDevopsCheatsheet },
       { id: 'shell-command-escape', name: 'Shell Command Escape Tool', category: 'Converters', icon: '$', desc: 'Quote arguments safely for POSIX shell and display shell-safe text.', kw: ['shell', 'escape', 'bash', 'quote'], render: renderSuggestedTool },
       { id: 'nginx-apache-parser', name: 'Nginx / Apache Config Parser', category: 'Formatting & Code', icon: '🌐', desc: 'Inspect common server directives, redirects, and virtual-host blocks.', kw: ['nginx', 'apache', 'config', 'redirect'], render: renderSuggestedTool },
       { id: 'terraform-variable-formatter', name: 'Terraform Variable Formatter', category: 'Formatting & Code', icon: 'T', desc: 'Format Terraform variable declarations and convert JSON variable values.', kw: ['terraform', 'tfvars', 'variables'], render: renderSuggestedTool },
@@ -1581,36 +1581,240 @@
       run();
     }
 
+    const CRON_FIELDS = [
+      { label: 'Minute', min: 0, max: 59 },
+      { label: 'Hour', min: 0, max: 23 },
+      { label: 'Day of month', min: 1, max: 31 },
+      { label: 'Month', min: 1, max: 12, names: { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 } },
+      { label: 'Day of week', min: 0, max: 7, names: { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 } }
+    ];
+
+    function parseCronExpression(expression) {
+      const source = expression.trim();
+      const aliases = {
+        '@yearly': '0 0 1 1 *',
+        '@annually': '0 0 1 1 *',
+        '@monthly': '0 0 1 * *',
+        '@weekly': '0 0 * * 0',
+        '@daily': '0 0 * * *',
+        '@midnight': '0 0 * * *',
+        '@hourly': '0 * * * *'
+      };
+      if (source.toLowerCase() === '@reboot') return { source, fields: null, allowed: null, reboot: true };
+      const expanded = aliases[source.toLowerCase()] || source;
+      const fields = expanded.split(/\s+/);
+      if (fields.length !== 5 || fields.some(field => !field)) {
+        throw new Error('Use five fields: minute hour day-of-month month day-of-week. Common aliases such as @daily are also supported.');
+      }
+      const allowed = fields.map((field, index) => {
+        const definition = CRON_FIELDS[index];
+        const values = new Set();
+        const parseValue = raw => {
+          const named = definition.names?.[raw.toUpperCase()];
+          if (named !== undefined) return named;
+          if (!/^\d+$/.test(raw)) throw new Error(`Invalid ${definition.label.toLowerCase()} value: ${raw || '(empty)'}.`);
+          const value = Number(raw);
+          if (value < definition.min || value > definition.max) {
+            throw new Error(`${definition.label} values must be between ${definition.min} and ${definition.max}.`);
+          }
+          return value;
+        };
+        for (const segment of field.split(',')) {
+          if (!segment) throw new Error(`Empty value in ${definition.label.toLowerCase()} list.`);
+          const stepParts = segment.split('/');
+          if (stepParts.length > 2) throw new Error(`Invalid step in ${definition.label.toLowerCase()}.`);
+          const step = stepParts.length === 2 ? Number(stepParts[1]) : 1;
+          if (!Number.isInteger(step) || step < 1) throw new Error(`Step for ${definition.label.toLowerCase()} must be a positive integer.`);
+          const rangePart = stepParts[0];
+          let start, end;
+          if (rangePart === '*') {
+            start = definition.min;
+            end = definition.max;
+          } else if (rangePart.includes('-')) {
+            const range = rangePart.split('-');
+            if (range.length !== 2) throw new Error(`Invalid range in ${definition.label.toLowerCase()}.`);
+            [start, end] = range.map(parseValue);
+          } else {
+            start = parseValue(rangePart);
+            end = stepParts.length === 2 ? definition.max : start;
+          }
+          if (start > end) throw new Error(`The ${definition.label.toLowerCase()} range must ascend.`);
+          for (let value = start; value <= end; value += step) {
+            values.add(index === 4 && value === 7 ? 0 : value);
+          }
+        }
+        return values;
+      });
+      return { source, fields, allowed, reboot: false };
+    }
+
+    function cronMatches(parsed, date) {
+      if (parsed.reboot) return false;
+      const parts = [date.getMinutes(), date.getHours(), date.getDate(), date.getMonth() + 1, date.getDay()];
+      const regularFieldsMatch = [0, 1, 3].every(index => parsed.allowed[index].has(parts[index]));
+      const dayOfMonthMatches = parsed.allowed[2].has(parts[2]);
+      const dayOfWeekMatches = parsed.allowed[4].has(parts[4]);
+      const dayOfMonthIsWildcard = parsed.fields[2].startsWith('*');
+      const dayOfWeekIsWildcard = parsed.fields[4].startsWith('*');
+      const calendarMatches = dayOfMonthIsWildcard || dayOfWeekIsWildcard
+        ? dayOfMonthMatches && dayOfWeekMatches
+        : dayOfMonthMatches || dayOfWeekMatches;
+      return regularFieldsMatch && calendarMatches;
+    }
+
+    function nextCronRuns(parsed, count = 5, from = new Date()) {
+      if (parsed.reboot) return [];
+      const cursor = new Date(from);
+      cursor.setSeconds(0, 0);
+      cursor.setMinutes(cursor.getMinutes() + 1);
+      const limit = cursor.getTime() + 366 * 86400000;
+      const runs = [];
+      while (cursor.getTime() <= limit && runs.length < count) {
+        if (cronMatches(parsed, cursor)) runs.push(new Date(cursor));
+        cursor.setMinutes(cursor.getMinutes() + 1);
+      }
+      return runs;
+    }
+
+    function describeCron(parsed) {
+      if (parsed.reboot) return 'Runs once when the cron daemon starts.';
+      const aliases = {
+        '@yearly': 'Runs at midnight on January 1 each year.',
+        '@annually': 'Runs at midnight on January 1 each year.',
+        '@monthly': 'Runs at midnight on the first day of each month.',
+        '@weekly': 'Runs at midnight every Sunday.',
+        '@daily': 'Runs at midnight every day.',
+        '@midnight': 'Runs at midnight every day.',
+        '@hourly': 'Runs at the start of every hour.'
+      };
+      if (aliases[parsed.source.toLowerCase()]) return aliases[parsed.source.toLowerCase()];
+      const [minute, hour, day, month, weekday] = parsed.fields;
+      if (minute === '*' && hour === '*' && day === '*' && month === '*' && weekday === '*') return 'Runs every minute.';
+      const everyMinutes = minute.match(/^\*\/(\d+)$/);
+      if (everyMinutes && hour === '*' && day === '*' && month === '*' && weekday === '*') {
+        return `Runs every ${everyMinutes[1]} minute${everyMinutes[1] === '1' ? '' : 's'}.`;
+      }
+      if (minute === '0' && hour === '*' && day === '*' && month === '*' && weekday === '*') return 'Runs at the start of every hour.';
+      if (/^\d+$/.test(minute) && /^\d+$/.test(hour) && day === '*' && month === '*' && weekday === '*') {
+        return `Runs daily at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')}.`;
+      }
+      if (/^\d+$/.test(minute) && /^\d+$/.test(hour) && day === '*' && month === '*' && /^(?:1-5|MON-FRI)$/i.test(weekday)) {
+        return `Runs weekdays at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')}.`;
+      }
+      if (/^\d+$/.test(minute) && /^\d+$/.test(hour) && day === '*' && month === '*' && parsed.allowed[4].size === 1) {
+        const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const dayName = weekdays[parsed.allowed[4].values().next().value];
+        return `Runs every ${dayName} at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')}.`;
+      }
+      if (/^\d+$/.test(minute) && /^\d+$/.test(hour) && /^\d+$/.test(day) && month === '*' && weekday === '*') {
+        return `Runs at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')} on day ${day} of every month.`;
+      }
+      return `Runs when minute ${minute}, hour ${hour}, day ${day}, month ${month}, and weekday ${weekday} match.`;
+    }
+
     function renderCrontabGenerator(mount) {
+      const presets = [
+        ['Every minute', '* * * * *'],
+        ['Every 5 minutes', '*/5 * * * *'],
+        ['Every 15 minutes', '*/15 * * * *'],
+        ['Hourly', '0 * * * *'],
+        ['Daily at midnight', '0 0 * * *'],
+        ['Daily at 09:00', '0 9 * * *'],
+        ['Weekdays at 09:00', '0 9 * * 1-5'],
+        ['Weekly on Sunday', '0 0 * * SUN'],
+        ['Monthly on the 1st', '0 0 1 * *']
+      ];
       mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button data-cron="*/5 * * * *" class="btn-sec cr-preset">Every 5m</button>
-            <button data-cron="0 * * * *" class="btn-sec cr-preset">Hourly</button>
-            <button data-cron="0 0 * * *" class="btn-sec cr-preset">Daily 00:00</button>
-            <button data-cron="0 8 * * 1-5" class="btn-sec cr-preset">Weekdays 08:00</button>
+        <div class="tool-panel" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            ${fieldLabel('Start from a preset')}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">${presets.map(([label, expression]) =>
+              `<button type="button" data-cron="${escapeHtml(expression)}" class="btn-sec cr-preset">${escapeHtml(label)}</button>`).join('')}</div>
           </div>
           <div>
             ${fieldLabel('Cron Expression')}
             <div style="display:flex;gap:8px;">
-              <input id="cr-in" type="text" value="*/5 * * * *" class="ui-input">
-              <button onclick="copyText(document.getElementById('cr-in').value, 'Cron copied')" class="btn-sec">Copy</button>
+              <input id="cr-in" type="text" value="*/5 * * * *" spellcheck="false" class="ui-input" aria-describedby="cr-help">
+              <button id="cr-copy-expression" type="button" class="btn-sec">Copy Expression</button>
+            </div>
+            <div id="cr-help" style="font-size:12px;opacity:.72;margin-top:5px;">Supports lists, ranges, steps, month/day names, and standard @ aliases.</div>
+          </div>
+          <div class="grid-3">
+            ${CRON_FIELDS.map((field, index) => `<div>${fieldLabel(`${field.label} (${field.min}–${field.max})`)}<input id="cr-field-${index}" type="text" class="ui-input" spellcheck="false"></div>`).join('')}
+          </div>
+          <div>
+            ${fieldLabel('Command to run (optional)')}
+            <input id="cr-command" type="text" value="/usr/local/bin/backup.sh >> /var/log/backup.log 2>&1" class="ui-input">
+          </div>
+          <div id="cr-desc" role="status" aria-live="polite" style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);"></div>
+          <div>
+            ${fieldLabel('Next scheduled times (browser local time)')}
+            <ol id="cr-next" style="margin:0;padding:0 0 0 24px;font-family:monospace;font-size:13px;line-height:1.8;"></ol>
+          </div>
+          <div>
+            ${fieldLabel('Crontab entry')}
+            <div style="display:flex;gap:8px;">
+              <textarea id="cr-entry" rows="2" readonly class="ui-textarea"></textarea>
+              <button id="cr-copy-entry" type="button" class="btn-sec">Copy Entry</button>
             </div>
           </div>
-          <div id="cr-desc" style="font-size:13px;color:#10b981;"></div>
         </div>
       `;
-      const inp = document.getElementById('cr-in');
-      const out = document.getElementById('cr-desc');
-      function desc() {
-        const p = inp.value.trim().split(/\s+/);
-        out.textContent = p.length === 5 ? `min=${p[0]} | hour=${p[1]} | dom=${p[2]} | month=${p[3]} | dow=${p[4]}` : 'Expected 5 fields';
+      const expressionInput = document.getElementById('cr-in');
+      const commandInput = document.getElementById('cr-command');
+      const fields = CRON_FIELDS.map((_, index) => document.getElementById(`cr-field-${index}`));
+      const status = document.getElementById('cr-desc');
+      const next = document.getElementById('cr-next');
+      const entry = document.getElementById('cr-entry');
+
+      function updateEntry() {
+        const command = commandInput.value.trim();
+        entry.value = command ? `${expressionInput.value.trim()} ${command}` : expressionInput.value.trim();
       }
-      document.querySelectorAll('.cr-preset').forEach(btn => {
-        btn.addEventListener('click', () => { inp.value = btn.dataset.cron; desc(); });
-      });
-      inp.addEventListener('input', desc);
-      desc();
+      function run() {
+        try {
+          const parsed = parseCronExpression(expressionInput.value);
+          status.style.color = '';
+          status.innerHTML = `<strong>${escapeHtml(describeCron(parsed))}</strong><div style="font-size:12px;opacity:.72;margin-top:4px;">Minute ${escapeHtml(parsed.fields?.[0] || '—')} · Hour ${escapeHtml(parsed.fields?.[1] || '—')} · Day ${escapeHtml(parsed.fields?.[2] || '—')} · Month ${escapeHtml(parsed.fields?.[3] || '—')} · Weekday ${escapeHtml(parsed.fields?.[4] || '—')}</div>`;
+          next.replaceChildren();
+          const runs = nextCronRuns(parsed);
+          for (const date of runs) {
+            const item = document.createElement('li');
+            item.textContent = date.toLocaleString();
+            next.appendChild(item);
+          }
+          if (!runs.length) next.textContent = parsed.reboot ? 'No time-based preview for @reboot.' : 'No run found in the next 366 days.';
+          updateEntry();
+        } catch (error) {
+          status.style.color = '#ef4444';
+          status.textContent = error.message;
+          next.replaceChildren();
+          entry.value = '';
+        }
+      }
+      function syncFieldsFromExpression() {
+        try {
+          const parsed = parseCronExpression(expressionInput.value);
+          fields.forEach((field, index) => { field.value = parsed.fields?.[index] || ''; });
+        } catch {
+          return;
+        }
+      }
+      expressionInput.addEventListener('input', () => { syncFieldsFromExpression(); run(); });
+      fields.forEach(field => field.addEventListener('input', () => {
+        expressionInput.value = fields.map(input => input.value.trim() || '*').join(' ');
+        run();
+      }));
+      commandInput.addEventListener('input', updateEntry);
+      document.querySelectorAll('.cr-preset').forEach(button => button.addEventListener('click', () => {
+        expressionInput.value = button.dataset.cron;
+        syncFieldsFromExpression();
+        run();
+      }));
+      document.getElementById('cr-copy-expression').addEventListener('click', () => copyText(expressionInput.value, 'Cron expression copied'));
+      document.getElementById('cr-copy-entry').addEventListener('click', () => copyText(entry.value, 'Crontab entry copied'));
+      syncFieldsFromExpression();
+      run();
     }
 
     function renderChmodCalculator(mount) {
@@ -1647,24 +1851,58 @@
       const pool = [
         'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
         'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.'
+        'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+        'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'Curabitur pretium tincidunt lacus, nulla gravida orci a odio.',
+        'Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.',
+        'Integer in mauris eu nibh euismod gravida, duis ac tellus et risus vulputate vehicula.',
+        'Donec lobortis risus a elit, etiam tempor.',
+        'Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae.'
       ];
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;gap:8px;align-items:center;">
-            <label style="font-size:13px;">Paragraphs: <input id="li-n" type="number" min="1" max="25" value="3" class="ui-input" style="width:76px;display:inline-block;"></label>
-            <button onclick="copyText(document.getElementById('li-out').value, 'Copied')" class="btn-sec">Copy</button>
+          <div class="grid-3">
+            <div>${fieldLabel('Paragraphs (1–25)')}<input id="li-n" type="number" min="1" max="25" value="3" class="ui-input"></div>
+            <div>${fieldLabel('Sentences per paragraph (1–8)')}<input id="li-sentences" type="number" min="1" max="8" value="4" class="ui-input"></div>
+            <div>${fieldLabel('Output format')}<select id="li-format" class="ui-select"><option value="plain">Plain text</option><option value="html">HTML paragraphs</option></select></div>
           </div>
-          <textarea id="li-out" rows="9" readonly class="ui-textarea"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;"><input id="li-start" type="checkbox" checked> Start with “Lorem ipsum dolor sit amet”</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button id="li-generate" type="button" class="btn-pri">Generate again</button>
+            <button id="li-copy" type="button" class="btn-sec">Copy</button>
+            <span id="li-stats" style="font-size:12px;opacity:.72;"></span>
+          </div>
+          <textarea id="li-out" rows="10" readonly class="ui-textarea"></textarea>
         </div>
       `;
-      const inp = document.getElementById('li-n'), out = document.getElementById('li-out');
+      const paragraphsInput = document.getElementById('li-n');
+      const sentencesInput = document.getElementById('li-sentences');
+      const formatSelect = document.getElementById('li-format');
+      const startCheckbox = document.getElementById('li-start');
+      const out = document.getElementById('li-out');
       function gen() {
-        const n = Math.min(25, Math.max(1, Number(inp.value) || 1));
-        out.value = Array.from({ length: n }, (_, i) => [0, 1, 2, 3].map(k => pool[(i + k) % pool.length]).join(' ')).join('\n\n');
+        const paragraphCount = Math.min(25, Math.max(1, Number(paragraphsInput.value) || 1));
+        const sentenceCount = Math.min(8, Math.max(1, Number(sentencesInput.value) || 1));
+        paragraphsInput.value = String(paragraphCount);
+        sentencesInput.value = String(sentenceCount);
+        const paragraphs = Array.from({ length: paragraphCount }, (_, paragraphIndex) =>
+          Array.from({ length: sentenceCount }, (_, sentenceIndex) => {
+            if (paragraphIndex === 0 && sentenceIndex === 0 && startCheckbox.checked) return pool[0];
+            return pool[1 + Math.floor(Math.random() * (pool.length - 1))];
+          }).join(' ')
+        );
+        const text = formatSelect.value === 'html'
+          ? paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('\n')
+          : paragraphs.join('\n\n');
+        out.value = text;
+        const words = text.replace(/<[^>]*>/g, '').trim().split(/\s+/).filter(Boolean).length;
+        document.getElementById('li-stats').textContent = `${paragraphCount} paragraphs · ${paragraphCount * sentenceCount} sentences · ${words} words`;
       }
-      inp.addEventListener('input', gen);
+      [paragraphsInput, sentencesInput, startCheckbox].forEach(control => control.addEventListener('input', gen));
+      formatSelect.addEventListener('change', gen);
+      document.getElementById('li-generate').addEventListener('click', gen);
+      document.getElementById('li-copy').addEventListener('click', () => copyText(out.value, 'Placeholder text copied'));
       gen();
     }
 
@@ -2396,14 +2634,40 @@
 
     function renderHttpStatusLookup(mount) {
       const codes = [
-        [200, 'OK', 'Request succeeded'], [201, 'Created', 'Resource created'], [204, 'No Content', 'Succeeded with no body'],
-        [301, 'Moved Permanently', 'Resource moved to new URI'], [304, 'Not Modified', 'Cached representation still valid'],
-        [400, 'Bad Request', 'Malformed syntax or invalid parameters'], [401, 'Unauthorized', 'Authentication required'],
-        [403, 'Forbidden', 'Authenticated but not permitted'], [404, 'Not Found', 'Target resource does not exist'],
-        [409, 'Conflict', 'State conflict with current resource'], [422, 'Unprocessable Entity', 'Semantic validation failure'],
-        [429, 'Too Many Requests', 'Rate limit exceeded'], [500, 'Internal Server Error', 'Unhandled server error'],
-        [502, 'Bad Gateway', 'Invalid upstream response'], [503, 'Service Unavailable', 'Server overloaded or in maintenance'],
-        [504, 'Gateway Timeout', 'Upstream timed out']
+        [100, 'Continue', 'Server received the request headers; client may send the body'],
+        [101, 'Switching Protocols', 'Server is switching protocols as requested'],
+        [102, 'Processing', 'Request is still being processed (WebDAV)'],
+        [103, 'Early Hints', 'Preliminary response with hints such as preload links'],
+        [200, 'OK', 'Request succeeded'], [201, 'Created', 'Resource was created'], [202, 'Accepted', 'Accepted for processing; completion is not guaranteed'],
+        [203, 'Non-Authoritative Information', 'Returned metadata differs from the origin response'], [204, 'No Content', 'Succeeded with no response body'],
+        [205, 'Reset Content', 'Client should reset the document view'], [206, 'Partial Content', 'Server returned a requested byte range'],
+        [207, 'Multi-Status', 'Multiple independent response statuses (WebDAV)'], [208, 'Already Reported', 'DAV members were already listed in an earlier response'],
+        [226, 'IM Used', 'Response includes instance-manipulation results'],
+        [300, 'Multiple Choices', 'Multiple representations are available'], [301, 'Moved Permanently', 'Resource has a new permanent URI'],
+        [302, 'Found', 'Temporary redirect; user agent may change the method'], [303, 'See Other', 'Retrieve another URI, usually with GET'],
+        [304, 'Not Modified', 'Cached representation is still valid'], [307, 'Temporary Redirect', 'Temporary redirect that preserves the method'],
+        [308, 'Permanent Redirect', 'Permanent redirect that preserves the method'],
+        [400, 'Bad Request', 'Malformed syntax or invalid request parameters'], [401, 'Unauthorized', 'Authentication is required or failed'],
+        [402, 'Payment Required', 'Reserved for future use; some APIs use it for billing'], [403, 'Forbidden', 'Request understood but access is denied'],
+        [404, 'Not Found', 'Target resource does not exist or is not disclosed'], [405, 'Method Not Allowed', 'Method is not supported for this resource'],
+        [406, 'Not Acceptable', 'No representation matches the request Accept headers'], [407, 'Proxy Authentication Required', 'Authenticate with the proxy'],
+        [408, 'Request Timeout', 'Server timed out waiting for the request'], [409, 'Conflict', 'Request conflicts with current resource state'],
+        [410, 'Gone', 'Resource is permanently unavailable'], [411, 'Length Required', 'Request must include Content-Length'],
+        [412, 'Precondition Failed', 'A conditional request header evaluated false'], [413, 'Content Too Large', 'Request body exceeds the allowed size'],
+        [414, 'URI Too Long', 'Request target exceeds the supported length'], [415, 'Unsupported Media Type', 'Request representation format is unsupported'],
+        [416, 'Range Not Satisfiable', 'Requested byte range cannot be served'], [417, 'Expectation Failed', 'The Expect request header cannot be met'],
+        [418, "I'm a teapot", 'April Fools status defined by RFC 2324'], [421, 'Misdirected Request', 'Request was sent to a server unable to produce a response'],
+        [422, 'Unprocessable Content', 'Content type and syntax are understood but instructions cannot be processed'],
+        [423, 'Locked', 'Resource is locked (WebDAV)'], [424, 'Failed Dependency', 'Request failed because a dependent request failed (WebDAV)'],
+        [425, 'Too Early', 'Server is unwilling to risk replaying an early request'], [426, 'Upgrade Required', 'Client must switch to a different protocol'],
+        [428, 'Precondition Required', 'Server requires a conditional request'], [429, 'Too Many Requests', 'Client exceeded a rate limit'],
+        [431, 'Request Header Fields Too Large', 'Request headers exceed server limits'], [451, 'Unavailable For Legal Reasons', 'Access is blocked for legal reasons'],
+        [500, 'Internal Server Error', 'Unexpected server-side failure'], [501, 'Not Implemented', 'Server does not support the requested functionality'],
+        [502, 'Bad Gateway', 'Gateway received an invalid upstream response'], [503, 'Service Unavailable', 'Server is overloaded or in maintenance'],
+        [504, 'Gateway Timeout', 'Gateway timed out waiting for an upstream server'], [505, 'HTTP Version Not Supported', 'Server does not support the request HTTP version'],
+        [506, 'Variant Also Negotiates', 'Content negotiation configuration caused a circular reference'],
+        [507, 'Insufficient Storage', 'Server cannot store the representation (WebDAV)'], [508, 'Loop Detected', 'Server detected an infinite request loop (WebDAV)'],
+        [510, 'Not Extended', 'Further extensions to the request are required'], [511, 'Network Authentication Required', 'Client must authenticate to gain network access']
       ];
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
@@ -2422,48 +2686,139 @@
 
     function renderPortsReference(mount) {
       const ports = [
-        [21, 'TCP', 'FTP', 'File Transfer Protocol'],
+        [20, 'TCP', 'FTP-DATA', 'FTP data channel'],
+        [21, 'TCP', 'FTP', 'File Transfer Protocol control channel'],
         [22, 'TCP', 'SSH', 'Secure Shell remote access'],
-        [53, 'TCP/UDP', 'DNS', 'Domain Name System'],
+        [23, 'TCP', 'TELNET', 'Unencrypted remote terminal; avoid on untrusted networks'],
+        [25, 'TCP', 'SMTP', 'Mail transfer between servers'],
+        [53, 'TCP/UDP', 'DNS', 'Domain Name System queries and zone transfers'],
+        [67, 'UDP', 'DHCP-SERVER', 'DHCP server listens for client requests'],
+        [68, 'UDP', 'DHCP-CLIENT', 'DHCP client receives address assignments'],
+        [69, 'UDP', 'TFTP', 'Trivial File Transfer Protocol'],
         [80, 'TCP', 'HTTP', 'Unencrypted web traffic'],
-        [443, 'TCP', 'HTTPS', 'TLS-encrypted web traffic'],
-        [3306, 'TCP', 'MySQL', 'MySQL database server'],
-        [5432, 'TCP', 'PostgreSQL', 'PostgreSQL database server'],
-        [6379, 'TCP', 'Redis', 'In-memory data store'],
-        [8080, 'TCP', 'HTTP-ALT', 'Alternative HTTP / proxy port']
+        [110, 'TCP', 'POP3', 'Post Office Protocol mail retrieval'],
+        [123, 'UDP', 'NTP', 'Network Time Protocol'],
+        [143, 'TCP', 'IMAP', 'Internet Message Access Protocol'],
+        [161, 'UDP', 'SNMP', 'Simple Network Management Protocol queries'],
+        [162, 'UDP', 'SNMP-TRAP', 'SNMP notifications and traps'],
+        [389, 'TCP/UDP', 'LDAP', 'Lightweight Directory Access Protocol'],
+        [443, 'TCP/UDP', 'HTTPS', 'TLS web traffic; HTTP/3 commonly uses UDP'],
+        [445, 'TCP', 'SMB', 'Windows file and printer sharing'],
+        [465, 'TCP', 'SMTPS', 'SMTP over implicit TLS'],
+        [514, 'UDP', 'SYSLOG', 'Traditional syslog transport'],
+        [587, 'TCP', 'SMTP-SUBMISSION', 'Authenticated mail submission'],
+        [636, 'TCP', 'LDAPS', 'LDAP over TLS'],
+        [853, 'TCP/UDP', 'DNS-OVER-TLS/QUIC', 'Encrypted DNS transports'],
+        [993, 'TCP', 'IMAPS', 'IMAP over TLS'],
+        [995, 'TCP', 'POP3S', 'POP3 over TLS'],
+        [1433, 'TCP', 'MSSQL', 'Microsoft SQL Server default instance'],
+        [1521, 'TCP', 'ORACLE', 'Oracle Database listener default'],
+        [2049, 'TCP/UDP', 'NFS', 'Network File System'],
+        [2375, 'TCP', 'DOCKER-API', 'Docker Engine API without TLS; do not expose publicly'],
+        [2376, 'TCP', 'DOCKER-API-TLS', 'Docker Engine API with TLS'],
+        [3000, 'TCP', 'DEV-HTTP', 'Common local development server port'],
+        [3306, 'TCP', 'MYSQL', 'MySQL database server'],
+        [3389, 'TCP', 'RDP', 'Remote Desktop Protocol'],
+        [5432, 'TCP', 'POSTGRESQL', 'PostgreSQL database server'],
+        [5672, 'TCP', 'AMQP', 'AMQP messaging (commonly RabbitMQ)'],
+        [6379, 'TCP', 'REDIS', 'Redis data store'],
+        [6443, 'TCP', 'KUBERNETES-API', 'Kubernetes API server default'],
+        [8080, 'TCP', 'HTTP-ALT', 'Alternative HTTP / proxy port'],
+        [8443, 'TCP', 'HTTPS-ALT', 'Alternative HTTPS application port'],
+        [9092, 'TCP', 'KAFKA', 'Apache Kafka client broker traffic'],
+        [9200, 'TCP', 'ELASTICSEARCH', 'Elasticsearch HTTP API'],
+        [11211, 'TCP/UDP', 'MEMCACHED', 'Memcached service'],
+        [27017, 'TCP', 'MONGODB', 'MongoDB default listener']
       ];
       mount.innerHTML = `
-        <div class="tool-panel" style="display:flex;flex-direction:column;gap:8px;">
-          ${ports.map(([p, proto, svc, desc]) => `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><span style="font-family:monospace;font-weight:700;color:#10b981;min-width:52px;">${p}</span><span style="font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(148,163,184,0.15);">${proto}</span><strong style="min-width:110px;">${svc}</strong><span style="font-size:13px;opacity:0.8;">${desc}</span></div>`).join('')}
+        <div class="tool-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <input id="pr-q" type="search" placeholder="Search port number, service, protocol, or description…" class="ui-input">
+            <select id="pr-protocol" class="ui-select"><option value="">All protocols</option><option>TCP</option><option>UDP</option></select>
+          </div>
+          <div id="pr-count" style="font-size:12px;opacity:.7;"></div>
+          <div id="pr-list" style="display:flex;flex-direction:column;gap:8px;" aria-live="polite"></div>
+          <div style="font-size:12px;opacity:.68;">Common defaults only; services can be configured to listen on other ports. Confirm firewall exposure and service security before opening a port.</div>
         </div>
       `;
+      function render() {
+        const query = document.getElementById('pr-q').value.trim().toLowerCase();
+        const protocol = document.getElementById('pr-protocol').value;
+        const matches = ports.filter(([port, transport, service, description]) =>
+          (!query || `${port} ${transport} ${service} ${description}`.toLowerCase().includes(query)) &&
+          (!protocol || transport.split('/').includes(protocol))
+        );
+        document.getElementById('pr-count').textContent = `${matches.length} of ${ports.length} common ports`;
+        document.getElementById('pr-list').innerHTML = matches.map(([port, transport, service, description]) =>
+          `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><span style="font-family:monospace;font-weight:700;color:#10b981;min-width:58px;">${port}</span><span style="font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(148,163,184,0.15);">${escapeHtml(transport)}</span><strong style="min-width:150px;">${escapeHtml(service)}</strong><span style="font-size:13px;opacity:0.8;">${escapeHtml(description)}</span></div>`
+        ).join('') || '<div style="padding:12px;opacity:.7;">No matching common ports.</div>';
+      }
+      document.getElementById('pr-q').addEventListener('input', render);
+      document.getElementById('pr-protocol').addEventListener('change', render);
+      render();
     }
 
     function renderSemverComparator(mount) {
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-sec sv-example" data-a="1.0.0-alpha.2" data-b="1.0.0-alpha.10">Prerelease order</button>
+            <button type="button" class="btn-sec sv-example" data-a="1.2.3+build.1" data-b="1.2.3+build.2">Build metadata</button>
+            <button type="button" class="btn-sec sv-example" data-a="2.0.0-rc.1" data-b="2.0.0">Release candidate</button>
+          </div>
           <div class="grid-2">
             <div>${fieldLabel('Version A')}<input id="sv-a" type="text" value="1.4.2" class="ui-input"></div>
             <div>${fieldLabel('Version B')}<input id="sv-b" type="text" value="1.10.0" class="ui-input"></div>
           </div>
           <div id="sv-out" style="padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);font-family:monospace;font-size:14px;"></div>
+          <div style="font-size:12px;opacity:.72;">Accepts SemVer 2.0.0 (optional leading v). Build metadata is displayed but does not affect precedence.</div>
         </div>
       `;
       function parse(s) {
-        const m = s.trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
-        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+        const match = s.trim().match(/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/);
+        if (!match) return null;
+        const prerelease = match[4]?.split('.') || [];
+        if (prerelease.some(identifier => /^\d+$/.test(identifier) && identifier.length > 1 && identifier.startsWith('0'))) return null;
+        return { core: match.slice(1, 4), prerelease, build: match[5]?.split('.') || [], normalized: s.trim().replace(/^v/i, '') };
+      }
+      function compareNumericStrings(a, b) {
+        const left = a.replace(/^0+(?=\d)/, ''), right = b.replace(/^0+(?=\d)/, '');
+        return left.length === right.length ? (left === right ? 0 : left < right ? -1 : 1) : left.length < right.length ? -1 : 1;
+      }
+      function compare(a, b) {
+        for (let index = 0; index < 3; index++) {
+          const order = compareNumericStrings(a.core[index], b.core[index]);
+          if (order) return order;
+        }
+        if (!a.prerelease.length || !b.prerelease.length) {
+          return a.prerelease.length === b.prerelease.length ? 0 : a.prerelease.length ? -1 : 1;
+        }
+        const count = Math.min(a.prerelease.length, b.prerelease.length);
+        for (let index = 0; index < count; index++) {
+          const left = a.prerelease[index], right = b.prerelease[index];
+          if (left === right) continue;
+          const leftNumeric = /^\d+$/.test(left), rightNumeric = /^\d+$/.test(right);
+          if (leftNumeric && rightNumeric) return compareNumericStrings(left, right);
+          if (leftNumeric !== rightNumeric) return leftNumeric ? -1 : 1;
+          return left < right ? -1 : 1;
+        }
+        return a.prerelease.length === b.prerelease.length ? 0 : a.prerelease.length < b.prerelease.length ? -1 : 1;
       }
       function run() {
         const a = parse(document.getElementById('sv-a').value), b = parse(document.getElementById('sv-b').value);
         const out = document.getElementById('sv-out');
-        if (!a || !b) { out.textContent = 'Use major.minor.patch format (e.g. 2.1.0)'; return; }
-        for (let i = 0; i < 3; i++) {
-          if (a[i] > b[i]) { out.textContent = `${a.join('.')} > ${b.join('.')} (Version A is newer)`; return; }
-          if (a[i] < b[i]) { out.textContent = `${a.join('.')} < ${b.join('.')} (Version B is newer)`; return; }
-        }
-        out.textContent = `${a.join('.')} == ${b.join('.')} (Versions are equal)`;
+        if (!a || !b) { out.textContent = 'Enter valid SemVer 2.0 versions, such as 1.4.0-rc.2+build.7. Numeric identifiers cannot have leading zeroes.'; return; }
+        const order = compare(a, b);
+        const precedence = order < 0 ? 'Version B has higher precedence' : order > 0 ? 'Version A has higher precedence' : 'Versions have equal precedence';
+        const metadata = JSON.stringify({ A: { major: a.core[0], minor: a.core[1], patch: a.core[2], prerelease: a.prerelease, build: a.build }, B: { major: b.core[0], minor: b.core[1], patch: b.core[2], prerelease: b.prerelease, build: b.build } }, null, 2);
+        out.textContent = `${a.normalized} ${order < 0 ? '<' : order > 0 ? '>' : '=='} ${b.normalized}\n${precedence}${order === 0 && (a.build.join('.') !== b.build.join('.')) ? ' (build metadata is ignored)' : ''}\n\nParsed versions:\n${metadata}`;
       }
       ['sv-a', 'sv-b'].forEach(id => document.getElementById(id).addEventListener('input', run));
+      document.querySelectorAll('.sv-example').forEach(button => button.addEventListener('click', () => {
+        document.getElementById('sv-a').value = button.dataset.a;
+        document.getElementById('sv-b').value = button.dataset.b;
+        run();
+      }));
       run();
     }
 
@@ -2835,38 +3190,187 @@
     }
 
     function renderDockerComposeGen(mount) {
-      const sample = `docker run -d --name api -p 8080:80 -e NODE_ENV=production -v ./data:/app/data nginx:alpine`;
+      const sample = `docker run -d --name api -p 127.0.0.1:8080:80 -e NODE_ENV=production -e "GREETING=hello world" -v ./data:/app/data --restart unless-stopped --read-only --health-cmd "wget -q --spider http://127.0.0.1/ || exit 1" --health-interval 30s --health-timeout 5s --health-retries 3 nginx:alpine nginx -g "daemon off;"`;
       mount.innerHTML = `
         <div class="tool-panel" style="display:flex;flex-direction:column;gap:12px;">
           <div>${fieldLabel('docker run command')}<textarea id="dc-in" rows="3" class="ui-textarea">${sample}</textarea></div>
           <div>
             ${fieldLabel('docker-compose.yml')}
             <textarea id="dc-out" rows="12" readonly class="ui-textarea"></textarea>
-            <div style="margin-top:8px;"><button onclick="copyText(document.getElementById('dc-out').value, 'Compose YAML copied')" class="btn-sec">Copy Compose</button></div>
+            <div style="display:flex;gap:8px;margin-top:8px;"><button id="dc-copy" type="button" class="btn-sec">Copy Compose</button><button id="dc-clear" type="button" class="btn-sec">Clear</button></div>
           </div>
+          <div id="dc-error" role="status" aria-live="polite" style="color:#ef4444;"></div>
+          <div id="dc-notes" style="font-size:12px;opacity:.72;"></div>
+          <div style="font-size:12px;opacity:.68;">Supports common options including ports, volumes, environment, restart, network, health checks, resource limits, and command arguments. Compose interpolates <code>$VAR</code>; escape a literal dollar sign as <code>$$</code>.</div>
         </div>
       `;
-      function run() {
-        const tokens = document.getElementById('dc-in').value.trim().split(/\s+/);
-        let svcName = 'app', image = 'alpine:latest';
-        const ports = [], envs = [], vols = [];
-        for (let i = 0; i < tokens.length; i++) {
-          const t = tokens[i];
-          if (t === '--name' && tokens[i + 1]) { svcName = tokens[++i]; }
-          else if ((t === '-p' || t === '--publish') && tokens[i + 1]) { ports.push(tokens[++i]); }
-          else if ((t === '-e' || t === '--env') && tokens[i + 1]) { envs.push(tokens[++i]); }
-          else if ((t === '-v' || t === '--volume') && tokens[i + 1]) { vols.push(tokens[++i]); }
-          else if (!t.startsWith('-') && t !== 'docker' && t !== 'run' && !['-d', '--detach', '--rm', '-it'].includes(t)) {
-            image = t;
+      function tokenize(source) {
+        const tokens = [];
+        let token = '', quote = '', escaped = false, started = false;
+        for (const char of source) {
+          if (escaped) { token += char; escaped = false; started = true; continue; }
+          if (char === '\\' && quote !== "'") { escaped = true; started = true; continue; }
+          if (quote) {
+            if (char === quote) quote = '';
+            else token += char;
+            started = true;
+            continue;
           }
+          if (char === '"' || char === "'") { quote = char; started = true; continue; }
+          if (/\s/.test(char)) {
+            if (started) tokens.push(token);
+            token = '';
+            started = false;
+            continue;
+          }
+          token += char;
+          started = true;
         }
-        const lines = [`services:`, `  ${svcName}:`, `    image: ${image}`];
-        if (ports.length) { lines.push(`    ports:`); ports.forEach(p => lines.push(`      - "${p}"`)); }
-        if (vols.length) { lines.push(`    volumes:`); vols.forEach(v => lines.push(`      - "${v}"`)); }
-        if (envs.length) { lines.push(`    environment:`); envs.forEach(e => lines.push(`      - ${e}`)); }
-        document.getElementById('dc-out').value = lines.join('\n');
+        if (escaped) token += '\\';
+        if (quote) throw new Error('Unclosed quote in docker run command.');
+        if (started) tokens.push(token);
+        return tokens;
+      }
+      function run() {
+        const output = document.getElementById('dc-out');
+        const errorElement = document.getElementById('dc-error');
+        const notes = document.getElementById('dc-notes');
+        errorElement.textContent = '';
+        notes.textContent = '';
+        try {
+          const tokens = tokenize(document.getElementById('dc-in').value.trim());
+          const options = {
+            ports: [], volumes: [], environment: [], env_file: [], labels: [],
+            capAdd: [], capDrop: [], securityOpt: [], devices: [], dns: [], extraHosts: [],
+            warnings: []
+          };
+          const aliases = {
+            '-p':'ports', '--publish':'ports', '-v':'volumes', '--volume':'volumes',
+            '-e':'environment', '--env':'environment', '-l':'labels', '--label':'labels',
+            '-u':'user', '--user':'user', '-w':'working_dir', '--workdir':'working_dir',
+            '-m':'mem_limit', '--memory':'mem_limit'
+          };
+          const optionsWithValue = new Set([
+            '--name','--hostname','--network','--restart','--entrypoint','--cpus','--platform',
+            '--env-file','--add-host','--dns','--cap-add','--cap-drop','--security-opt','--device',
+            '--health-cmd','--health-interval','--health-timeout','--health-retries','--health-start-period',
+            ...Object.keys(aliases)
+          ]);
+          let image = '';
+          let command = [];
+          let imageReached = false;
+          for (let index = 0; index < tokens.length; index++) {
+            let token = tokens[index];
+            if (token === 'docker' || token === 'run') continue;
+            if (token === '--') {
+              image = tokens[index + 1] || '';
+              command = tokens.slice(index + 2);
+              imageReached = true;
+              break;
+            }
+            if (!token.startsWith('-')) {
+              image = token;
+              command = tokens.slice(index + 1);
+              imageReached = true;
+              break;
+            }
+            if (token === '-it' || token === '-ti') { options.stdin_open = true; options.tty = true; continue; }
+            if (token === '-d' || token === '--detach') { options.warnings.push('Detached mode is the normal Compose behavior and is not emitted.'); continue; }
+            if (token === '-i' || token === '--interactive') { options.stdin_open = true; continue; }
+            if (token === '-t' || token === '--tty') { options.tty = true; continue; }
+            if (token === '--rm') { options.warnings.push('--rm has no direct Compose equivalent; Compose manages container lifecycle.'); continue; }
+            if (token === '--read-only') { options.read_only = true; continue; }
+            if (token === '--init') { options.init = true; continue; }
+            if (token === '--privileged') { options.privileged = true; options.warnings.push('Review privileged mode carefully; it grants broad host access.'); continue; }
+            let option = token;
+            let value = '';
+            const equals = token.startsWith('--') ? token.indexOf('=') : -1;
+            if (equals > 0) { option = token.slice(0, equals); value = token.slice(equals + 1); }
+            else if (!token.startsWith('--') && token.length > 2 && aliases[token.slice(0, 2)]) {
+              option = token.slice(0, 2);
+              value = token.slice(2);
+            }
+            if (!optionsWithValue.has(option)) throw new Error(`Unsupported or unrecognized option: ${token}`);
+            if (!value) {
+              value = tokens[++index] || '';
+            }
+            if (!value || value.startsWith('-') && !['-e','--env'].includes(option)) {
+              throw new Error(`Option ${option} requires a value.`);
+            }
+            const key = aliases[option];
+            if (key && ['ports','volumes','environment','labels'].includes(key)) options[key].push(value);
+            else if (key) options[key] = value;
+            else if (option === '--name') options.container_name = value;
+            else if (option === '--hostname') options.hostname = value;
+            else if (option === '--network') options.network_mode = value;
+            else if (option === '--restart') options.restart = value;
+            else if (option === '--entrypoint') options.entrypoint = value;
+            else if (option === '--cpus') options.cpus = value;
+            else if (option === '--platform') options.platform = value;
+            else if (option === '--env-file') {
+              options.env_file = options.env_file || [];
+              options.env_file.push(value);
+            }
+            else if (option === '--add-host') options.extraHosts.push(value);
+            else if (option === '--dns') options.dns.push(value);
+            else if (option === '--cap-add') options.capAdd.push(value);
+            else if (option === '--cap-drop') options.capDrop.push(value);
+            else if (option === '--security-opt') options.securityOpt.push(value);
+            else if (option === '--device') options.devices.push(value);
+            else if (option === '--health-cmd') options.healthCmd = value;
+            else if (option === '--health-interval') options.healthInterval = value;
+            else if (option === '--health-timeout') options.healthTimeout = value;
+            else if (option === '--health-retries') options.healthRetries = value;
+            else if (option === '--health-start-period') options.healthStartPeriod = value;
+          }
+          if (!imageReached || !image) throw new Error('Add an image name after docker run options.');
+          if (options.container_name && !/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(options.container_name)) throw new Error('Container name must use letters, numbers, periods, underscores, and hyphens.');
+          const serviceName = (options.container_name || image.split('/').pop().split(':')[0] || 'app').replace(/[^A-Za-z0-9_.-]/g, '-').replace(/^[^A-Za-z0-9]+/, '') || 'app';
+          const yaml = value => JSON.stringify(String(value));
+          const lines = ['services:', `  ${serviceName}:`, `    image: ${yaml(image)}`];
+          const scalarFields = [
+            ['container_name', options.container_name], ['hostname', options.hostname], ['network_mode', options.network_mode],
+            ['restart', options.restart], ['user', options.user], ['working_dir', options.working_dir],
+            ['cpus', options.cpus], ['mem_limit', options.mem_limit], ['platform', options.platform], ['entrypoint', options.entrypoint]
+          ];
+          for (const [key, value] of scalarFields) if (value !== undefined) lines.push(`    ${key}: ${yaml(value)}`);
+          for (const key of ['read_only','init','privileged','stdin_open','tty']) {
+            if (options[key] !== undefined) lines.push(`    ${key}: ${options[key]}`);
+          }
+          const listFields = [
+            ['ports', options.ports], ['volumes', options.volumes], ['environment', options.environment],
+            ['env_file', options.env_file], ['labels', options.labels], ['extra_hosts', options.extraHosts],
+            ['dns', options.dns], ['cap_add', options.capAdd], ['cap_drop', options.capDrop],
+            ['security_opt', options.securityOpt], ['devices', options.devices]
+          ];
+          for (const [key, values] of listFields) if (values.length) {
+            lines.push(`    ${key}:`);
+            values.forEach(value => lines.push(`      - ${yaml(value)}`));
+          }
+          if (options.healthCmd || options.healthInterval || options.healthTimeout || options.healthRetries || options.healthStartPeriod) {
+            lines.push('    healthcheck:');
+            if (options.healthCmd) lines.push(`      test: ["CMD-SHELL", ${yaml(options.healthCmd)}]`);
+            if (options.healthInterval) lines.push(`      interval: ${yaml(options.healthInterval)}`);
+            if (options.healthTimeout) lines.push(`      timeout: ${yaml(options.healthTimeout)}`);
+            if (options.healthRetries) lines.push(`      retries: ${Number.isInteger(Number(options.healthRetries)) ? Number(options.healthRetries) : yaml(options.healthRetries)}`);
+            if (options.healthStartPeriod) lines.push(`      start_period: ${yaml(options.healthStartPeriod)}`);
+          }
+          if (command.length) lines.push(`    command: [${command.map(yaml).join(', ')}]`);
+          output.value = lines.join('\n');
+          notes.textContent = options.warnings.join(' ');
+        } catch (error) {
+          output.value = '';
+          errorElement.textContent = error.message;
+        }
       }
       document.getElementById('dc-in').addEventListener('input', run);
+      document.getElementById('dc-copy').addEventListener('click', () => copyText(document.getElementById('dc-out').value, 'Compose YAML copied'));
+      document.getElementById('dc-clear').addEventListener('click', () => {
+        document.getElementById('dc-in').value = '';
+        document.getElementById('dc-out').value = '';
+        document.getElementById('dc-error').textContent = '';
+        document.getElementById('dc-notes').textContent = '';
+      });
       run();
     }
 
@@ -3287,6 +3791,67 @@
       document.getElementById('jsf-min').addEventListener('click', () => run(true));
       inp.addEventListener('input', () => run(false));
       run(false);
+    }
+
+    function renderDevopsCheatsheet(mount) {
+      const commands = [
+        ['Systemd', 'Inspect service status', 'systemctl status SERVICE'],
+        ['Systemd', 'Start a service', 'sudo systemctl start SERVICE'],
+        ['Systemd', 'Enable at boot', 'sudo systemctl enable --now SERVICE'],
+        ['Systemd', 'Inspect recent service logs', 'journalctl -u SERVICE -n 100 --no-pager'],
+        ['Systemd', 'Follow service logs', 'journalctl -u SERVICE -f'],
+        ['Cron', 'Edit current user crontab', 'crontab -e'],
+        ['Cron', 'List current user jobs', 'crontab -l'],
+        ['Cron', 'Remove current user crontab (destructive)', 'crontab -r'],
+        ['Docker', 'List running containers', 'docker ps'],
+        ['Docker', 'Follow container logs', 'docker logs -f CONTAINER'],
+        ['Docker', 'Open a shell in a container', 'docker exec -it CONTAINER sh'],
+        ['Docker', 'Build an image from this directory', 'docker build -t IMAGE:TAG .'],
+        ['Docker', 'Start services in the background', 'docker compose up -d'],
+        ['Docker', 'Stop and remove Compose services', 'docker compose down'],
+        ['Kubernetes', 'List pods in a namespace', 'kubectl get pods -n NAMESPACE'],
+        ['Kubernetes', 'Describe a resource', 'kubectl describe RESOURCE NAME -n NAMESPACE'],
+        ['Kubernetes', 'Follow container logs', 'kubectl logs -f POD -n NAMESPACE'],
+        ['Kubernetes', 'Apply a manifest', 'kubectl apply -f manifest.yaml'],
+        ['Kubernetes', 'Show rollout status', 'kubectl rollout status deployment/NAME -n NAMESPACE'],
+        ['Ansible', 'Check inventory and connectivity', 'ansible all -i INVENTORY -m ping'],
+        ['Ansible', 'Run a playbook against a limit', 'ansible-playbook -i INVENTORY playbook.yml --limit HOST_OR_GROUP'],
+        ['Ansible', 'Preview changes (check mode)', 'ansible-playbook -i INVENTORY playbook.yml --check --diff'],
+        ['Ansible', 'List hosts in a group', 'ansible GROUP -i INVENTORY --list-hosts']
+      ];
+      const categories = [...new Set(commands.map(([category]) => category))];
+      mount.innerHTML = `
+        <div class="tool-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <input id="ops-q" type="search" class="ui-input" placeholder="Search command or task…">
+            <select id="ops-category" class="ui-select"><option value="">All categories</option>${categories.map(category => `<option>${escapeHtml(category)}</option>`).join('')}</select>
+          </div>
+          <div id="ops-count" style="font-size:12px;opacity:.7;"></div>
+          <div id="ops-list" style="display:flex;flex-direction:column;gap:8px;" aria-live="polite"></div>
+          <div style="font-size:12px;opacity:.7;">Review commands and replace placeholders before running. Some commands change system state; verify the target host, namespace, and permissions first.</div>
+        </div>
+      `;
+      function render() {
+        const query = document.getElementById('ops-q').value.trim().toLowerCase();
+        const category = document.getElementById('ops-category').value;
+        const matches = commands.map((command, index) => ({ command, index })).filter(({ command }) =>
+          (!category || command[0] === category) &&
+          (!query || command.join(' ').toLowerCase().includes(query))
+        );
+        document.getElementById('ops-count').textContent = `${matches.length} of ${commands.length} commands`;
+        document.getElementById('ops-list').innerHTML = matches.map(({ command, index }) => `
+          <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;"><div style="font-size:11px;opacity:.62;">${escapeHtml(command[0])} · ${escapeHtml(command[1])}</div><code style="display:block;color:#10b981;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px;">${escapeHtml(command[2])}</code></div>
+            <button type="button" class="btn-sec ops-copy" data-index="${index}" style="padding:5px 10px;">Copy</button>
+          </div>
+        `).join('') || '<div style="padding:12px;opacity:.7;">No matching commands.</div>';
+        document.querySelectorAll('.ops-copy').forEach(button => button.addEventListener('click', () =>
+          copyText(commands[Number(button.dataset.index)][2], 'Command copied')
+        ));
+      }
+      document.getElementById('ops-q').addEventListener('input', render);
+      document.getElementById('ops-category').addEventListener('change', render);
+      render();
     }
 
     function renderGitCheatsheet(mount) {
@@ -4012,7 +4577,7 @@
         'pdf-inspector', 'file-signature-inspector', 'archive-inspector', 'batch-checksum-calculator'];
       const needsFile = fileTools.includes(id);
       const multipleFiles = id === 'batch-checksum-calculator';
-      const generatorTools = ['secure-random-tool', 'lorem-data-generator', 'test-data-generator', 'devops-cheatsheet'];
+      const generatorTools = ['secure-random-tool', 'lorem-data-generator', 'test-data-generator'];
       const modeOptions = {
         'cron-explainer': [['custom','Custom schedule'],['@daily','Every day'],['@hourly','Every hour'],['*/15 * * * *','Every 15 minutes'],['0 9 * * 1-5','Weekdays at 09:00']],
         'json-schema-tool': [['infer','Generate schema'],['validate','Validate instance']],
@@ -4357,63 +4922,15 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
           switch (id) {
             case 'cron-explainer': {
               const expression = selected() === 'custom' ? text.trim() : selected();
-              const presets = {
-                '@daily': 'Runs every day at 00:00.',
-                '@hourly': 'Runs at the start of every hour.',
-                '*/15 * * * *': 'Runs every 15 minutes.',
-                '0 9 * * 1-5': 'Runs at 09:00 Monday through Friday.'
-              };
-              if (presets[expression]) {
-                result = `${expression}\n${presets[expression]}`;
-                break;
-              }
-              const fields = expression.split(/\s+/);
-              if (fields.length !== 5) throw new Error('Use a five-field cron expression: minute hour day-of-month month day-of-week.');
-              const specs = [
-                { label: 'Minute', min: 0, max: 59 },
-                { label: 'Hour', min: 0, max: 23 },
-                { label: 'Day of month', min: 1, max: 31 },
-                { label: 'Month', min: 1, max: 12 },
-                { label: 'Day of week', min: 0, max: 7 }
-              ];
-              const allowed = fields.map((field, index) => {
-                const { min, max } = specs[index];
-                const values = new Set();
-                for (const segment of field.split(',')) {
-                  const [rangePart, stepPart] = segment.split('/');
-                  const step = stepPart === undefined ? 1 : Number(stepPart);
-                  if (!Number.isInteger(step) || step < 1) throw new Error(`Invalid step in ${specs[index].label.toLowerCase()}.`);
-                  let from = min, to = max;
-                  if (rangePart !== '*') {
-                    const range = rangePart.split('-').map(Number);
-                    if (range.some(n => !Number.isInteger(n)) || range.length > 2) throw new Error(`Invalid ${specs[index].label.toLowerCase()} field.`);
-                    from = range[0]; to = range.length === 1 ? range[0] : range[1];
-                  }
-                  if (from < min || to > max || from > to) throw new Error(`${specs[index].label} must be ${min}–${max}.`);
-                  for (let n = from; n <= to; n += step) values.add(index === 4 && n === 7 ? 0 : n);
-                }
-                return values;
-              });
-              const describe = fields.map((field, index) => `${specs[index].label}: ${field}`).join('\n');
-              const dayOfMonthWildcard = fields[2] === '*';
-              const dayOfWeekWildcard = fields[4] === '*';
-              const matches = date => {
-                const parts = [date.getMinutes(), date.getHours(), date.getDate(), date.getMonth() + 1, date.getDay()];
-                const regular = [0,1,3].every(i => allowed[i].has(parts[i]));
-                const dom = allowed[2].has(parts[2]);
-                const dow = allowed[4].has(parts[4]);
-                return regular && (dayOfMonthWildcard || dayOfWeekWildcard ? dom && dow : dom || dow);
-              };
-              const next = [];
-              const cursor = new Date();
-              cursor.setSeconds(0, 0);
-              cursor.setMinutes(cursor.getMinutes() + 1);
-              const limit = cursor.getTime() + 366 * 86400000;
-              while (cursor.getTime() <= limit && next.length < 5) {
-                if (matches(cursor)) next.push(cursor.toLocaleString());
-                cursor.setMinutes(cursor.getMinutes() + 1);
-              }
-              result = `${expression}\n\n${describe}\n\nNext runs (browser local time):\n${next.join('\n') || 'No occurrence found within the next year.'}`;
+              const parsed = parseCronExpression(expression);
+              const fieldDetails = parsed.fields
+                ? CRON_FIELDS.map((field, index) => `${field.label}: ${parsed.fields[index]}`).join('\n')
+                : 'No time fields (@reboot runs on daemon startup).';
+              const expanded = parsed.fields && expression.trim().startsWith('@')
+                ? `\nExpanded: ${parsed.fields.join(' ')}`
+                : '';
+              const runs = nextCronRuns(parsed).map(date => date.toLocaleString());
+              result = `${expression}${expanded}\n\n${describeCron(parsed)}\n\nField details:\n${fieldDetails}\n\nNext runs (browser local time):\n${runs.join('\n') || (parsed.reboot ? 'Not applicable.' : 'No occurrence found within the next year.')}\n\nDay-of-month and day-of-week are ORed when both are restricted (standard cron behavior).`;
               break;
             }
             case 'json-schema-tool': {
@@ -5151,9 +5668,6 @@ Access-Control-Allow-Headers: Content-Type</textarea></div>
                 if (Number.isNaN(date.getTime())) throw new Error(`Invalid timestamp: ${raw}`);
                 return String(selected() === 'epoch-ms' ? date.getTime() : Math.floor(date.getTime() / 1000));
               });
-              break;
-            case 'devops-cheatsheet':
-              result = 'Systemd: systemctl status NAME | systemctl restart NAME | journalctl -u NAME -f\nCron: crontab -e | crontab -l\nAnsible: ansible all -m ping | ansible-playbook playbook.yml';
               break;
             case 'shell-command-escape':
               result = text.split(/\r?\n/).filter(Boolean).map(arg => {

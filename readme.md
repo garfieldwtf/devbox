@@ -13,6 +13,10 @@ The application runs in the browser with no backend, build step, or package inst
 - Clipboard copy support with an automatic fallback
 - Clearly labeled inputs, meaningful operation selectors, examples, and actionable results
 - Timezone conversion with source and destination IANA timezone selectors
+- Cron schedule builder and explainer with field editing, validation, aliases, named weekdays/months, and upcoming-run previews
+- Docker `run` to Compose conversion for common runtime, networking, storage, health-check, and resource options
+- SemVer 2.0 prerelease/build comparison, searchable TCP/UDP port reference, and configurable Lorem Ipsum output
+- Searchable HTTP status directory covering informational, success, redirect, client-error, and server-error codes
 - Local browser execution for data and files (file processing is limited to 128 MiB per run)
 - Tailwind CSS loaded from a CDN
 
