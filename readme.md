@@ -65,7 +65,8 @@ An internet connection is needed to load Tailwind CSS from the CDN. Local tools 
 
 ```text
 devbox/
-`-- index.html    # Styles, application state, tools, and all tool implementations
+`-- index.html    # Page structure and styles
+`-- app.js        # Application state and tool implementations
 ```
 
 ## Development
